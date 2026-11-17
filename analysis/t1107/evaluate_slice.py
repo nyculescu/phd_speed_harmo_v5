@@ -1,10 +1,12 @@
 """T1107 §6 evaluation of one machine's slice: scenarios with index % 6 == SLICE, for the rule and no-control arms or the policy arms.
 A failed run is re-run once; a second failure drops the scenario from every arm (T-D7): drops.json lists it, the reader leaves it out.
+Each run has its own one-worker process pool, so a worker that dies without a Python exception fails only its own run.
+A restart keeps the earlier failures; the policy slice skips the scenarios the rule slice dropped.
 usage: evaluate_slice.py rules|policies SLICE OUT WORKERS"""
 import json
 import multiprocessing as mp
 import sys
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from study import ARMS, LEARNERS, TRAININGS, jobs, load_scenarios, policy_path
@@ -22,14 +24,19 @@ def arms(kind: str) -> list:
     return [f"{m}c{i}" for m in TRAININGS for i in range(LEARNERS)]
 
 
-def run(todo: list, f: Path, w: int) -> list:
+def isolated(fn, j):
+    with ProcessPoolExecutor(1, mp_context=mp.get_context("spawn")) as ex:
+        return ex.submit(fn, j).result()
+
+
+def run(todo: list, f: Path, w: int, fn=ps.run_one) -> list:
     failed = []
-    with ProcessPoolExecutor(w, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as ex, f.open("a") as out:
-        futs = {ex.submit(ps.run_one, j): j for j in todo}
+    with ThreadPoolExecutor(w) as tx, f.open("a") as out:
+        futs = {tx.submit(isolated, fn, j): j for j in todo}
         for fut in as_completed(futs):
             try:
                 row = fut.result()
-            except Exception as x:
+            except Exception as x:     # BrokenProcessPool included: only this run's worker died
                 failed.append(futs[fut])
                 print("FAILED", futs[fut][0], repr(x)[:300], flush=True)
                 continue
@@ -38,16 +45,44 @@ def run(todo: list, f: Path, w: int) -> list:
     return failed
 
 
-if __name__ == "__main__":
-    kind, k, out, w = sys.argv[1], int(sys.argv[2]), Path(sys.argv[3]), int(sys.argv[4])
+def done_names(f: Path) -> set:
+    """Names already written; a last line cut by a kill is removed so that new rows start on a fresh line."""
+    if not f.exists():
+        return set()
+    lines = f.read_text().splitlines()
+    try:
+        json.loads(lines[-1]) if lines else None
+    except json.JSONDecodeError:
+        lines = lines[:-1]
+        f.write_text("".join(x + "\n" for x in lines))
+    return {json.loads(x)["name"] for x in lines}
+
+
+def slice_run(kind: str, k: int, out: Path, w: int, fn=ps.run_one, rows: list | None = None, arm_list: list | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    rows = [x for i, x in enumerate(load_scenarios()) if i % MACHINES == k]
-    f = out / f"{kind}_{k}.jsonl"
-    done = {json.loads(x)["name"] for x in f.read_text().splitlines()} if f.exists() else set()
-    todo = [j for j in jobs(rows, arms(kind), str(out / "rd")) if j[0] not in done]
-    print(f"slice {k} {kind}: {len(rows)} scenarios, {len(todo)} runs to do", flush=True)
-    again = run(todo, f, w)
-    lost = run(again, f, w) if again else []
-    drops = sorted({j[0].rsplit("|", 1)[0] for j in lost})
-    (out / f"drops_{kind}_{k}.json").write_text(json.dumps({"failed_once": [j[0] for j in again], "dropped_scenarios": drops}))
-    print(f"slice {k} {kind}: re-run {len(again)}, dropped scenarios {drops}", flush=True)
+    rows = rows if rows is not None else [x for i, x in enumerate(load_scenarios()) if i % MACHINES == k]
+    f, df = out / f"{kind}_{k}.jsonl", out / f"drops_{kind}_{k}.json"
+    prior = json.loads(df.read_text()) if df.exists() else {"failed_once": [], "dropped_scenarios": []}
+    skip = set(prior["dropped_scenarios"])
+    rf = out / f"drops_rules_{k}.json"
+    if kind == "policies" and rf.exists():
+        skip |= set(json.loads(rf.read_text())["dropped_scenarios"])
+    done = done_names(f)
+    todo = [j for j in jobs(rows, arm_list or arms(kind), str(out / "rd")) if j[0] not in done and j[0].rsplit("|", 1)[0] not in skip]
+    print(f"slice {k} {kind}: {len(rows)} scenarios, {len(todo)} runs to do, {len(skip)} scenarios skipped as dropped", flush=True)
+    once = set(prior["failed_once"])
+    first = run(todo, f, w, fn)
+    lost = [j for j in first if j[0] in once]
+    again = [j for j in first if j[0] not in once]
+    once |= {j[0] for j in again}
+    df.write_text(json.dumps({"failed_once": sorted(once), "dropped_scenarios": prior["dropped_scenarios"]}))
+    lost += run(again, f, w, fn) if again else []
+    drops = sorted(set(prior["dropped_scenarios"]) | {j[0].rsplit("|", 1)[0] for j in lost})
+    res = {"failed_once": sorted(once), "dropped_scenarios": drops}
+    df.write_text(json.dumps(res))
+    print(f"slice {k} {kind}: re-run {len(again)}, dropped scenarios {len(drops)} {drops}", flush=True)
+    return res
+
+
+if __name__ == "__main__":
+    slice_run(sys.argv[1], int(sys.argv[2]), Path(sys.argv[3]), int(sys.argv[4]))

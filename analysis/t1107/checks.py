@@ -2,10 +2,11 @@
 machines (V483).
 usage: checks.py MODE OUT [ARG]
   t3        stored rows reproduce on every key; two new-path scenarios run twice and agree (writes t3_newpath.jsonl for `compare`)
-  compare   ARG = another machine's t3_newpath.jsonl: equal on every numeric key
+  compare   ARG = machine 1's t3_newpath.jsonl: this machine's new-path rows equal it on every numeric key (§9.2)
+  data      the shipped files every arm needs: the MPC-F model against its SHA-256, the scenario table (S5 of the build review)
   identity  ARG = the old code's folder (v5b2 07cb891): one update in baseline-v3's mode gives identical weights, and the route file at 50 %
             is byte-identical
-  t0        truck-ALKS counts at 0.95 and 1.0, their bodies, cap and command (§9.4)
+  t0        truck-ALKS counts at 0.925, 0.95 and 1.0, then in SUMO at 0.95 and 1.0 under p333: bodies, cap and command (§9.4)
   gate      T-D8 on the 20 smoke seeds at 100 % under no control and p333; then the ramp and slowdown check (§9.6)
   smoke     training mode, 2 updates, M1, M4 and M6 (§9.7)
   timing    ARG = $/h: one update of M4 with 5 learners, and the 56 arms on three scenarios; projected time and cost (§9.8)"""
@@ -26,6 +27,7 @@ import torch
 from study import DATA, ENV_V3, GAMMA, LAM, LEARNERS, LEVELS, NET_SEED, PER_WINDOW, RUNS, SEEDS_SMOKE, SHARE_RANGE, TRAININGS, WINDOWS, arm_cfg, arm_names, draws, env_for
 from v5b2.freeway import environments as be, evaluate as ps, train_per_cav as ct, vehicles as fl
 from v5b2.freeway import merge_bind_check as bm
+from tbcheck import expected_share
 
 PY = sys.executable
 SKIP = {"name", "cfg"}
@@ -81,16 +83,38 @@ def t3(out: Path, w: int = 4) -> list:
 def cross(out: Path, other: Path) -> list:
     mine = {json.loads(x)["name"]: json.loads(x) for x in (out / "t3_newpath.jsonl").read_text().splitlines()}
     theirs = {json.loads(x)["name"]: json.loads(x) for x in other.read_text().splitlines()}
-    bad = []
-    for n in mine:
-        diff = [k for k, v in mine[n].items() if isinstance(v, (int, float)) and theirs[n].get(k) != v]
-        bad += say(n in theirs and not diff, f"T3 {n} across machines: differing {diff[:8]}")
+    bad = say(set(mine) == set(theirs) and len(mine) == 2, f"T3 new paths: names here {sorted(mine)}, on machine 1 {sorted(theirs)}")
+    for n in sorted(set(mine) & set(theirs)):
+        diff = [k for k, v in mine[n].items() if isinstance(v, (int, float, list)) and theirs[n].get(k) != v]
+        bad += say(not diff, f"T3 {n} across machines: differing {diff[:8]}")
     return bad
 
 
+def data() -> list:
+    """Every model file an arm names exists and has the SHA-256 the arm names; the scenario table checks against its own SHA-256."""
+    import hashlib
+    from study import ARMS, load_scenarios
+    found = []
+
+    def walk(x):
+        if isinstance(x, dict):
+            if "model" in x:
+                found.append((x["model"], x.get("model_sha256")))
+            for v in x.values():
+                walk(v)
+    walk(ARMS)
+    bad = say(len(found) == 1, f"arms naming a model file: {len(found)} (MPC-F only)")
+    for f, want in found:
+        got = hashlib.sha256(Path(f).read_bytes()).hexdigest() if Path(f).exists() else None
+        bad += say(got == want, f"model file {f}: SHA-256 {got}, expected {want}")
+    load_scenarios()
+    return bad + say(True, "scenario table matches its SHA-256 and a fresh draw")
+
+
 def identity(out: Path, old: Path) -> list:
-    """§9.3: one pilot and one update in baseline-v3's mode with the old and the new code; and the route file at 50 %."""
-    env = json.dumps({**ENV_V3, **SHORT})
+    """§9.3: one pilot and one update in baseline-v3's mode with the old and the new code; and the route file at 50 %. The episode is
+    600 s so that the update holds more than one minibatch (BATCH decisions) and takes gradient steps."""
+    env = json.dumps({**ENV_V3, **SHORT, "episode": 600.0})
     res, bad = {}, []
     for tag, code in (("old", old), ("new", Path.cwd())):
         d = out / f"identity_{tag}"
@@ -101,6 +125,7 @@ def identity(out: Path, old: Path) -> list:
         subprocess.run(cmd, cwd=code, env=run_env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         res[tag] = torch.load(d / "C0_final.pt", map_location="cpu")
         res[tag + "_pilot"] = json.loads((d / "C0_pilot.json").read_text())
+        res[tag + "_tb"] = tb_read(d / "tb" / "C0")
         script = ("import sys, json; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from v5b2.freeway import merge_bind_check as bm, vehicles as fl; "
                   "cfg = bm.setup(0.5, 0.1); fl.tune(json.loads(sys.argv[2])); fl.FleetDemand(int(sys.argv[3]), [(0.0, 1800.0, 5300.0)], cfg).write(Path(sys.argv[4]))")
         subprocess.run([PY, "-c", script, str(code), json.dumps(ENV_V3["plant"]), str(SEEDS_SMOKE[0]), str(out / f"route_{tag}.xml")], cwd=code, env=run_env, check=True)
@@ -108,6 +133,13 @@ def identity(out: Path, old: Path) -> list:
     diff = [k for k in a if not torch.equal(a[k], b[k])] + sorted(set(a) ^ set(b))
     ok = not diff and res["old"]["scale"] == res["new"]["scale"] and res["old_pilot"] == res["new_pilot"]
     bad += say(ok, f"identity of the training path: weights differ in {diff}, scale and pilot statistics equal {ok or 'no'}")
+    n = [v for _, v in res["new_tb"].get("ppo/n", [])]
+    bad += say(bool(n) and min(n) >= ct.BATCH, f"identity update holds a full minibatch: decisions {n}, BATCH {ct.BATCH}")
+    common = sorted(set(res["old_tb"]) & set(res["new_tb"]))
+    tdiff = [t for t in common if res["old_tb"][t] != res["new_tb"][t]]
+    extra = sorted(set(res["new_tb"]) ^ set(res["old_tb"]))
+    bad += say(bool(common) and not tdiff and all(t.endswith("/share") for t in extra),
+               f"identity of the logged scalars, episode counters included: {len(common)} tags, differing {tdiff[:8]}, only in one code {extra}")
     same = (out / "route_old.xml").read_bytes() == (out / "route_new.xml").read_bytes()
     bad += say(same, "route file at 50 % byte-identical to the old code's")
     return bad
@@ -134,11 +166,13 @@ def t0(out: Path, w: int = 4) -> list:
         bad += say(ok, f"T0 assignment at {share}: truck-ALKS {len(got)} (expected {want}), human trucks {trucks}, human cars {cars_h}")
     cfg = bm.setup(0.5, 0.1)
     bad += say(not any(v.truck_body for v in fl.FleetDemand(s, [(0.0, 1800.0, 5300.0)], cfg).veh), "T0 no truck-ALKS at 50 %")
-    rows = pool([("T0|100|p333", arm_cfg("p333", 1.0, (5300.0, 5300.0)), 5300.0, s, str(out / "rd"))], w)
-    r = rows[0]
-    ok = r.get("talks_n", 0) > 0 and r.get("talks_vmax", 99.0) <= CAP and r.get("talks_cap_max", 99.0) <= CAP and r.get("talks_s", 0) > 0 and r.get("talks_cmd_s", 0) > 0
-    bad += say(ok, f"T0 at 100 % under p333: {r.get('talks_n')} truck-ALKS, fastest {r.get('talks_vmax')} m/s, highest cap {r.get('talks_cap_max')} m/s, "
-                   f"seconds seen {r.get('talks_s')}, at the commanded headway {r.get('talks_cmd_s')}")
+    rows = pool([(f"T0|{int(sh * 100)}|p333", arm_cfg("p333", sh, (5300.0, 5300.0)), 5300.0, s, str(out / "rd")) for sh in (0.95, 1.0)], w)
+    for r in rows:
+        ok = (r.get("talks_n", 0) > 0 and r.get("talks_seen", 0) > 0 and r.get("talks_body_bad", 1) == 0 and r.get("talks_vmax", 99.0) <= CAP
+              and r.get("talks_cap_max", 99.0) <= CAP and r.get("talks_s", 0) > 0 and r.get("talks_cmd_s", 0) > 0)
+        bad += say(ok, f"T0 {r['name']}: {r.get('talks_n')} truck-ALKS in the demand, {r.get('talks_seen')} seen in SUMO, wrong class or length {r.get('talks_body_bad')}, "
+                       f"fastest {r.get('talks_vmax')} m/s, highest cap {r.get('talks_cap_max')} m/s, seconds seen {r.get('talks_s')}, "
+                       f"at a commanded headway (level 1 or more) {r.get('talks_cmd_s')}")
     return bad
 
 
@@ -153,24 +187,32 @@ def gate(out: Path, w: int) -> list:
     (out / "gate.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     coll = [r["name"] for r in rows if r.get("talks_coll_steps", 0) > 0]
     fast = [r["name"] for r in rows if r.get("talks_vmax", 0.0) > CAP or r.get("talks_cap_max", 0.0) > CAP]
-    bad += say(not coll and not fast and all(r.get("talks_n", 0) > 0 for r in rows), f"gate T-D8 on {len(rows)} runs: collisions with a truck-ALKS in {coll}, above 25 m/s in {fast}")
+    body = [r["name"] for r in rows if r.get("talks_body_bad", 0) > 0 or r.get("talks_seen", 0) == 0]
+    bad += say(not coll and not fast and not body and all(r.get("talks_n", 0) > 0 for r in rows),
+               f"gate T-D8 on {len(rows)} runs: collisions with a truck-ALKS in {coll}, above 25 m/s in {fast}, wrong or unseen bodies in {body}")
     for kind, ramp in (("rising", (4600.0, 5900.0)), ("falling", (5900.0, 4600.0)), ("flat", (5300.0, 5300.0))):
-        prof = be.ramp_profile(ramp, 300.0, 1800.0)
-        dem = fl.FleetDemand(SEEDS_SMOKE[3], prof, bm.setup(0.5, 0.1))
-        z = []
-        for t0_, t1_, q in prof[1:]:
-            lam = q * (t1_ - t0_) / 3600.0
-            n = sum(t0_ <= x < t1_ for x in dem.depart_times)
-            z.append((n - lam) / math.sqrt(lam))
-        ok = max(abs(x) for x in z) < 4.0 and abs(sum(z) / math.sqrt(len(z))) < 3.0
-        bad += say(ok, f"ramp {kind}: arrivals per 60 s within Poisson noise (largest |z| {max(abs(x) for x in z):.2f}, pooled z {sum(z) / math.sqrt(len(z)):+.2f})")
+        dem = fl.FleetDemand(SEEDS_SMOKE[3], be.ramp_profile(ramp, 300.0, 1800.0), bm.setup(0.5, 0.1))
+        z = ramp_z(ramp, np.histogram(dem.depart_times, bins=np.arange(0.0, 1860.0, 60.0))[0])
+        bad += say(ramp_ok(z), f"ramp {kind}: arrivals per 60 s within Poisson noise (largest |z| {max(abs(x) for x in z):.2f}, pooled z {sum(z) / math.sqrt(len(z)):+.2f})")
     spec = {"kind": "slowdown", "edge": "4", "limit_kmh": 40.0, "dur": 150.0, "times": [700.0], "taper": 20.0}
     c = arm_cfg("nc", 0.5, (4600.0, 5900.0), spec) | {"t0_event": True}
     r = pool([("RS|nc", c, 4600.0, SEEDS_SMOKE[4], rd)], 1)[0]
     ev = r.get("t0_event", {})
-    bad += say(ev.get("limit_bad", 1) == 0 and ev.get("hold_steps", 0) > 0 and r.get("ramp") == [4600.0, 5900.0],
-               f"ramp and slowdown in one run: limit read back wrong on {ev.get('limit_bad')} steps, hold steps {ev.get('hold_steps')}, ramp in the row {r.get('ramp')}")
+    z = ramp_z((4600.0, 5900.0), r.get("dem_per_min", [0] * 30))
+    bad += say(ev.get("limit_bad", 1) == 0 and ev.get("hold_steps", 0) > 0 and ramp_ok(z),
+               f"ramp and slowdown in one evaluation run: limit read back wrong on {ev.get('limit_bad')} steps, hold steps {ev.get('hold_steps')}, "
+               f"the run's own demand per 60 s against the rising ramp: largest |z| {max(abs(x) for x in z):.2f}, pooled z {sum(z) / math.sqrt(len(z)):+.2f}")
     return bad
+
+
+def ramp_z(ramp: tuple, per_min) -> list:
+    """z of each 60-s departure count after the 300-s warm-up against the ramp's level for that minute."""
+    prof = be.ramp_profile(ramp, 300.0, 1800.0)
+    return [(per_min[int(t0_ // 60)] - q / 60.0) / math.sqrt(q / 60.0) for t0_, _, q in prof[1:]]
+
+
+def ramp_ok(z: list) -> bool:
+    return max(abs(x) for x in z) < 4.0 and abs(sum(z) / math.sqrt(len(z))) < 3.0
 
 
 def tb_read(d: Path) -> dict:
@@ -199,20 +241,27 @@ def smoke(out: Path) -> list:
         steps_ok = all([s for s, _ in S[t]] == [0, 1] for t in S)
         finite = all(np.isfinite(v) for t in S for _, v in S[t])
         shares = [v for e in range(3) for _, v in S.get(f"ep/e{e}/share", [])]
+        pairs = [(sd, sh) for e in range(3) for (_, sd), (_, sh) in zip(S.get(f"ep/e{e}/seed", []), S.get(f"ep/e{e}/share", []))]
+        sh_ok = len(pairs) == 6 and all(abs(sh - expected_share(m, int(round(sd)))) < 1e-6 for sd, sh in pairs)     # float32 in the event file
         if m in SHARE_RANGE:
-            lo, hi = SHARE_RANGE[m]
-            sh_ok = all(lo <= x <= hi for x in shares) and len(set(shares)) > 1
-        else:
-            sh_ok = all(abs(x - env["share"]) < 1e-6 for x in shares)
+            sh_ok = sh_ok and len(set(shares)) > 1
         rew = [v for _, v in S["ppo/reward_per_decision"]]
         ok = not miss and steps_ok and finite and sh_ok and len(set(rew)) > 1
         bad += say(ok, f"smoke {m}: missing {miss}, steps ok {steps_ok}, finite {finite}, shares {[round(x, 3) for x in shares]}, rewards {rew}")
     for share, want in ((0.3, 0.25), (0.45, 0.5), (0.97, 1.0)):
         env = be.make(**{**ct.ENV, **env_for("M2", placeholder_refs()), **SHORT, "share": share, "levels": (5300.0,), "run_dir": str(out / "rd")})
         env.reset()
-        got = env.ref[5300.0][2]
+        got = env._ref()[2]
         env.close()
         bad += say(abs(got - (300.0 + 100.0 * want)) < 1e-9, f"references at share {share}: picked the {want} table ({got})")
+    from study import REF_SHARES
+    env = be.make(**{**ct.ENV, **env_for("M6", placeholder_refs()), **SHORT, "seeds": list(SEEDS_SMOKE[5:10]), "levels": (5300.0,), "run_dir": str(out / "rd")})
+    for _ in range(5):
+        env.reset()
+        want = min(REF_SHARES, key=lambda k: abs(k - env.share))
+        got = env._ref()[2]
+        bad += say(abs(got - (300.0 + 100.0 * want)) < 1e-9, f"references after the drawn share {env.share:.3f}: picked the {want} table ({got})")
+    env.close()
     return bad
 
 
@@ -261,7 +310,7 @@ if __name__ == "__main__":
     mode, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     w = int(os.environ.get("WORKERS", "30"))
-    bad = {"t3": lambda: t3(out), "compare": lambda: cross(out, Path(sys.argv[3])), "identity": lambda: identity(out, Path(sys.argv[3])),
+    bad = {"t3": lambda: t3(out), "compare": lambda: cross(out, Path(sys.argv[3])), "data": data, "identity": lambda: identity(out, Path(sys.argv[3])),
            "t0": lambda: t0(out), "gate": lambda: gate(out, w), "smoke": lambda: smoke(out), "timing": lambda: timing(out, float(sys.argv[3]), w)}[mode]()
     print("ALL PASS" if not bad else f"FAILED: {bad}", flush=True)
     sys.exit(1 if bad else 0)

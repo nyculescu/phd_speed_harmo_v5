@@ -16,12 +16,12 @@ export OMP_NUM_THREADS=1 PYTHONPATH=$PWD:$PWD/$D WORKERS=$W
 say() { echo "$(date -u '+%F %T') $1" >> "$R/status.txt"; }
 step() { say "start $1"; shift; "$@" >> "$R/run.log" 2>&1; rc=$?; say "end rc=$rc"; return $rc; }
 must() { step "$@" || { say "STOPPED"; exit 1; }; }
-sums() { (cd "$P/v5b1_runs/t1107" && find pre stage_r -type f ! -path '*/rd/*' -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 sha256sum > pre/SHA256SUMS); }
+sums() { (cd "$P/v5b1_runs/t1107" && find pre stage_r -type f ! -name SHA256SUMS ! -path '*/rd/*' -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 sha256sum > pre/SHA256SUMS); }
 trap sums EXIT
 lscpu | sed -n 's/^Model name: *//p' | head -1 > "$R/cpu"
 say "code $(cat COMMIT) cpu $(cat "$R/cpu")"
 must "unit tests" $PY -m pytest tests/test_t1107.py tests/test_freeway_vehicles.py tests/test_freeway_environments.py -q -p no:cacheprovider
-must "scenario table against its SHA-256" $PY -c "import study; study.load_scenarios()"
+must "shipped data: MPC-F model and scenario table" $PY $D/checks.py data "$R"
 must "T3 stored rows and new paths" $PY $D/checks.py t3 "$R"
 must "identity with the old code" $PY $D/checks.py identity "$R" "$P/code/07cb891"
 must "T0 truck-ALKS" $PY $D/checks.py t0 "$R"

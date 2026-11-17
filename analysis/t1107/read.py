@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from study import LEARNERS, TRAININGS, load_scenarios
+from study import ARMS, LEARNERS, TRAININGS, arm_names, load_scenarios
 
 MAX_DROPS = 19     # T-D7
 METRICS = {"delay": ("all_delay", -1), "close": ("ttc_net", -1), "flow": ("passed", 1)}     # sign: + means better than M_k
@@ -112,16 +112,40 @@ def read(T: dict, scen: list, drops: set, arms: list) -> dict:
     return res
 
 
-def table(res: dict) -> str:
-    out = [f"# T1107 reading\n\n{NOTE}\n\nEffect: sign × median(P − O) / median(O) × 100 [95 % CI], against the part's fixed-share policy; + means better.\n"]
+def fmt(x: list) -> str:
+    return "–" if x[0] is None else f"{x[0]:+.1f} [{x[1]:+.1f}, {x[2]:+.1f}]"
+
+
+def table(res: dict, dec: dict, drops_by: dict) -> str:
+    out = [f"# T1107 reading\n\n{NOTE}\n\nEffect: sign × median(P − O) / median(O) × 100 [95 % CI], against the part's fixed-share policy; + means better. "
+           "Statistic 2 is the median of per-scenario relative differences.\n"]
+    trained = "; ".join(f"{m} decisions {d['decisions']:.0f}, collapsed learners {d['collapsed']}" for m, d in dec.items()) or "no training checks found"
     for part, r in res.items():
-        out.append(f"\n## {part} (against {r['ref']}, n = {r['n']})\n\n{NOTE}\n")
+        out.append(f"\n## {part} (against {r['ref']}, n = {r['n']}, dropped {len(drops_by.get(part, []))})\n\n{NOTE}\n\nTrainings (T-D5): {trained}.\n")
         for name, A in r["effects"].items():
-            out.append(f"\n### {name} (n = {r['splits'][name]})\n\n| arm | delay | close-following | served flow | delay, per-scenario median |\n|---|---|---|---|---|")
+            out.append(f"\n### {name} (n = {r['splits'][name]})\n\n| arm | delay | close-following | served flow | delay, stat. 2 | close-following, stat. 2 | served flow, stat. 2 |"
+                       "\n|---|---|---|---|---|---|---|")
             for a, e in A.items():
-                f = lambda x: "–" if x[0] is None else f"{x[0]:+.1f} [{x[1]:+.1f}, {x[2]:+.1f}]"
-                out.append(f"| {a} | {f(e['delay']['s1'])} | {f(e['close']['s1'])} | {f(e['flow']['s1'])} | {f(e['delay']['s2'])} |")
+                out.append(f"| {a} | {fmt(e['delay']['s1'])} | {fmt(e['close']['s1'])} | {fmt(e['flow']['s1'])} | {fmt(e['delay']['s2'])} | {fmt(e['close']['s2'])} | {fmt(e['flow']['s2'])} |")
+        out.append("\n### Learner spread, all scenarios\n\n| training | learner | delay, this learner | delay, the other four | close-following, this learner | close-following, the other four |\n|---|---|---|---|---|---|")
+        for m, sp in r["spread"].items():
+            for i in range(LEARNERS):
+                out.append(f"| {m} | {i} | {fmt(sp['learner'][i]['delay'])} | {fmt(sp['leave_one_out'][i]['delay'])} | {fmt(sp['learner'][i]['close'])} | {fmt(sp['leave_one_out'][i]['close'])} |")
+        out.append("\n### Counters, mean per scenario\n\n| arm | " + " | ".join(REPORTED) + " |\n|" + "---|" * (len(REPORTED) + 1))
+        for a, c in r["counters"].items():
+            out.append(f"| {a} | " + " | ".join(f"{c[k]:g}" for k in REPORTED) + " |")
     return "\n".join(out) + "\n"
+
+
+def scenario_faults(T: dict, scen: list) -> list:
+    """Each row against its scenario: share, demand ramp and seed (M3 of the build review)."""
+    by = {x["id"]: x for x in scen}
+    bad = []
+    for (sid, arm), r in T.items():
+        x = by.get(sid)
+        if x is None or abs(val(r, "share") - x["share"]) > 1e-9 or r.get("ramp") != [x["start"], x["end"]] or r.get("seed") != x["seed"]:
+            bad.append(f"{sid}|{arm}")
+    return bad
 
 
 if __name__ == "__main__":
@@ -129,18 +153,21 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     T, drops = load(ev)
     scen = load_scenarios()
-    arms = list(TRAININGS) + sorted({a for _, a in T} - {f"{m}c{i}" for m in TRAININGS for i in range(LEARNERS)})
-    need = {(x["id"], a) for x in scen if x["id"] not in drops for a in [f"{m}c{i}" for m in TRAININGS for i in range(LEARNERS)] + arms[len(TRAININGS):]}
+    if len(drops) > MAX_DROPS:
+        raise SystemExit(f"STOP FOR THE AUTHOR: {len(drops)} dropped scenarios, more than {MAX_DROPS} (T-D7); no reading written")
+    arms = list(TRAININGS) + sorted(ARMS["rules"])
+    need = {(x["id"], a) for x in scen if x["id"] not in drops for a in arm_names()}
     missing = sorted(need - set(T))
     if missing:
         raise SystemExit(f"{len(missing)} runs missing, first {missing[:3]}")
-    if len(drops) > MAX_DROPS:
-        print(f"STOP FOR THE AUTHOR: {len(drops)} dropped scenarios, more than {MAX_DROPS} (T-D7)", flush=True)
+    wrong = scenario_faults(T, scen)
+    if wrong:
+        raise SystemExit(f"{len(wrong)} rows differ from their scenario's share, ramp or seed, first {wrong[:3]}")
     res = read(T, scen, drops, arms)
     dec = {m: json.loads((troot / f"train_{m}" / "checks.json").read_text()) for m in TRAININGS if (troot / f"train_{m}" / "checks.json").exists()}
-    meta = {"dropped": sorted(drops), "training_checks": dec, "note": NOTE}
+    part_of = {x["id"]: x["part"] for x in scen}
+    drops_by = {p: sorted(d for d in drops if part_of.get(d) == p) for p in sorted(set(part_of.values()))}
+    meta = {"dropped": drops_by, "training_checks": dec, "note": NOTE}
     (out / "reading.json").write_text(json.dumps({"meta": meta, "parts": res}, indent=1))
-    (out / "reading.md").write_text(table(res) + f"\n## Trainings\n\nDecisions per training (ppo/n summed over 5 learners) and collapse labels (T-D5):\n\n"
-                                    + "\n".join(f"- {m}: decisions {d['decisions']:.0f}, collapsed learners {d['collapsed']}" for m, d in dec.items())
-                                    + f"\n\nDropped scenarios (T-D7): {len(drops)} {sorted(drops)}\n")
+    (out / "reading.md").write_text(table(res, dec, drops_by) + f"\n## Dropped scenarios (T-D7)\n\n{len(drops)} in all: {sorted(drops)}\n")
     print(f"read {len(T)} rows, {len(drops)} dropped scenarios; wrote {out / 'reading.md'}", flush=True)

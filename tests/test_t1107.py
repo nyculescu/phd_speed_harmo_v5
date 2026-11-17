@@ -177,3 +177,64 @@ def test_reader_drops_a_scenario_everywhere():
     res = read.read(T, scen, {scen[0]["id"]}, list(study.TRAININGS) + ["nc"])
     assert res["W4"]["n"] == 199 and "share above 0.925 (truck-ALKS)" in res["W4"]["splits"]
     assert sum(v for k, v in res["W4"]["splits"].items() if k.startswith("share 0")) == 199
+
+
+def _fake_run(j):
+    """A stand-in for evaluate.run_one: one named run kills its worker without a Python exception."""
+    import os
+    if j[0] == CRASH:
+        os._exit(3)
+    return {"name": j[0]}
+
+
+CRASH = "W1|7520002|p333"     # a constant: a spawned worker imports this module again
+
+
+def test_slice_isolates_a_dead_worker_and_resumes(tmp_path):
+    import evaluate_slice as es
+    rows = [x for x in study.load_scenarios() if x["part"] == "W1"][:6]
+    assert f"{rows[2]['id']}|p333" == CRASH
+    res = es.slice_run("rules", 0, tmp_path, 4, fn=_fake_run, rows=rows, arm_list=["nc", "p333"])
+    assert res["dropped_scenarios"] == [rows[2]["id"]]
+    names = {json.loads(x)["name"] for x in (tmp_path / "rules_0.jsonl").read_text().splitlines()}
+    assert len(names) == 11 and f"{rows[2]['id']}|p333" not in names
+    with (tmp_path / "rules_0.jsonl").open("a") as f:
+        f.write('{"name": "cut')
+    res2 = es.slice_run("rules", 0, tmp_path, 4, fn=_fake_run, rows=rows, arm_list=["nc", "p333"])
+    assert res2 == res and len((tmp_path / "rules_0.jsonl").read_text().splitlines()) == 11
+
+
+def test_reader_checks_rows_against_scenarios():
+    import read
+    scen = [x for x in study.load_scenarios() if x["part"] == "W3"][:3]
+    T = {(x["id"], "nc"): {"share": x["share"], "ramp": [x["start"], x["end"]], "seed": x["seed"]} for x in scen}
+    assert read.scenario_faults(T, scen) == []
+    T[(scen[1]["id"], "nc")]["share"] += 0.01
+    assert read.scenario_faults(T, scen) == [f"{scen[1]['id']}|nc"]
+
+
+def test_policy_manifest(tmp_path):
+    import hashlib
+    import policy_manifest as pm
+    for m in study.TRAININGS:
+        (tmp_path / f"train_{m}").mkdir()
+        (tmp_path / m).mkdir()
+        lines = []
+        for i in range(study.LEARNERS):
+            b = f"{m}{i}".encode()
+            (tmp_path / f"train_{m}/C{i}_final.pt").write_bytes(b)
+            lines.append(f"{hashlib.sha256(b).hexdigest()}  train_{m}/C{i}_final.pt")
+        (tmp_path / m / "SHA256SUMS").write_text("\n".join(lines) + "\n")
+    assert len(pm.manifest(tmp_path)) == 30 and (tmp_path / "policies.sha256").exists()
+    (tmp_path / "train_M3/C2_final.pt").write_bytes(b"other")
+    with pytest.raises(SystemExit):
+        pm.manifest(tmp_path)
+
+
+def test_ramp_check_can_fail():
+    import checks
+    ramp = (4600.0, 5900.0)
+    edges = np.arange(0.0, 1860.0, 60.0)
+    follows = np.histogram(fl.FleetDemand(study.SEEDS_SMOKE[3], be.ramp_profile(ramp, 300.0, 1800.0), bm.setup(0.5, 0.1)).depart_times, bins=edges)[0]
+    flat = np.histogram(fl.FleetDemand(study.SEEDS_SMOKE[3], [(0.0, 1800.0, 4600.0)], bm.setup(0.5, 0.1)).depart_times, bins=edges)[0]
+    assert checks.ramp_ok(checks.ramp_z(ramp, follows)) and not checks.ramp_ok(checks.ramp_z(ramp, flat))
