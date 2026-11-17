@@ -136,7 +136,7 @@ def identity(out: Path, old: Path) -> list:
     n = [v for _, v in res["new_tb"].get("ppo/n", [])]
     bad += say(bool(n) and min(n) >= ct.BATCH, f"identity update holds a full minibatch: decisions {n}, BATCH {ct.BATCH}")
     common = sorted(set(res["old_tb"]) & set(res["new_tb"]))
-    tdiff = [t for t in common if res["old_tb"][t] != res["new_tb"][t]]
+    tdiff = [t for t in common if res["old_tb"][t] != res["new_tb"][t] and t != "ppo/wall_s"]     # wall-clock time differs on every run
     extra = sorted(set(res["new_tb"]) ^ set(res["old_tb"]))
     bad += say(bool(common) and not tdiff and all(t.endswith("/share") for t in extra),
                f"identity of the logged scalars, episode counters included: {len(common)} tags, differing {tdiff[:8]}, only in one code {extra}")
