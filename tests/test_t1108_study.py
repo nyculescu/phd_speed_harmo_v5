@@ -123,3 +123,53 @@ def test_pinned_finals_and_mean_gap(st, tmp_path, monkeypatch):
     assert checks8.pinned()     # nothing mirrored yet: every file reports
     row = {"lv_sum_1": 30.0, "lv_n_1": 10.0, "lv_sum_4a": 10.0, "lv_n_4a": 10.0}     # levels 3 and 1: mean 2, which is 1.0 s
     assert checks8.mean_gap(row) == pytest.approx(1.0)
+
+
+def planted(st, rng, effects: dict) -> tuple:
+    """Rows for every scenario and arm: all arms alike up to noise, except the planted relative changes {training: {row key: factor}}."""
+    sc = st.load_scenarios()
+    opp = sorted(st.ARMS["rules"]) + ["3E-L"]
+    base = {"all_delay": 100000.0, "delay_p95": 100.0, "passed": 2000.0, "ttc_net": 400.0, "ttc2": 80.0, "brake_net": 2400.0, "b449": 900.0, "b451": 60.0,
+            "jerk": 190000.0, "vs": 500000.0, "a2": 200000.0, "fuel_km": 78000.0, "b45_net": 160.0, "alks_b449_step": 700.0, "collisions": 0.0, "stuck300": 0.0}
+    rows = {}
+    for x in sc:
+        level = 1.0 + (x["start"] + x["end"] - 9000.0) / 6000.0     # every arm shares the scenario's level, so differences are paired
+        for a in [f"{t}c{i}" for t in st.TRAININGS for i in range(st.LEARNERS)] + opp:
+            r = {k: v * level * (1.0 + 0.01 * rng.standard_normal()) if k != "vs" else v for k, v in base.items()}
+            for k, f in effects.get(a[:2] if a[2:3] == "c" else a, {}).items():
+                r[k] *= f
+            rows[f"{x['id']}|{a}"] = {"name": f"{x['id']}|{a}", **r}
+    return rows, sc, opp
+
+
+def test_reader_on_planted_rows(st, monkeypatch):
+    import numpy as np
+    monkeypatch.delitem(sys.modules, "read8", raising=False)
+    import read8
+    rows, sc, opp = planted(st, np.random.default_rng(3), {"Cr": {"ttc_net": 0.8}, "Hr": {"ttc_net": 0.8, "all_delay": 1.05}, "V0": {"all_delay": 1.05}})
+    res = read8.reading(rows, set(), sc, opp, b=300)
+    c = res["counts"]["all"]
+    assert c["Cr"]["clean win"] == 27 and res["confirmatory"]["Cr"]
+    assert c["Hr"]["trade-off"] == 27 and not res["confirmatory"]["Hr"]
+    assert c["V0"]["loss"] == 27 and not res["confirmatory"]["V0"]
+    assert c["M5"]["tie"] >= 24 and not res["confirmatory"]["M5"]     # noise alone: no win; a stray "clear" cell is possible, the rule says so
+    b = res["between"]["all"]["Cr"]["M5"]
+    assert b["TTC < 3 s"]["clear"] == 1 and b["TTC < 3 s"]["agree"] == 5 and b["TTC < 3 s"]["n_splits"] == 15 and 18.0 < b["TTC < 3 s"]["e"] < 22.0
+    assert b["delay"]["clear"] == 0 and abs(b["delay"]["e"]) < 1.0
+    assert res["between"]["all"]["M5"]["V0"]["delay"]["clear"] == 1     # V0 has 5 % more delay, so M5 reads better
+    assert set(res["sets"]) >= {"all", "part F37", "part W", "rising", "falling", "slowdown", "no slowdown"} and res["sets"]["all"] == 300
+    assert "| Cr | 27 | 0 | 0 | 0 | yes |" in read8.table(res)
+
+
+def test_reader_stops_on_missing_runs_and_too_many_drops(st, monkeypatch):
+    import numpy as np
+    monkeypatch.delitem(sys.modules, "read8", raising=False)
+    import read8
+    rows, sc, opp = planted(st, np.random.default_rng(4), {})
+    with pytest.raises(SystemExit, match="above the limit"):
+        read8.reading(rows, {x["id"] for x in sc[:7]}, sc, opp, b=50)
+    gone = dict(rows)
+    del gone[f"{sc[5]['id']}|Hfc2"]
+    with pytest.raises(SystemExit, match="1 runs missing"):
+        read8.reading(gone, set(), sc, opp, b=50)
+    assert read8.reading(gone, {sc[5]["id"]}, sc, opp, b=50)["n"] == 299     # a dropped scenario leaves every arm
