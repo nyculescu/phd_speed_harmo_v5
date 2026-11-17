@@ -238,3 +238,11 @@ def test_ramp_check_can_fail():
     follows = np.histogram(fl.FleetDemand(study.SEEDS_SMOKE[3], be.ramp_profile(ramp, 300.0, 1800.0), bm.setup(0.5, 0.1)).depart_times, bins=edges)[0]
     flat = np.histogram(fl.FleetDemand(study.SEEDS_SMOKE[3], [(0.0, 1800.0, 4600.0)], bm.setup(0.5, 0.1)).depart_times, bins=edges)[0]
     assert checks.ramp_ok(checks.ramp_z(ramp, follows)) and not checks.ramp_ok(checks.ramp_z(ramp, flat))
+
+
+def test_demand_ramp_survives_the_vehicle_sets():
+    """The env's per-reset vehicle sets include `ramp` (ramp-route vehicle ids); the demand ramp must not share that name."""
+    env = be.make(ramp=(4600.0, 5900.0), levels=(4600.0,))
+    env.dem = fl.FleetDemand(SEED, be.ramp_profile(env.demand_ramp, 300.0, 1800.0), bm.setup(0.5, 0.1))
+    env._demand_sets()
+    assert env.demand_ramp == (4600.0, 5900.0) and isinstance(env.ramp, set) and env.ramp

@@ -130,7 +130,7 @@ class MergeEnv(gym.Env):
         self.seeds_per_worker = seeds_per_worker
         self.plant = plant or {}
         self.share_range = tuple(share_range) if share_range is not None else None
-        self.ramp = tuple(ramp) if ramp is not None else None
+        self.demand_ramp = tuple(ramp) if ramp is not None else None
         self.ref_share = {float(sh): {float(k): tuple(v) for k, v in t.items()} for sh, t in self.plant.get("ref_share", {}).items()}
         self.perturb, self.pert, self.v2v_down = perturb, None, False
         self.plant_ref = {float(k): tuple(v) for k, v in self.plant.get("ref", {}).items()}
@@ -180,7 +180,7 @@ class MergeEnv(gym.Env):
             fl.ALKS_EXPLICIT["actionStepLength"] = self.alks_asl
         d = fl.build_net(self.cfg)
         self.t_end = self.warm + self.episode
-        self.dem = fl.FleetDemand(s, ramp_profile(self.ramp, self.warm, self.t_end) if self.ramp else [(0.0, self.t_end, q)], self.cfg)
+        self.dem = fl.FleetDemand(s, ramp_profile(self.demand_ramp, self.warm, self.t_end) if self.demand_ramp else [(0.0, self.t_end, q)], self.cfg)
         self.v2v_lead, self.v2v_on, self.v2v_cur = {}, set(), {}
         self.smooth_cap, self.smooth_target, self.smooth_need = {}, {}, {}
         self.run_dir.mkdir(parents=True, exist_ok=True)

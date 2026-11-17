@@ -457,7 +457,7 @@ def run_one(a: tuple) -> dict:
     row |= {k: float(v) for k, v in S.items()}
     if t11:
         dep = np.histogram(env.dem.depart_times, bins=np.arange(0.0, env.t_end + 60.0, 60.0))[0]     # §9.6: this run's own demand list
-        row |= {"share": env.share, "ramp": list(env.ramp) if env.ramp else None, "talks_n": len(env.vmax), "talks_seen": len(tseen),
+        row |= {"share": env.share, "ramp": list(env.demand_ramp) if env.demand_ramp else None, "talks_n": len(env.vmax), "talks_seen": len(tseen),
                 "dem_per_min": [int(x) for x in dep]}
     row |= {"ttc_net": ep["E30"] + ep["out_E30"], "brake_net": ep["brake3"] + ep["out_b3"], "b45_net": S["b45"], "b7_net": S["b7"], "fuel_km": S["fuel"] / max(S["dist"], 1.0) * 1000.0,
             "delay": float(np.mean(delay)) if delay else None, "delay_p95": float(np.percentile(delay, 95)) if delay else None, "delay_ramp": float(np.mean(ramp)) if ramp else None,
