@@ -79,6 +79,15 @@ def test_no_emergency_term_below_the_threshold(monkeypatch):
     assert dict(e.acc) == pytest.approx(dict(base.acc))
 
 
+@pytest.mark.parametrize("acc", [-4.5, -4.499999999999993, -4.500000000000007, -4.49])
+def test_service_limit_braking_is_charged_whatever_its_rounding(monkeypatch, acc):
+    base = env(monkeypatch, {"L": -1.0, "F": acc})
+    base._net_stats()
+    e = env(monkeypatch, {"L": -1.0, "F": acc}, w_emerg=2.0)
+    e._net_stats()
+    assert e.acc["F"] - base.acc["F"] == pytest.approx(-20.0) and e.ep["r_emerg"] == pytest.approx(1.5)
+
+
 def test_jerk_term_reads_the_change_since_the_last_second(monkeypatch):
     e = env(monkeypatch, {"L": -1.0, "F": -5.0}, w_jerk=0.05)
     e._net_stats()     # first second: no earlier value, so no jerk

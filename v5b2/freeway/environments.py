@@ -30,6 +30,7 @@ SHARED_OFFSETS_KMH = (0.0, 10.0, 20.0, 30.0, 40.0, 50.0)
 CZ = 1500.0
 TTC_EVAL, TTC_REWARD = 1.5, 3.0
 HARD_BRAKE, EMERG_BRAKE = 3.0, 4.5
+EMERG_TIER = 4.49     # T1108 tier (U-D10): a car at its service limit reads -4.5 up to rounding, so the tier reads the limit with a margin
 JERK_REF = 3.0     # m/s² of acceleration change in one second that counts as a full jerk unit (T1108)
 LOCK = 1537
 MIN_GAP = 2.5
@@ -847,7 +848,7 @@ class CavEnv(ZoneEnv):
             hard = a <= -HARD_BRAKE
             b3 += hard
             if comfort:
-                emerg = a <= -EMERG_BRAKE
+                emerg = a <= -EMERG_TIER
                 prev[v] = a
                 if v in self.alks_all:
                     cm[v][0] = emerg
