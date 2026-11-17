@@ -366,6 +366,8 @@ def tb_scalars(w, u: int, st: dict, batch: tuple, scale: float, wall: float, lam
     for e, ep in enumerate(batch[7]):     # per environment slot, so any number of levels can cycle through the environments
         q = f"ep/e{e}"
         put(f"{q}/q", ep["q"])
+        if "share" in ep:
+            put(f"{q}/share", ep["share"])
         for k in EP_KEYS:
             put(f"{q}/{k}", ep[k])
         put(f"{q}/delay_s", episode_delay(ep))
@@ -395,7 +397,7 @@ def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | Non
     conns, procs = [], []
     for i in range(n_envs):
         a, b = ctx.Pipe()
-        kw = {**ENV, **env_kw, "share": 0.5, "levels": levels, "worker": FIRST_WORKER + learner * n_envs + i, "n_ep0": NEP0 + i, "run_dir": str(out / "rd")}
+        kw = {**ENV, "share": 0.5, **env_kw, "levels": levels, "worker": FIRST_WORKER + learner * n_envs + i, "n_ep0": NEP0 + i, "run_dir": str(out / "rd")}
         p = ctx.Process(target=_worker, args=(b, kw), daemon=True)
         p.start()
         b.close()     # else a dead worker never gives the parent an EOF

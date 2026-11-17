@@ -72,14 +72,19 @@ def draw_slowdown(spec: dict, seed: int) -> dict:
     return {"kind": "slowdown", "edge": spec["edge"], "limit_kmh": spec["limit_kmh"], "dur": dur, "times": [t0], "taper": spec.get("taper", 0.0)}
 
 
+def random_slowdown(seed: int) -> dict:
+    """Training's random slowdown of a seed: none in one run of three, else one slowdown on edge 3, 4 or 5."""
+    r = np.random.default_rng(seed + 910_000)
+    if r.random() < 1.0 / 3.0:
+        return {"kind": "none"}
+    return {"kind": "slowdown", "edge": str(r.choice(("3", "4", "5"))), "limit_kmh": float(r.uniform(25.0, 60.0)), "dur": float(r.uniform(60.0, 180.0)), "times": [float(r.uniform(400.0, 1200.0))], "taper": 20.0}
+
+
 class Perturb:
     def __init__(self, env, spec: dict, seed: int = 0):
         drawn = None
         if spec["kind"] == "random":
-            r = np.random.default_rng(seed + 910_000)
-            spec = {"kind": "none"}
-            if r.random() >= 1.0 / 3.0:
-                spec = {"kind": "slowdown", "edge": str(r.choice(("3", "4", "5"))), "limit_kmh": float(r.uniform(25.0, 60.0)), "dur": float(r.uniform(60.0, 180.0)), "times": [float(r.uniform(400.0, 1200.0))], "taper": 20.0}
+            spec = random_slowdown(seed)
         elif spec["kind"] == "slowdown_draw":
             spec, drawn = draw_slowdown(spec, seed), spec
         self.env, self.s, self.kind, self.seed = env, spec, spec["kind"], seed

@@ -1,5 +1,7 @@
 """One pilot and one PPO update in baseline-v3's mode on fixed seeds (as in checks1.py identity), then a SHA-256 of the weights, scale and pilot statistics.
-Equal fingerprints on two machines mean training gives identical numbers on both. The reference is made on the laptop and belongs to one version of v5b2/.
+Equal fingerprints on two machines mean training gives identical numbers on both. The reference holds the fingerprint and the code it was
+made with. --check requires the reference's fingerprint whatever the code: new code must keep baseline-v3's training path (T1107 §3.6,
+review S5); with other code it also writes REF_FILE.new for that code, to be committed.
 usage: fingerprint.py OUT_DIR [--write REF_FILE | --check REF_FILE]"""
 import hashlib
 import json
@@ -12,8 +14,9 @@ from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "analysis/round1")]
-from checks1 import ENV_V3, GAMMA, LAM, NET_SEED, PY, Q, SHORT  # noqa: E402
+ENV_V3 = json.loads((ROOT / "analysis/t1107/data/env_v3.json").read_text())     # baseline-v3's env.json, tracked
+GAMMA, LAM, NET_SEED, Q, PY = 0.933, 0.967, 20261205, 5300.0, sys.executable
+SHORT = {"episode": 150.0, "warm": 120.0, "seeds": [7_419_899]}     # round 1's checks1.SHORT, the seeds the reference was made on
 
 
 def feed(h, x) -> None:
@@ -62,13 +65,12 @@ if __name__ == "__main__":
         Path(ref).write_text(f"{fp} {code}\n")
     elif mode == "--check":
         if not Path(ref).exists():
-            print("no laptop reference yet: training is not checked")
-            sys.exit(0)
-        rfp, rcode = Path(ref).read_text().split()
-        if rcode != code:
-            print(f"reference is for other code ({rcode}); remake it on the laptop: training is not checked")
-        elif rfp == fp:
-            print("PASS training fingerprint equals the laptop's")
-        else:
-            print("FAIL training gives other weights than on the laptop")
+            print("FAIL no reference: training is not checked")
             sys.exit(1)
+        rfp, rcode = Path(ref).read_text().split()
+        if rfp != fp:
+            print(f"FAIL training gives other weights than the reference (made with code {rcode})")
+            sys.exit(1)
+        print(f"PASS training fingerprint equals the reference{'' if rcode == code else f' made with code {rcode}; REF.new written for code {code}'}")
+        if rcode != code:
+            Path(ref + ".new").write_text(f"{fp} {code}\n")

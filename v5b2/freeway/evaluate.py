@@ -90,7 +90,7 @@ def run_one(a: tuple) -> dict:
         from v5b2.freeway.train_per_cav import act_env
         kw |= act_env(ctrl["pts"][-1] if "pts" in ctrl else ctrl["switch"]["pt"])
     geometry_guard(c, kw)
-    env = be.make(alks_asl=0.5, ref_delay=True, share=c.get("share", 0.5), levels=(q,), run_dir=rd, seeds=[seed], report_net=True, plant=to_plant(c), **kw)
+    env = be.make(alks_asl=0.5, ref_delay=True, share=c.get("share", 0.5), levels=(q,), run_dir=rd, seeds=[seed], report_net=True, plant=to_plant(c), ramp=c.get("ramp"), **kw)
     rule = be.CavRule(ctrl["cav_rule"], speed=ctrl.get("speed", 0)) if "cav_rule" in ctrl else None
     if "local_rule" in ctrl:
         rule = be.LocalRule(env, **ctrl["local_rule"])
@@ -149,6 +149,8 @@ def run_one(a: tuple) -> dict:
     r2_lane = {}     # last 1-Hz lane of each tracked ramp-2 car
     t0ev = {} if c.get("t0_event") else None     # EV §8 T0: the slowdown's limit read back from SUMO every step
     split = bool(c.get("split"))     # C1 §4: braking (every step) and fuel (1 Hz) by road group; reads only
+    t11 = bool(c.get("t1107"))     # T1107: truck-ALKS counters, a stuck counter and the scenario in the row; reads only
+    stand = {}
     from v5b2.freeway.measures import group
 
     def t0_event(t):
@@ -167,6 +169,8 @@ def run_one(a: tuple) -> dict:
             t0_event(env.sim.t)
         for v in ls.simulation.getArrivedIDList():
             arr[v] = env.sim.t
+        if t11 and env.vmax:     # T-D8: steps on which a truck-ALKS is in a collision (SUMO repeats a pair while it overlaps)
+            S["talks_coll_steps"] += any(v in env.vmax for v in ls.simulation.getCollidingVehiclesIDList())
         if env.sim.t > env.warm + 1e-9:
             at_step(env.sim.t)
 
@@ -203,6 +207,11 @@ def run_one(a: tuple) -> dict:
                     lead = ls.vehicle.getLeader(v, 200.0)
                     if not (lead and lead[0]) or lead[1] / max(s, 1.0) > 3.0:
                         S["free_brake_alks_step"] += dt
+            if t11 and v in env.vmax:     # the full-emergency count above fires at -8.99, which a truck-ALKS (7.0) never reaches
+                S["talks_b4_step"] += dt * (a <= -4.0)
+                S["talks_emerg_events"] += a <= -6.99 and prev_a.get(v, 0.0) > -6.99
+                S["talks_vmax"] = max(S["talks_vmax"], s)
+                S["talks_cap_max"] = max(S["talks_cap_max"], ls.vehicle.getMaxSpeed(v))
             prev_a[v] = a
             if half:
                 lead = ls.vehicle.getLeader(v, 200.0)
@@ -280,6 +289,9 @@ def run_one(a: tuple) -> dict:
                 if v in env.on:
                     S["tau_on_n"] += 1
                     S["tau_on_match"] += abs(tau - env.headways[env.lvl.get(v, 0)]) < 1e-6
+                if t11 and v in env.vmax:
+                    S["talks_s"] += 1
+                    S["talks_cmd_s"] += v in env.on and abs(tau - env.headways[env.lvl.get(v, 0)]) < 1e-6
         m = int(env.sim.t // 60)
         flow_min[m] += env.ep["passed"] - p0
         v20_min[m].append(ls.lane.getLastStepMeanSpeed("2_0"))
@@ -299,8 +311,13 @@ def run_one(a: tuple) -> dict:
                 road_lane[v] = rl
                 if ln in ("3a_0", "4a_0"):
                     accel_t[v] = env.sim.t
+        if t11 and env.sim.t > env.warm + 1e-9:     # stage R: vehicles in the system or waiting, by half of the window (§4)
+            S["n_h1" if env.sim.t <= env.warm + env.episode / 2 else "n_h2"] += ls.vehicle.getIDCount() + len(ls.simulation.getPendingVehicles())
         for v in ls.vehicle.getIDList():
             x, s, f = ls.vehicle.getAcceleration(v), ls.vehicle.getSpeed(v), ls.vehicle.getFuelConsumption(v)
+            if t11 and env.sim.t > env.warm + 1e-9:
+                stand[v] = stand.get(v, 0) + 1 if s < 0.1 else 0
+                S["stuck300"] += stand[v] == 300
             S["vs"] += 1
             S["dist"] += s
             S["a2"] += x * x
@@ -372,7 +389,7 @@ def run_one(a: tuple) -> dict:
 
     env._sim_step, env._second = step, sec
     o = env.reset()[0]
-    trucks = {v.vid for v in env.dem.veh if v.cls == "truck"}
+    trucks = {v.vid for v in env.dem.veh if v.cls == "truck" or v.truck_body}
     c1_t0 = None
     if split:     # C1 §10 T0: the realised share, which vehicles are automated, and the lane lengths the run was built with
         alks = sorted(v.vid for v in env.dem.veh if v.cls == "alks")
@@ -424,6 +441,8 @@ def run_one(a: tuple) -> dict:
     ep = inf["ep"]
     row = {"name": name, "cfg": c, **{k: ep[k] for k in ("q", "seed", "passed", "arrived", "N", "mean_v", "E15", "E30", "out_E30", "brake3", "brake45", "out_b3", "collisions", "contact_steps", "stop_gap", "gap25", "steps")}}
     row |= {k: float(v) for k, v in S.items()}
+    if t11:
+        row |= {"share": env.share, "ramp": list(env.ramp) if env.ramp else None, "talks_n": len(env.vmax)}
     row |= {"ttc_net": ep["E30"] + ep["out_E30"], "brake_net": ep["brake3"] + ep["out_b3"], "b45_net": S["b45"], "b7_net": S["b7"], "fuel_km": S["fuel"] / max(S["dist"], 1.0) * 1000.0,
             "delay": float(np.mean(delay)) if delay else None, "delay_p95": float(np.percentile(delay, 95)) if delay else None, "delay_ramp": float(np.mean(ramp)) if ramp else None,
             "finished_pct": 100.0 * done / max(planned, 1), "flow_min": [flow_min[m] for m in sorted(flow_min)], "v20_min": [round(float(np.mean(v20_min[m])), 2) for m in sorted(v20_min)]}

@@ -91,6 +91,15 @@ SPEED_CAPS = (None, 90.0 / 3.6, 80.0 / 3.6)     # V334 step 3: per-CAV speed act
 SMOOTH_RATIO = 1.1     # at most this ratio per second; only the ease flag holds to it (V367)
 FREE_MAX_SPEED = 55.56
 LANE_RULE_M = 1500.0
+SHARE_SALT = 1_107_001     # T1107: the per-episode share has its own stream, apart from the slowdown's (seed + 910,000)
+RAMP_STEP = 60.0
+
+
+def ramp_profile(ramp: tuple, warm: float, t_end: float, step: float = RAMP_STEP) -> list:
+    """T1107 (T-D3): the start level through the warm-up, then steps of `step` seconds at the ramp's midpoint values."""
+    q0, q1 = ramp
+    n = int(round((t_end - warm) / step))
+    return [(0.0, warm, q0)] + [(warm + i * step, warm + (i + 1) * step, q0 + (q1 - q0) * (i + 0.5) / n) for i in range(n)]
 
 
 def _lost(speed: float) -> float:
@@ -116,9 +125,13 @@ class MergeEnv(gym.Env):
                  worker: int = 0, seed0: int = SEED0, step: float = 0.1, seeds: list | None = None,
                  run_dir: str | None = None, report_net: bool = False, shared: bool = False, decision: float = 1.0,
                  n_ep0: int = 0, reward: str = "safety", tau: float | None = None,
-                 v2v_tau: float | None = None, alks_asl: float | None = None, ref_delay: bool = False, plant: dict | None = None, perturb: dict | None = None, seeds_per_worker: int = SEEDS_PER_WORKER):
+                 v2v_tau: float | None = None, alks_asl: float | None = None, ref_delay: bool = False, plant: dict | None = None, perturb: dict | None = None, seeds_per_worker: int = SEEDS_PER_WORKER,
+                 share_range: tuple | None = None, ramp: tuple | None = None):
         self.seeds_per_worker = seeds_per_worker
         self.plant = plant or {}
+        self.share_range = tuple(share_range) if share_range is not None else None
+        self.ramp = tuple(ramp) if ramp is not None else None
+        self.ref_share = {float(sh): {float(k): tuple(v) for k, v in t.items()} for sh, t in self.plant.get("ref_share", {}).items()}
         self.perturb, self.pert, self.v2v_down = perturb, None, False
         self.plant_ref = {float(k): tuple(v) for k, v in self.plant.get("ref", {}).items()}
         self.share, self.levels, self.episode, self.warm, self.worker = share, tuple(levels), episode, warm, worker
@@ -154,6 +167,10 @@ class MergeEnv(gym.Env):
             s = self.seed0 + self.worker * self.seeds_per_worker + self.n_ep
         q = opt.get("q", self.levels[self.n_ep % len(self.levels)])
         self.n_ep += 1
+        if self.share_range is not None:
+            self.share = float(np.random.default_rng([s, SHARE_SALT]).uniform(*self.share_range))
+        if self.ref_share:
+            self.ref = self.ref_share[min(self.ref_share, key=lambda k: abs(k - self.share))]
         self.cfg = bm.setup(self.share, self.dt)
         fl.tune(self.plant)
         if "geom" in self.plant:
@@ -163,7 +180,7 @@ class MergeEnv(gym.Env):
             fl.ALKS_EXPLICIT["actionStepLength"] = self.alks_asl
         d = fl.build_net(self.cfg)
         self.t_end = self.warm + self.episode
-        self.dem = fl.FleetDemand(s, [(0.0, self.t_end, q)], self.cfg)
+        self.dem = fl.FleetDemand(s, ramp_profile(self.ramp, self.warm, self.t_end) if self.ramp else [(0.0, self.t_end, q)], self.cfg)
         self.v2v_lead, self.v2v_on, self.v2v_cur = {}, set(), {}
         self.smooth_cap, self.smooth_target, self.smooth_need = {}, {}, {}
         self.run_dir.mkdir(parents=True, exist_ok=True)
@@ -371,7 +388,7 @@ class MergeEnv(gym.Env):
             if v not in self.alks_all:
                 continue
             s = ls.vehicle.getSpeed(v)
-            cap = min(self._cap_target(v), self._oracle_cap(v))
+            cap = min(self._cap_target(v), self._oracle_cap(v), self.vmax.get(v, FREE_MAX_SPEED))     # T1107 B1: a truck-ALKS keeps its cap
             need = 0.0
             if cap < FREE_MAX_SPEED and not ease:
                 cap = max(cap, s / SMOOTH_RATIO)
@@ -412,6 +429,7 @@ class MergeEnv(gym.Env):
         self.alks = {v.vid for v in self.dem.veh if v.cls == "alks" and v.vid not in self.ramp}
         self.alks_all = {v.vid for v in self.dem.veh if v.cls == "alks"}
         self.desired = {v.vid: v.desired for v in self.dem.veh}
+        self.vmax = {v.vid: fl.TRUCK_MAX for v in self.dem.veh if v.truck_body}
 
     def _oracle_cap(self, v: str) -> float:
         o = self.pert.oracle_now if self.pert else None

@@ -97,6 +97,9 @@ B_TRUCK_SHARE = 0.075
 # B: SUMO's passenger defaults (1.27.1 source), written into the ALKS vType so the route file states them.
 ALKS_EXPLICIT: dict | None = None
 ALKS_DEFAULTS = {"accel": 2.6, "decel": 4.5, "emergencyDecel": 9.0}
+# T1107 (V554, V558): above a share of 0.925 the trucks turn ALKS one by one; a truck-ALKS keeps the truck's body, class and
+# cap, with SUMO 1.27.1's trailer defaults (SUMOVTypeParameter.cpp getDefaultAccel/Decel/EmergencyDecel).
+TRUCK_ALKS_DYN = {"accel": 1.1, "decel": 4.0, "emergencyDecel": 7.0}
 HDV_SIGMA_FIXED: float | None = None
 
 STREAMS = {"class": 1, "dims": 2, "speed": 3, "cf": 4, "lane": 5, "route": 6}
@@ -147,11 +150,12 @@ class VehSpec:
     max_speed: float | None = None     # weather cap on the desired speed (V204 Q6)
     extra: dict = field(default_factory=dict)
     lc: dict = field(default_factory=dict)
+    truck_body: bool = False     # T1107: an ALKS with a truck's body, class and cap
 
     @property
     def desired(self) -> float:
         v = self.sf * LIMIT
-        return min(v, TRUCK_MAX) if self.cls == "truck" else v
+        return min(v, TRUCK_MAX) if self.cls == "truck" or self.truck_body else v
 
     def vtype_xml(self) -> str:
         a = {"id": f"t.{self.vid}", "length": f"{self.length:.3f}", "width": f"{self.width:.3f}",
@@ -169,6 +173,8 @@ class VehSpec:
             a |= {"vClass": "passenger", "carFollowModel": CAV_MODELS[self.cls], "tau": f"{self.tau:g}"}
             if self.cls == "alks" and ALKS_EXPLICIT:
                 a |= {k: f"{v:g}" for k, v in ALKS_EXPLICIT.items()}
+            if self.truck_body:
+                a |= {"vClass": "trailer", "maxSpeed": f"{TRUCK_MAX:g}", **{k: f"{v:g}" for k, v in TRUCK_ALKS_DYN.items()}}
         if self.max_speed is not None and self.cls != "truck":
             a["maxSpeed"] = f"{self.max_speed:.3f}"
         if self.cls in ("hdv_car", "truck") and HDV_SIGMA_STEP is not None:
@@ -193,9 +199,13 @@ def sample(n: int, seed: int, n_lanes: int, departs: list) -> list:
         else:
             u = rc.random()
             cls = "truck" if u < B_TRUCK_SHARE else "alks" if u < B_TRUCK_SHARE + B_ALKS_SHARE else "hdv_car"
+            truck_alks = cls == "truck" and (B_ALKS_SHARE >= 1.0 or u + (1.0 - B_TRUCK_SHARE) < B_ALKS_SHARE)
+        body = False
         if cls == "truck":
             length, width = float(rd.uniform(*TRUCK_LEN)), float(rd.uniform(*TRUCK_WIDTH))
-            sf = _normc(rs, *TRUCK_SF)
+            sf = _normc(rs, *TRUCK_SF)     # drawn for a truck-ALKS too, so the other vehicles' draws stay the same
+            if B_ALKS_SHARE is not None and truck_alks:
+                cls, sf, body = "alks", 1.0, True
         else:
             k = int(rd.choice(len(CAR_SEGMENTS), p=seg_p))
             length = float(np.clip(rd.normal(CAR_SEGMENTS[k][1], CAR_SEGMENTS[k][2]), *CAR_LEN_CLIP))
@@ -203,6 +213,7 @@ def sample(n: int, seed: int, n_lanes: int, departs: list) -> list:
             sf = 1.0 if cls == "alks" else _normc(rs, *CAR_SF)
         v = VehSpec(f"main.{i}", cls, departs[i], int(rl.integers(0, n_lanes)), round(length, 3), round(width, 3),
                     round(sf, 4))
+        v.truck_body = body
         if cls == "hdv_car":
             while True:                       # tau >= actionStepLength per vehicle (note §4)
                 tau = HDV_TAU_SCALE * (TAU_RANGE[0] + (TAU_RANGE[1] - TAU_RANGE[0]) * float(rf.beta(*TAU_AB)))
