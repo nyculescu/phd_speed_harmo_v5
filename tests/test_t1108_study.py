@@ -102,3 +102,24 @@ def test_stage_t_search_runs_on_tuning_scenarios(st, tmp_path, monkeypatch):
     n = len(seen)
     tune8.search(a, runner)     # a restart replays and runs nothing
     assert len(seen) == n
+
+
+def test_a_t1107_script_started_as_a_file_runs_on_this_study(tmp_path):
+    """B1 of the design review: without PYTHONSAFEPATH the script's own folder comes first and T1107's study is imported."""
+    import os
+    import subprocess
+    env = {**os.environ, "PYTHONSAFEPATH": "1", "PYTHONPATH": os.pathsep.join(str(ROOT / d) for d in ("", "analysis/t1108", "analysis/t1107"))}
+    r = subprocess.run([sys.executable, str(ROOT / "analysis/t1107/policy_manifest.py"), str(tmp_path)], env=env, capture_output=True, text=True)
+    assert r.returncode != 0 and "train_Cr/C0_final.pt" in r.stderr and "train_M6" not in r.stderr
+    env.pop("PYTHONSAFEPATH")
+    r = subprocess.run([sys.executable, str(ROOT / "analysis/t1107/policy_manifest.py"), str(tmp_path)], env=env, capture_output=True, text=True)
+    assert "train_M6" in r.stderr     # the fault itself: T1107's trainings
+
+
+def test_pinned_finals_and_mean_gap(st, tmp_path, monkeypatch):
+    import checks8
+    assert len(st.OLD_SHA256) == 15 and {k[:8] for k in st.OLD_SHA256} == {"train_M1", "train_M2", "train_M5"}
+    monkeypatch.setattr(checks8, "RUNS", tmp_path)
+    assert checks8.pinned()     # nothing mirrored yet: every file reports
+    row = {"lv_sum_1": 30.0, "lv_n_1": 10.0, "lv_sum_4a": 10.0, "lv_n_4a": 10.0}     # levels 3 and 1: mean 2, which is 1.0 s
+    assert checks8.mean_gap(row) == pytest.approx(1.0)

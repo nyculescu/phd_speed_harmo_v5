@@ -14,7 +14,8 @@ D=analysis/t1107
 E=analysis/t1108
 mkdir -p "$R"
 unset SUMO_HOME
-export OMP_NUM_THREADS=1 PYTHONPATH=$PWD:$PWD/$E:$PWD/$D WORKERS=$W
+# PYTHONSAFEPATH: without it checks.py, started from $D, finds T1107's study.py before PYTHONPATH's
+export OMP_NUM_THREADS=1 PYTHONSAFEPATH=1 PYTHONPATH=$PWD:$PWD/$E:$PWD/$D WORKERS=$W
 say() { echo "$(date -u '+%F %T') $1" >> "$R/status.txt"; }
 step() { say "start $1"; shift; "$@" >> "$R/run.log" 2>&1; rc=$?; say "end rc=$rc"; return $rc; }
 must() { step "$@" || { say "STOPPED"; exit 1; }; }
@@ -22,11 +23,12 @@ sums() { (cd "$T" && find pre stage_r -type f ! -name SHA256SUMS ! -path '*/rd/*
 trap sums EXIT
 lscpu | sed -n 's/^Model name: *//p' | head -1 > "$R/cpu"
 say "code $(cat COMMIT) cpu $(cat "$R/cpu")"
+[ "$($PY -c 'import study; print(study.RUNS.name)')" = t1108 ] || { say "STOPPED: the study module on the path is not t1108's"; exit 1; }
 must "unit tests" $PY -m pytest tests/test_t1108.py tests/test_t1108_study.py tests/test_freeway_environments.py -q -p no:cacheprovider
 must "shipped data: MPC-F model and scenario table" $PY $D/checks.py data "$R"
 must "T3 stored rows and new paths" $PY $D/checks.py t3 "$R"
 must "identity with T1107's code" $PY $D/checks.py identity "$R" "$P/code/cce67f5"
-must "hybrid at offset 0 is 3ex2" $PY $E/checks8.py hzero "$R"
+must "hybrid at offset 0 is 3ex2, at offset -1 is not" $PY $E/checks8.py hzero "$R"
 must "smoke in training mode" $PY $E/checks8.py smoke "$R"
 if ! step "timing" $PY $E/checks8.py timing "$R" "$PRICE"; then
   say "ASK AUTHOR: timing failed or the projected cost passes the cap (timing.json)"; exit 3

@@ -23,6 +23,9 @@ LC = {"lcStrategic": [0.5, 2, 5], "lcCooperative": [0.5, 0.8], "lcSpeedGain": [0
       "lcAssertive": [0.5, 1.5, 2, 3], "lcLookaheadLeft": [1, 4], "lcSpeedGainLookahead": [5, 10], "lcImpatience": [0.5, 1]}
 ROAD = {"limit_kmh": [80, 90, 110, 120], "accel_len": [200, 450, 600]}
 DRIVER = {"tau_scale": [0.7, 0.9, 1.0], "asl_scale": [0.25, 1.0], "sigma_scale": [0.25, 0.5, 0.75], "accel": [2.0, 3.2], "model": ["IDM", "EIDM"]}
+# T1108 (V622): a car at its service-braking limit (decel 4.5) reads -4.5 up to rounding, so `<= -4.5` counts about one such step in
+# six. These two thresholds read the limit itself, and braking harder than it, without that edge.
+B_LIMIT, B_OVER = 4.49, 4.51
 FAMILIES = {"lc": LC, "lc_road": {**LC, **ROAD}, "all": {**LC, **ROAD, **DRIVER}}
 SEEDS = {"A": range(7_419_610, 7_419_615), "B": range(7_419_615, 7_419_618), "C": range(7_419_618, 7_419_623), "D": range(7_419_623, 7_419_640)}
 LEVELS, LADDER = (4600.0, 5300.0), (4090.0, 4600.0, 5300.0, 6000.0)
@@ -218,6 +221,8 @@ def run_one(a: tuple) -> dict:
                 if alks:
                     S["alks_b3_step"] += dt
                     S["alks_b45_step"] += dt * (a <= -4.5)
+                    S["alks_b449_step"] += dt * (a <= -B_LIMIT)     # T1108: at the service limit or harder, and harder than it
+                    S["alks_b451_step"] += dt * (a < -B_OVER)
                     S["alks_b7_step"] += dt * (a <= -7.0)
                     if a <= -8.99 and prev_a.get(v, 0.0) > -8.99:
                         S["alks_full_events"] += 1
@@ -342,6 +347,11 @@ def run_one(a: tuple) -> dict:
                 S["fuel_g_" + group(ls.vehicle.getRoadID(v))] += f
             S["fuel_truck"] += f * (v in trucks)
             S["b45"] += x <= -4.5
+            S["b449"] += x <= -B_LIMIT
+            S["b451"] += x < -B_OVER
+            if v in env.alks_all:
+                S["alks_b449"] += x <= -B_LIMIT
+                S["alks_b451"] += x < -B_OVER
             S["b7"] += x <= -7.0
             if attr is not None:
                 sp = env.dem.by_id[v]

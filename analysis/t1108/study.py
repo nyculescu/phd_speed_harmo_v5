@@ -35,6 +35,24 @@ LEVELS = tuple(float(x) for x in range(4500, 6001, 250))
 REF_SHARES = (0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0)
 REFS_SHA256 = "4de6e6e2702dd0520f762d3d31299adc2e40d243cc54212e03470972e51ba00a"     # T1107's stage R, reused (§2)
 TRAINING_SLOWDOWNS = {"kind": "random"}
+# T1107's finals as its policies.sha256 lists them (V600); a mirrored copy must have these
+OLD_SHA256 = {
+    "train_M1/C0_final.pt": "92e53b083d9d3d2b0d4b050232cc1748afe268b5763ce2f116b62c3340473c91",
+    "train_M1/C1_final.pt": "ba4e28f809a96640cc6defa3092994c8b55f2462af1cc97abe78009d5e469a0e",
+    "train_M1/C2_final.pt": "ea36e72e6e7feb589a65eb9955214d2553d8a024d1925a2a9703c3d2d7402b38",
+    "train_M1/C3_final.pt": "47faed51c753d12f0a51515b52149308002e534c7cfe53ca269fd1f3d521f931",
+    "train_M1/C4_final.pt": "67c0061b9a9b2d6bfe5e29442c50c2121070f7dc655ae1896a1cd5c020ee5b78",
+    "train_M2/C0_final.pt": "16a93e3a58a2cc8d3493dff0134e5f49bfb99cefd9bcf292f85d880d7fa8fdc3",
+    "train_M2/C1_final.pt": "4bf6ab0bd24c6b410737a26b96a5ed9f5ac587749e7b8185324519b241ed820d",
+    "train_M2/C2_final.pt": "8415cd22b6e491b849b53ba019603dbc796b257ee53cc4574995e4df6ae055b4",
+    "train_M2/C3_final.pt": "b89ba6007cd5974b818040978dc877adcee0c97e6938f6deda45aaa1f62bb457",
+    "train_M2/C4_final.pt": "eceeb9936ccf01a7880fb8145047a990dbcc52c1b1445ee02cac199f5c436ba3",
+    "train_M5/C0_final.pt": "1ea310379b0374853b8cce1d6a75327ddca1d964db40f9076bd316740d4a464e",
+    "train_M5/C1_final.pt": "f2ec8b5a98bbd4effb4ae700f90d8b349c0f58fbbd5e838d74b85c2cde7f7d9d",
+    "train_M5/C2_final.pt": "6947dc856b024c27b5c267c0edd766b31c7bab7950d82dd1a92e0c4efb83bcc1",
+    "train_M5/C3_final.pt": "980b8a1e3e73f323c1ebff89f0f8da1da636af5b02a6f4bb3bc18cf8db6d1066",
+    "train_M5/C4_final.pt": "d04c3f0067f43a73a19f7eb2e66d726960a63e4210d385669898b7818b99571a"
+}
 
 # §7: seeds inside the approved block 7,510,000-7,549,999 (V554, V618)
 PER_WORKER, FIRST_WORKER = 520, 9

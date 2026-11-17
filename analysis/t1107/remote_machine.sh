@@ -20,7 +20,8 @@ PY=$P/phd_speed_harmo_v5b1_toolchain/venv/bin/python
 D=analysis/t1107
 mkdir -p "$R"
 unset SUMO_HOME
-export OMP_NUM_THREADS=1 PYTHONPATH=$PWD:$PWD/analysis/$STUDY:$PWD/$D WORKERS=$W
+# PYTHONSAFEPATH: without it a script started from $D finds that folder's study.py before PYTHONPATH's
+export OMP_NUM_THREADS=1 PYTHONSAFEPATH=1 PYTHONPATH=$PWD:$PWD/analysis/$STUDY:$PWD/$D WORKERS=$W
 say() { echo "$(date -u '+%F %T') $1" >> "$R/status.txt"; }
 step() { say "start $1"; shift; "$@" >> "$R/run.log" 2>&1; rc=$?; say "end rc=$rc"; return $rc; }
 stop() { say "STOPPED: $1"; exit 1; }
@@ -34,6 +35,7 @@ CPU=$(lscpu | sed -n 's/^Model name: *//p' | head -1)
 if [ -f "$R/cpu" ] && [ "$(cat "$R/cpu")" != "$CPU" ]; then stop "CPU model changed on this machine ($(cat "$R/cpu") -> $CPU)"; fi
 echo "$CPU" > "$R/cpu"
 CODE=$(cat COMMIT)
+[ "$($PY -c 'import study; print(study.RUNS.name)')" = "$STUDY" ] || stop "the study module on the path is not $STUDY's"
 say "code $CODE cpu $CPU mode $MODE $ID"
 OK=$R/checked_$CODE
 REFS=$T/stage_r/refs.json
