@@ -2,6 +2,7 @@
 and write policies.sha256, which every machine checks before a policy slice (S4 of the build review). Reads files only.
 usage: policy_manifest.py ROOT SUMS...     ROOT holds train_M*/C*_final.pt as fetched; each SUMS is one machine's machine/SHA256SUMS"""
 import hashlib
+import os
 import sys
 from pathlib import Path
 
@@ -15,7 +16,8 @@ def manifest(root: Path, sums: list) -> list:
             h, rel = x.split(None, 1)
             listed.setdefault(rel, set()).add(h)
     lines, bad = [], []
-    for m in TRAININGS:
+    only = os.environ.get("ONLY_TRAININGS", "").split()     # a partial manifest while one training is still running
+    for m in [m for m in TRAININGS if not only or m in only]:
         for i in range(LEARNERS):
             rel = f"train_{m}/C{i}_final.pt"
             f = root / rel

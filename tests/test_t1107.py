@@ -275,3 +275,12 @@ def test_act_with_no_vehicle_due():
     out = ct._act(net, 1.0, obs)
     assert len(out) == 3 and all(len(x[0]) == 0 and len(x[1]) == 0 for x in out)
     assert torch.rand(1).item() == (torch.manual_seed(0), torch.rand(1).item())[1]
+
+
+def test_policy_arms_restricted(monkeypatch):
+    import evaluate_slice as es
+    monkeypatch.setenv("ONLY_TRAININGS", "M1 M2")
+    monkeypatch.setattr(es, "policy_path", lambda m, i: Path(__file__))
+    assert es.arms("policies") == [f"{m}c{i}" for m in ("M1", "M2") for i in range(study.LEARNERS)]
+    monkeypatch.delenv("ONLY_TRAININGS")
+    assert len(es.arms("policies")) == 30

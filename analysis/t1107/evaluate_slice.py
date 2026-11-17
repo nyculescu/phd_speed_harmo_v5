@@ -5,6 +5,7 @@ A restart keeps the earlier failures; the policy slice skips the scenarios the r
 usage: evaluate_slice.py rules|policies SLICE OUT WORKERS"""
 import json
 import multiprocessing as mp
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -15,13 +16,19 @@ from v5b2.freeway import evaluate as ps
 MACHINES = 6
 
 
+def trainings() -> list:
+    """ONLY_TRAININGS="M1 M2" evaluates those trainings' policies now; a later run without it adds the rest (resume skips done rows)."""
+    only = os.environ.get("ONLY_TRAININGS", "").split()
+    return [m for m in TRAININGS if not only or m in only]
+
+
 def arms(kind: str) -> list:
     if kind == "rules":
         return sorted(ARMS["rules"])
-    missing = [str(policy_path(m, i)) for m in TRAININGS for i in range(LEARNERS) if not policy_path(m, i).exists()]
+    missing = [str(policy_path(m, i)) for m in trainings() for i in range(LEARNERS) if not policy_path(m, i).exists()]
     if missing:
         raise SystemExit(f"policies missing: {missing[:3]} and {len(missing) - 3 if len(missing) > 3 else 0} more")
-    return [f"{m}c{i}" for m in TRAININGS for i in range(LEARNERS)]
+    return [f"{m}c{i}" for m in trainings() for i in range(LEARNERS)]
 
 
 def isolated(fn, j):
