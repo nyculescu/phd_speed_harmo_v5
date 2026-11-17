@@ -30,6 +30,7 @@ SHARED_OFFSETS_KMH = (0.0, 10.0, 20.0, 30.0, 40.0, 50.0)
 CZ = 1500.0
 TTC_EVAL, TTC_REWARD = 1.5, 3.0
 HARD_BRAKE, EMERG_BRAKE = 3.0, 4.5
+JERK_REF = 3.0     # m/s² of acceleration change in one second that counts as a full jerk unit (T1108)
 LOCK = 1537
 MIN_GAP = 2.5
 MOVING = 1.0     # a stopped queue rests at about minGap (2.5 m), so only followers above this speed count as short gaps (V283)
@@ -672,7 +673,7 @@ class CavEnv(ZoneEnv):
 
     def __init__(self, hold: float = 30.0, w_flow: float = W_CAV_FLOW, w_safety: float = W_CAV_TTC, lane_action: bool = False,
                  residual: tuple | None = None, speed_action: bool = False, hw_type: dict | None = None, reward_mode: str = "v3",
-                 w_attr: float = W_ATTR, base_rule: dict | None = None, **kw):
+                 w_attr: float = W_ATTR, base_rule: dict | None = None, w_emerg: float = 0.0, w_jerk: float = 0.0, **kw):
         kw.setdefault("decision", 5.0)
         super().__init__(**kw)
         self.hold, self.w_flow, self.w_safety, self.lane_action, self.residual = hold, w_flow, w_safety, lane_action, residual
@@ -683,8 +684,13 @@ class CavEnv(ZoneEnv):
             raise ValueError(f"reward_mode {reward_mode!r} not in {REWARD_MODES}")
         if base_rule and (residual or lane_action or speed_action):
             raise ValueError("base_rule needs the plain level action")
+        if (w_emerg or w_jerk) and reward_mode != "v3":
+            raise ValueError("w_emerg and w_jerk extend the v3 reward only")
         self.reward_mode, self.w_attr, self.base_rule = reward_mode, w_attr, base_rule
-        self.rule = OwnState(**base_rule) if base_rule else None
+        self.w_emerg, self.w_jerk = w_emerg, w_jerk     # T1108: comfort terms inside the safety bracket; 0 leaves v3 as it was
+        self.rule = None
+        if base_rule:     # T1108: {"zones": [...]} makes the per-zone rule the base; any other dict is OwnState's, as in 3B
+            self.rule = ZoneOwnState(base_rule["zones"]) if "zones" in base_rule else OwnState(**base_rule)
         self.n_local = cav_sizes(lane_action, residual, speed_action, base_rule)[0]
         self.n_level = 3 if residual else len(self.headways)     # base_rule hands _apply absolute levels
         self._clear_cav()
@@ -696,6 +702,7 @@ class CavEnv(ZoneEnv):
         self.ids, self.on, self.stats, self.asked, self.lane_dir = [], set(), {}, {}, {}
         self.speed_lvl = {}
         self.cacc, self.c_net, self.offset, self.base_lvl = defaultdict(float), 0.0, {}, {}
+        self.prev_acc = {}
 
     def reset(self, *, seed=None, options=None):
         self._clear_cav()
@@ -831,11 +838,20 @@ class CavEnv(ZoneEnv):
         e30 = b3 = 0
         bins, st = defaultdict(list), {}
         attr = self.reward_mode == "attr"
+        comfort = bool(self.w_emerg or self.w_jerk)
+        cm, prev = defaultdict(lambda: [0, 0, 0.0]), {}     # per ALKS: own emergency braking, its follower's, own jerk share
         merging, beside = [], []
         for v in ls.vehicle.getIDList():
             sp = ls.vehicle.getSpeed(v)
-            hard = ls.vehicle.getAcceleration(v) <= -HARD_BRAKE
+            a = ls.vehicle.getAcceleration(v)
+            hard = a <= -HARD_BRAKE
             b3 += hard
+            if comfort:
+                emerg = a <= -EMERG_BRAKE
+                prev[v] = a
+                if v in self.alks_all:
+                    cm[v][0] = emerg
+                    cm[v][2] = min(abs(a - self.prev_acc.get(v, a)) / JERK_REF, 1.0)
             ttc = False
             spacing = FREE_SPACING
             lead = ls.vehicle.getLeader(v, 200.0)
@@ -852,6 +868,8 @@ class CavEnv(ZoneEnv):
                     f[4] += ttc
                     f[5] += hard
                     f[7] += _lost(sp)
+                    if comfort:
+                        cm[lead[0]][1] += emerg
             if v in self.alks_all:
                 x = st.setdefault(v, [0.0, 0.0, 0.0, 0, 0, 0, 0, 0.0, 0.0])
                 x[0], x[2], x[3], x[6] = sp, sp / spacing, ttc, hard
@@ -872,10 +890,20 @@ class CavEnv(ZoneEnv):
             if v in live:
                 x[1] = self.bins[self._bin(v)]
         self.stats = st
+        if comfort:
+            self.prev_acc = prev
         for v, (sp, near, q, ttc, ft, fh, hard, fdel, mdel) in st.items():
             if self.reward_mode == "v3":
                 self.acc[v] += (W_CAV_OWN * (min(sp / fl.LIMIT, 1.0) - 1.0) + W_CAV_NEAR * (min(near / fl.LIMIT, 1.0) - 1.0) + self.w_flow * min(q / Q_REF, 1.5)
                                 - self.w_safety * (ttc + hard + 0.5 * (ft + fh)))
+                if comfort:
+                    em, fe, jk = cm[v]
+                    self.acc[v] -= self.w_safety * (self.w_emerg * (em + 0.5 * fe) + self.w_jerk * jk)
+                    if self.w_emerg:
+                        self.ep["r_emerg"] = self.ep.get("r_emerg", 0.0) + em + 0.5 * fe
+                        self.ep["r_safe"] = self.ep.get("r_safe", 0.0) + ttc + hard + 0.5 * (ft + fh)     # the bracket the tier sits on
+                    if self.w_jerk:
+                        self.ep["r_jerk"] = self.ep.get("r_jerk", 0.0) + jk
             elif attr:
                 self.acc[v] += W_CAV_OWN * (min(sp / fl.LIMIT, 1.0) - 1.0) - self.w_attr * (fdel + mdel) - self.w_safety * (ttc + hard + 0.5 * (ft + fh))
             else:

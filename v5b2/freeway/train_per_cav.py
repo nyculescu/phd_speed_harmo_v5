@@ -378,6 +378,9 @@ def tb_scalars(w, u: int, st: dict, batch: tuple, scale: float, wall: float, lam
             put(f"{q}/lv{i}", x)
         if "offset_moves" in ep:
             put(f"{q}/offset_moves", ep["offset_moves"])
+        for k in ("r_emerg", "r_jerk", "r_safe"):     # T1108: the comfort terms' sums, so a term absent in training shows (V294)
+            if k in ep:
+                put(f"{q}/{k}", ep[k])
     w.flush()
 
 

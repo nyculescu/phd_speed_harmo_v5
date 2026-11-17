@@ -1,0 +1,104 @@
+"""T1108 study module: trainings, seeds, scenarios and arms. No simulation."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture()
+def st(monkeypatch):
+    """T1108's study in place of T1107's for one test; both are called `study`."""
+    for m in ("study", "tbcheck", "checks", "checks8"):
+        monkeypatch.delitem(sys.modules, m, raising=False)
+    monkeypatch.syspath_prepend(str(ROOT / "analysis" / "t1107"))
+    monkeypatch.syspath_prepend(str(ROOT / "analysis" / "t1108"))
+    import study
+    yield study
+    for m in ("study", "tbcheck", "checks", "checks8"):
+        sys.modules.pop(m, None)
+
+
+def test_each_training_differs_from_its_control_by_one_change(st):
+    refs = {"0.375": {}}
+    plain = st.env_for("V0", refs)
+    assert st.env_for("M5", refs) == {**{k: v for k, v in plain.items() if k != "share"}, "share_range": [0.25, 0.5]}
+    for m, extra in (("Cf", {"w_emerg": 2.0}), ("Hf", {"base_rule": st.BASE_RULE})):
+        assert st.env_for(m, refs) == {**plain, **extra}
+    for m, extra in (("Cr", {"w_emerg": 2.0}), ("Hr", {"base_rule": st.BASE_RULE})):
+        assert st.env_for(m, refs) == {**st.env_for("M5", refs), **extra}
+    assert "w_jerk" not in json.dumps([st.env_for(m, refs) for m in st.NEW])
+    assert st.BASE_RULE["zones"] == st.ARMS["rules"]["3ex2"]["ctrl"]["zone_own_state"]["zones"] and len(st.BASE_RULE["zones"]) == 5
+
+
+def test_training_stream_is_t1107s(st):
+    last = st.SEED0 + (st.FIRST_WORKER + (st.LEARNERS - 1) * st.ENVS + st.ENVS - 1) * st.PER_WORKER + st.PER_WORKER - 1
+    assert (st.SEED0 + st.FIRST_WORKER * st.PER_WORKER, last) == (7_510_000, 7_517_799) == (st.TRAIN_FIRST, st.TRAIN_LAST)
+
+
+def test_seed_ranges_are_disjoint_and_unused_by_t1107(st):
+    used_t1107 = [range(7_510_000, 7_517_800), range(7_518_000, 7_518_020), range(7_518_100, 7_518_120), range(7_519_000, 7_519_040), range(7_520_000, 7_520_800)]
+    mine = [st.SEEDS_SMOKE, st.SEEDS_TUNE, st.SEEDS_FIXED, range(7_523_200, 7_523_400), range(7_524_000, 7_524_600)]
+    for i, a in enumerate(mine):
+        assert 7_510_000 <= a[0] and a[-1] <= 7_549_999
+        assert all(not set(a) & set(b) for b in mine[i + 1:] + used_t1107)
+
+
+def test_scenarios(st):
+    rows = st.load_scenarios()
+    assert len(rows) == 300 and len({x["id"] for x in rows}) == 300
+    fixed = [x for x in rows if x["part"] == "F37"]
+    assert len(fixed) == 100 and {x["share"] for x in fixed} == {0.375} and [x["seed"] for x in fixed] == list(st.SEEDS_FIXED)
+    win = [x for x in rows if x["part"] == "W"]
+    assert len(win) == 200 and all(0.25 <= x["share"] <= 0.5 for x in win) and win[0]["seed"] == 7_523_200
+    assert all(4500.0 <= x["start"] <= 6000.0 and 4500.0 <= x["end"] <= 6000.0 for x in rows)
+
+
+def test_arms(st):
+    names = st.arm_names()
+    assert len(names) == 66 and len(set(names)) == 66 and "nc" in names and "3ex2" in names
+    c = st.arm_cfg("Hrc3", 0.4, (5000.0, 5500.0))
+    assert c["ctrl"]["pt"].endswith("t1108/train_Hr/C3_final.pt") and c["share"] == 0.4 and c["ramp"] == [5000.0, 5500.0] and c["t1107"]
+    assert "base_rule" not in json.dumps(c)     # a hybrid policy carries its base rule in its own file
+    assert st.arm_cfg("3ex2", 0.4, None)["ctrl"]["zone_own_state"]["zones"] == st.BASE_RULE["zones"]
+
+
+def test_tier_share_and_zero_offset_policy(st, tmp_path):
+    import checks8
+    import torch
+    assert checks8.tier_share(10.0, 180.0) == pytest.approx(20.0 / 200.0)
+    ck = torch.load(checks8.zero_offset_policy(tmp_path / "z.pt"), map_location="cpu")
+    assert ck["act_env"] == {"base_rule": st.BASE_RULE} and ck["n_act"] == 3
+    from v5b2.freeway import train_per_cav as ct
+    g = ct.Greedy(str(tmp_path / "z.pt"))
+    import numpy as np
+    lo = np.random.default_rng(0).random((7, ck["n_local"])).astype(np.float32)
+    assert set(g((list("abcdefg"), lo, None, np.ones(7, bool))).values()) == {1}     # action 1 is offset 0
+
+
+def test_stage_t_search_runs_on_tuning_scenarios(st, tmp_path, monkeypatch):
+    monkeypatch.delitem(sys.modules, "tune8", raising=False)
+    import tune8
+    x = tune8.scenario(st.SEEDS_TUNE[0])
+    assert 0.25 <= x["share"] <= 0.5 and x["group"] in (0.0, 1.0, 2.0) and (x["start"], x["end"], x["share"]) == st.draws(st.SEEDS_TUNE[0], 0.25, 0.5)
+    ref, cand = tune8.cfg_for(st.ARMS["rules"]["os1_15_10"]["ctrl"]), tune8.cfg_for({"own_state": {"zones": tune8.decode(tune8.start())}})
+    assert ref["ctrl"]["own_state"] == st.ARMS["rules"]["os1_15_10"]["ctrl"]["own_state"] and ref["ctrl"]["env"]["perturb"] == {"kind": "random"}
+    assert len(cand["ctrl"]["zone_own_state"]["zones"]) == 5 and "own_state" not in cand["ctrl"] and cand["t1107"]
+    seen = []
+
+    def runner(jobs, workers):     # stands in for the simulations: the reference is worse on close-following than every candidate
+        for name, cfg, q, seed, rd in jobs:
+            seen.append((name, q, seed))
+            assert q == tune8.scenario(seed)["group"]
+            yield (name, q, seed), {"q": q, "seed": seed, **{k: 0.0 for k in tune8.KEYS}, "all_delay": 1000.0, "ttc_net": 100.0 if name == "ref" else 80.0}
+
+    a = tune8.argparse.Namespace(out=str(tmp_path / "t"), workers=1, pop=4, gens=2, seeds_per_gen=6, sigma=0.25, cma_seed=1, cap=2.0, w_delay=5.0, w_coll=5.0)
+    tune8.search(a, runner)
+    best = json.loads((tmp_path / "t" / "best.json").read_text())
+    assert best["generations"] == 2 and best["evaluated"] == 8 and best["best_seen"]["loss"] == pytest.approx(-20.0)
+    assert {s for _, _, s in seen} == set(st.SEEDS_TUNE[:12]) and len(seen) == 2 * 6 * 5
+    n = len(seen)
+    tune8.search(a, runner)     # a restart replays and runs nothing
+    assert len(seen) == n

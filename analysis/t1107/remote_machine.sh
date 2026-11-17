@@ -13,18 +13,19 @@ MODE=${1:?MODE}; ID=${2:?ID}; W=${3:-}
 [ "$MODE" = check ] && W=$ID
 : "${W:?WORKERS}"
 P=/home/catalin/work/phd
-T=$P/v5b1_runs/t1107
+STUDY=${STUDY:-t1107}     # another study brings its own study.py; the scripts here run on it unchanged
+T=$P/v5b1_runs/$STUDY
 R=$T/machine
 PY=$P/phd_speed_harmo_v5b1_toolchain/venv/bin/python
 D=analysis/t1107
 mkdir -p "$R"
 unset SUMO_HOME
-export OMP_NUM_THREADS=1 PYTHONPATH=$PWD:$PWD/$D WORKERS=$W
+export OMP_NUM_THREADS=1 PYTHONPATH=$PWD:$PWD/analysis/$STUDY:$PWD/$D WORKERS=$W
 say() { echo "$(date -u '+%F %T') $1" >> "$R/status.txt"; }
 step() { say "start $1"; shift; "$@" >> "$R/run.log" 2>&1; rc=$?; say "end rc=$rc"; return $rc; }
 stop() { say "STOPPED: $1"; exit 1; }
 must() { step "$@" || stop "$1"; }
-sums() { (cd "$T" && find machine train_M* eval stage_r/refs.json pre/t3_newpath.jsonl policies.sha256 -type f ! -name SHA256SUMS ! -path '*/rd/*' \
+sums() { (cd "$T" && find machine train_* eval stage_r/refs.json pre/t3_newpath.jsonl policies.sha256 -type f ! -name SHA256SUMS ! -path '*/rd/*' \
   -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 sha256sum > machine/SHA256SUMS); }
 trap sums EXIT
 (( BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 1) )) || stop "bash $BASH_VERSION, wait -n -p needs 5.1"
