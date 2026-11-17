@@ -58,11 +58,20 @@ def test_scenarios(st):
 
 def test_arms(st):
     names = st.arm_names()
-    assert len(names) == 66 and len(set(names)) == 66 and "nc" in names and "3ex2" in names
+    assert len(names) == 67 and len(set(names)) == 67 and "nc" in names and "3ex2" in names and len(st.ARMS["rules"]) == 27
     c = st.arm_cfg("Hrc3", 0.4, (5000.0, 5500.0))
     assert c["ctrl"]["pt"].endswith("t1108/train_Hr/C3_final.pt") and c["share"] == 0.4 and c["ramp"] == [5000.0, 5500.0] and c["t1107"]
     assert "base_rule" not in json.dumps(c)     # a hybrid policy carries its base rule in its own file
     assert st.arm_cfg("3ex2", 0.4, None)["ctrl"]["zone_own_state"]["zones"] == st.BASE_RULE["zones"]
+
+
+def test_retuned_rule_is_the_search_pick(st):
+    import tune8
+    assert st.EL["name"] == "g014i11" and len(st.EL["zones"]) == 5 and st.EL["zones"] != st.BASE_RULE["zones"]
+    assert st.arm_cfg("3E-L", 0.375, None) == tune8.cfg_for({"own_state": {"zones": st.EL["zones"]}})     # the config the search scored
+    a, b = st.arm_cfg("3E-L", 0.4, None), st.arm_cfg("3ex2", 0.4, None)
+    a["ctrl"].pop("zone_own_state"), b["ctrl"].pop("zone_own_state")
+    assert a == b     # only the zone parameters differ from 3ex2
 
 
 def test_tier_share_and_zero_offset_policy(st, tmp_path):
@@ -128,7 +137,7 @@ def test_pinned_finals_and_mean_gap(st, tmp_path, monkeypatch):
 def planted(st, rng, effects: dict) -> tuple:
     """Rows for every scenario and arm: all arms alike up to noise, except the planted relative changes {training: {row key: factor}}."""
     sc = st.load_scenarios()
-    opp = sorted(st.ARMS["rules"]) + ["3E-L"]
+    opp = sorted(st.ARMS["rules"])
     base = {"all_delay": 100000.0, "delay_p95": 100.0, "passed": 2000.0, "ttc_net": 400.0, "ttc2": 80.0, "brake_net": 2400.0, "b449": 900.0, "b451": 60.0,
             "jerk": 190000.0, "vs": 500000.0, "a2": 200000.0, "fuel_km": 78000.0, "b45_net": 160.0, "alks_b449_step": 700.0, "collisions": 0.0, "stuck300": 0.0}
     rows = {}

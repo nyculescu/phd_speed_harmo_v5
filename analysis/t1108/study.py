@@ -11,7 +11,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-DATA = ROOT / "analysis" / "t1107" / "data"     # env_v3.json, arms.json and t3_rows.json are T1107's, unchanged
+DATA = ROOT / "analysis" / "t1107" / "data"     # env_v3.json, arms.json and t3_rows.json are T1107's, unchanged; 3E-L is added below
 SCEN = HERE / "data" / "scenarios.json"
 sys.path[:0] = [str(ROOT)]
 from v5b2.freeway.disturbances import random_slowdown  # noqa: E402
@@ -19,6 +19,9 @@ from v5b2.freeway.disturbances import random_slowdown  # noqa: E402
 RUNS = Path("/home/catalin/work/phd/v5b1_runs/t1108")
 ENV_V3 = json.loads((DATA / "env_v3.json").read_text())
 ARMS = json.loads((DATA / "arms.json").read_text())
+EL = json.loads((HERE / "data" / "3el.json").read_text())     # §5.2: stage T's pick, the per-zone rule re-tuned for 25-50 % share
+ARMS["rules"]["3E-L"] = copy.deepcopy(ARMS["rules"]["3ex2"])
+ARMS["rules"]["3E-L"]["ctrl"]["zone_own_state"]["zones"] = EL["zones"]
 
 # §5.1: the five trainings; V0 is the protocol's V0f (two-letter names, as the arm names need)
 NEW = ("Cr", "Cf", "Hr", "Hf", "V0")
@@ -115,7 +118,7 @@ def policy_path(m: str, i: int) -> Path:
 
 
 def arm_names() -> list:
-    """§6: 40 policies, 25 non-learning controllers and no control."""
+    """§6: 40 policies, 26 non-learning controllers (3E-L among them) and no control."""
     return [f"{m}c{i}" for m in TRAININGS for i in range(LEARNERS)] + sorted(ARMS["rules"])
 
 

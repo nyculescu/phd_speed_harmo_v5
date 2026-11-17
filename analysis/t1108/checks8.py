@@ -159,7 +159,7 @@ def timing(out: Path, price: float, w: int) -> list:
     c7.pool(jobs, w)
     per_hour = len(jobs) / (time.time() - t) * 3600.0
     train_h = max(per.values()) * 500 / 3600.0 * 1.3
-    eval_h = 300 * (len(arm_names()) + 1) / per_hour * 1.3     # the evaluation with 3E-L; stage T runs on the laptop (V621)
+    eval_h = 300 * len(arm_names()) / per_hour * 1.3     # stage T ran on the laptop (V621)
     cost = price * (len(NEW) * train_h + eval_h + 2.0)
     print(f"timing: {per} s per update -> training about {train_h:.1f} h per machine; {per_hour:.0f} evaluation runs per hour on {w} workers "
           f"-> evaluation and stage T about {eval_h:.1f} machine-hours; projected cost about ${cost:.1f} at ${price}/h (x1.3 margin)", flush=True)

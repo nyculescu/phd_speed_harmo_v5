@@ -1,0 +1,42 @@
+{
+ "name": "g014i11",
+ "zones": [
+  {
+   "crowd": 1,
+   "free": 3,
+   "level": 2,
+   "th": 0.0
+  },
+  {
+   "crowd": 12,
+   "free": 3,
+   "level": 0,
+   "th": 10.9
+  },
+  {
+   "crowd": 14,
+   "free": 1,
+   "level": 0,
+   "th": 16.5
+  },
+  {
+   "crowd": 5,
+   "free": 3,
+   "level": 0,
+   "th": 4.7
+  },
+  {
+   "crowd": 24,
+   "free": 3,
+   "level": 0,
+   "th": 22.7
+  }
+ ],
+ "loss": -13.257570363115326,
+ "ttc_pct": -13.879660391288299,
+ "delay_pct": 1.3841355729093718,
+ "reference": "os1_15_10",
+ "seeds": "7522000-7522039",
+ "tune_commit": "2bc604e5550967a519f95a9ff75ca88fa402d2fe",
+ "final_sha256": "c2826c6f9999ba25eb6ecde8d8512cfbc82bd1621fe973b09a399510c9e58081"
+}
