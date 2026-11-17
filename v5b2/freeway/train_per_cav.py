@@ -202,6 +202,9 @@ def _act(net: Net, scale: float, obs: list, scale_c: float = 1.0) -> list:
     due = [([v for v, d in zip(o[0], o[3]) if d], o[1][o[3]], o[2]) for o in obs]
     lo = np.concatenate([d[1] for d in due])
     gl = np.concatenate([np.repeat(d[2][None], len(d[0]), 0) for d in due])
+    if not len(lo):     # no vehicle due in any env this step (low ALKS shares, T1107); the evaluation path returns {} the same way
+        e = np.zeros(0, np.float32)
+        return [(ids, np.zeros(0, np.int64), e, e, l, g, e) for ids, l, g in due]
     with torch.no_grad():
         tl, tg = torch.from_numpy(lo), torch.from_numpy(gl)
         d = net.dist(tl)

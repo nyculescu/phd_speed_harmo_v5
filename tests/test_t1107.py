@@ -262,3 +262,16 @@ def test_demand_ramp_survives_the_vehicle_sets():
     env.dem = fl.FleetDemand(SEED, be.ramp_profile(env.demand_ramp, 300.0, 1800.0), bm.setup(0.5, 0.1))
     env._demand_sets()
     assert env.demand_ramp == (4600.0, 5900.0) and isinstance(env.ramp, set) and env.ramp
+
+
+def test_act_with_no_vehicle_due():
+    """A step with no vehicle due in any env (M5 learner 2 crashed on it, V582) gives empty actions and draws no random number."""
+    import torch
+    from v5b2.freeway import train_per_cav as ct
+    n_local, n_act = be.cav_sizes()
+    net = ct.Net(n_local, n_act)
+    obs = [([], np.zeros((0, n_local), np.float32), np.zeros(be.CAV_GLOBAL, np.float32), np.zeros(0, bool)) for _ in range(3)]
+    torch.manual_seed(0)
+    out = ct._act(net, 1.0, obs)
+    assert len(out) == 3 and all(len(x[0]) == 0 and len(x[1]) == 0 for x in out)
+    assert torch.rand(1).item() == (torch.manual_seed(0), torch.rand(1).item())[1]

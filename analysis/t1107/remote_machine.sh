@@ -3,7 +3,8 @@
 # deployed run commit. Machine 1's outputs must be mirrored first: stage_r/refs.json (for train), pre/t3_newpath.jsonl;
 # for policies also policies.sha256 and the 30 final policies (policy_manifest.py).
 # usage: remote_machine.sh check W               data, T3 and T3 new paths against machine 1; required once per code commit
-#        remote_machine.sh train M W REFS_SHA256 M's 5 learners and their checks
+#        remote_machine.sh train M W REFS_SHA256 M's 5 learners and their checks (ONLY="2" starts only those learners; the checks
+#                                                run once all 5 have finished)
 #        remote_machine.sh rules K W             the rule and no-control runs of scenario slice K (0-5)
 #        remote_machine.sh policies K W          the policy runs of slice K, once the 30 policies match policies.sha256
 # Progress in v5b1_runs/t1107/machine/status.txt. A failed check, a second crash of a learner or a training-check fault stops with STOPPED.
@@ -63,7 +64,7 @@ case $MODE in
     if [ ! -f "$T/train_$M/done" ]; then
       say "start training $M"
       declare -A who=()
-      for L in 0 1 2 3 4; do     # a learner whose config is written finished before a restart of this script
+      for L in ${ONLY:-0 1 2 3 4}; do     # a learner whose config is written finished before a restart of this script
         if [ -f "$T/train_$M/C${L}_config.json" ]; then say "$M learner $L already done"; else train $L & who[$!]=$L; fi
       done
       while [ ${#who[@]} -gt 0 ]; do
@@ -79,8 +80,12 @@ case $MODE in
         say "$M learner $L crashed, rc=$rc, restarting with the same seeds"
         train $L & who[$!]=$L
       done
-      must "training checks $M" $PY $D/tbcheck.py "$T/train_$M" "$M" "$REFS"
-      touch "$T/train_$M/done"
+      if ls "$T/train_$M"/C{0,1,2,3,4}_config.json > /dev/null 2>&1; then
+        must "training checks $M" $PY $D/tbcheck.py "$T/train_$M" "$M" "$REFS"
+        touch "$T/train_$M/done"
+      else
+        say "$M: learners ${ONLY:-all} finished; checks wait for the other learners"
+      fi
     fi ;;
   rules)
     need_check
