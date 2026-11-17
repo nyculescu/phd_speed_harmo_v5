@@ -16,6 +16,18 @@ from v5b2.freeway.disturbances import random_slowdown  # noqa: E402
 SEED = 7_518_002
 
 
+@pytest.fixture(autouse=True)
+def restore_vehicle_globals():
+    """bm.setup applies the v199 plant to the vehicle module's globals; test files run after this one expect the defaults."""
+    import copy
+    import types
+    keep = {k: copy.deepcopy(v) for k, v in vars(fl).items()
+            if not k.startswith("__") and not isinstance(v, (types.ModuleType, types.FunctionType, type))}
+    yield
+    for k, v in keep.items():
+        setattr(fl, k, v)
+
+
 def demand(share: float, seed: int = SEED):
     return fl.FleetDemand(seed, [(0.0, 1800.0, 5300.0)], bm.setup(share, 0.1))
 
