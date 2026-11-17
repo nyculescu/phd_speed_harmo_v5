@@ -228,19 +228,23 @@ def test_reader_checks_rows_against_scenarios():
 def test_policy_manifest(tmp_path):
     import hashlib
     import policy_manifest as pm
-    for m in study.TRAININGS:
-        (tmp_path / f"train_{m}").mkdir()
-        (tmp_path / m).mkdir()
+    sums = []
+    for k, ms in enumerate((study.TRAININGS[:3], study.TRAININGS[3:])):     # two machines, three trainings each
         lines = []
-        for i in range(study.LEARNERS):
-            b = f"{m}{i}".encode()
-            (tmp_path / f"train_{m}/C{i}_final.pt").write_bytes(b)
-            lines.append(f"{hashlib.sha256(b).hexdigest()}  train_{m}/C{i}_final.pt")
-        (tmp_path / m / "SHA256SUMS").write_text("\n".join(lines) + "\n")
-    assert len(pm.manifest(tmp_path)) == 30 and (tmp_path / "policies.sha256").exists()
+        for m in ms:
+            (tmp_path / f"train_{m}").mkdir()
+            for i in range(study.LEARNERS):
+                b = f"{m}{i}".encode()
+                (tmp_path / f"train_{m}/C{i}_final.pt").write_bytes(b)
+                lines.append(f"{hashlib.sha256(b).hexdigest()}  train_{m}/C{i}_final.pt")
+        sums.append(tmp_path / f"sums_{k}")
+        sums[-1].write_text("\n".join(lines) + "\n")
+    assert len(pm.manifest(tmp_path, sums)) == 30 and (tmp_path / "policies.sha256").exists()
     (tmp_path / "train_M3/C2_final.pt").write_bytes(b"other")
     with pytest.raises(SystemExit):
-        pm.manifest(tmp_path)
+        pm.manifest(tmp_path, sums)
+    with pytest.raises(SystemExit):
+        pm.manifest(tmp_path, sums[:1])
 
 
 def test_ramp_check_can_fail():
