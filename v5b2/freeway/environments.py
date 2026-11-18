@@ -674,7 +674,8 @@ class CavEnv(ZoneEnv):
 
     def __init__(self, hold: float = 30.0, w_flow: float = W_CAV_FLOW, w_safety: float = W_CAV_TTC, lane_action: bool = False,
                  residual: tuple | None = None, speed_action: bool = False, hw_type: dict | None = None, reward_mode: str = "v3",
-                 w_attr: float = W_ATTR, base_rule: dict | None = None, w_emerg: float = 0.0, w_jerk: float = 0.0, **kw):
+                 w_attr: float = W_ATTR, base_rule: dict | None = None, w_emerg: float = 0.0, w_jerk: float = 0.0,
+                 off_gap: dict | None = None, speed_caps: tuple | None = None, **kw):
         kw.setdefault("decision", 5.0)
         super().__init__(**kw)
         self.hold, self.w_flow, self.w_safety, self.lane_action, self.residual = hold, w_flow, w_safety, lane_action, residual
@@ -689,6 +690,12 @@ class CavEnv(ZoneEnv):
             raise ValueError("w_emerg and w_jerk extend the v3 reward only")
         self.reward_mode, self.w_attr, self.base_rule = reward_mode, w_attr, base_rule
         self.w_emerg, self.w_jerk = w_emerg, w_jerk     # T1108: comfort terms inside the safety bracket; 0 leaves v3 as it was
+        if off_gap and not (self.plant.get("fix_x") and self.plant.get("geom") == R2M3):
+            raise ValueError("off_gap reads built r2m3 positions (fix_x)")
+        if speed_caps is not None and (len(speed_caps) != len(SPEED_CAPS) or speed_caps[0] is not None):
+            raise ValueError("speed_caps is (None, km/h, km/h)")
+        self.off_gap = off_gap     # T1109: a longer gap for an ALKS the V2V rule does not bind, inside road sections
+        self.caps = SPEED_CAPS if speed_caps is None else (None, *(float(c) / 3.6 for c in speed_caps[1:]))
         self.rule = None
         if base_rule:     # T1108: {"zones": [...]} makes the per-zone rule the base; any other dict is OwnState's, as in 3B
             self.rule = ZoneOwnState(base_rule["zones"]) if "zones" in base_rule else OwnState(**base_rule)
@@ -704,6 +711,7 @@ class CavEnv(ZoneEnv):
         self.speed_lvl = {}
         self.cacc, self.c_net, self.offset, self.base_lvl = defaultdict(float), 0.0, {}, {}
         self.prev_acc = {}
+        self.off_last = {}
 
     def reset(self, *, seed=None, options=None):
         self._clear_cav()
@@ -779,7 +787,25 @@ class CavEnv(ZoneEnv):
         k = self.speed_lvl.get(v, 0)
         if "speed_s" in self.ep:
             self.ep["speed_s"][k] += 1
-        return SPEED_CAPS[k] if k else FREE_MAX_SPEED
+        return self.caps[k] if k else FREE_MAX_SPEED
+
+    def _off_tau(self, v: str) -> float:
+        """T1109: the gap of an ALKS the V2V rule does not bind. For a mainline ALKS inside a section of off_gap (metres from
+        the 3a start, built position) it is off_gap's tau, never below the contract's; with merge_side only on the lane next to
+        the acceleration lane. Inside a junction a vehicle keeps its last value."""
+        og = self.off_gap
+        if not og or v in self.ramp:
+            return ALKS_TAU0
+        road = ls.vehicle.getRoadID(v)
+        base = self._x_base().get(road)
+        if base is None:
+            return self.off_last.get(v, ALKS_TAU0)
+        x = base + ls.vehicle.getLanePosition(v)     # not _x: that writes the position the observation keeps (V386)
+        hit = any(lo <= x < hi for lo, hi in og["x"])
+        if hit and og.get("merge_side"):
+            hit = ls.vehicle.getLaneIndex(v) == (1 if road in ("3a", "4a") else 0)
+        self.off_last[v] = max(float(og["tau"]), ALKS_TAU0) if hit else ALKS_TAU0
+        return self.off_last[v]
 
     def _lane(self, v: str, cmd: int) -> None:
         """Asks SUMO to move one lane and stay until the next decision; SUMO's own safety checks still apply. Never into the
@@ -819,7 +845,7 @@ class CavEnv(ZoneEnv):
             sw = getattr(self, "hw_switch", None)     # V505 EV: a told or detected switch replaces the level (absent: unchanged)
             if sw is not None:
                 lev = sw.level(v, lev, on)
-            want = self.headways[lev] if on else ALKS_TAU0
+            want = self.headways[lev] if on else self._off_tau(v)
             (self.on.add if on else self.on.discard)(v)
             if rise:     # an instant rise brakes hard and ends before the next 1-Hz sample (V377)
                 want = min(want, round(self.v2v_cur.get(v, ALKS_TAU0) + rise, 6))
@@ -1205,3 +1231,39 @@ class ZoneOwnState:
         z = zone_of_3e(lo[:, 0] * 1000.0, lo[:, 2])
         hit = (lo[:, 4] * (100.0 / 3.6) < self.th[z]) & (lo[:, 15] * 40.0 >= self.crowd[z])
         return dict(zip(ids, np.where(hit, self.level[z], self.free[z]).tolist()))
+
+
+class CapAhead:
+    """T1109: the base rule's level, plus a speed cap for a mainline ALKS inside [x[0], x[1]) m from the 3a start while the mean
+    speed in the next `r` m, from the roadside's 200-m bins, is below `th` m/s. Needs the speed action."""
+
+    def __init__(self, env, base, x: tuple, r: float, th: float, cap: int = 1):
+        self.base, self.x, self.th, self.cap = base, tuple(x), th, cap
+        self.look = LocalRule(env, r, th)
+
+    def __call__(self, o: tuple) -> dict:
+        out = self.base(o)
+        ids, lo = o[:2]
+        n = len(HEADWAYS_S)
+        for v, x, ramp in zip(ids, lo[:, 0] * 1000.0, lo[:, 2]):
+            if ramp < 0.5 and self.x[0] <= x < self.x[1]:
+                s = self.look._ahead(v)
+                if s is not None and s < self.th:
+                    out[v] = out[v] + n * self.cap
+        return out
+
+
+class KeepLeft:
+    """T1109: the base rule's level, plus one lane to the left for a mainline ALKS on lane `lane` inside [x[0], x[1]) m from the
+    3a start, asked at the vehicle's own decision. Needs the lane action."""
+
+    def __init__(self, base, x: tuple, lane: int = 0):
+        self.base, self.x, self.lane = base, tuple(x), lane
+
+    def __call__(self, o: tuple) -> dict:
+        out = self.base(o)
+        ids, lo = o[:2]
+        x = lo[:, 0] * 1000.0
+        move = (lo[:, 2] < 0.5) & (x >= self.x[0]) & (x < self.x[1]) & (np.rint(lo[:, 3] * 3.0) == self.lane) & o[3]
+        n = len(HEADWAYS_S)
+        return {v: out[v] + n * LANE_LEFT * int(m) for v, m in zip(ids, move)}

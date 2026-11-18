@@ -125,6 +125,10 @@ def run_one(a: tuple) -> dict:
     if "mpcf" in ctrl:     # Plan B (planb.md §3.5)
         from v5b2.freeway.supervisory import MpcF
         rule = MpcF(env, ctrl["mpcf"], bool(c.get("fix_x")))
+    if "cap_ahead" in ctrl:     # T1109: scripted wrappers on the rule built above
+        rule = be.CapAhead(env, rule, **ctrl["cap_ahead"])
+    if "keep_left" in ctrl:
+        rule = be.KeepLeft(rule, **ctrl["keep_left"])
     sw = None
     if "told" in ctrl or "detect" in ctrl:     # V505 EV §3: the FX base rule decides; the switch replaces its level per second
         from v5b2.freeway.supervisory import build_rule
