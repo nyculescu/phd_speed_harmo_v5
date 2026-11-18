@@ -9,6 +9,8 @@ _spec = importlib.util.spec_from_file_location("study_t1108", HERE.parent / "t11
 s8 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(s8)
 
+# T1107's scripts (checks.py, tbcheck.py, used by envelope.py null) import T1108's names from here; the names below override
+globals().update({k: v for k, v in vars(s8).items() if not k.startswith("_") and k not in ("HERE", "Path") and not isinstance(v, type(copy))})
 RUNS = Path("/home/catalin/work/phd/v5b1_runs/t1109")
 ARMS, LEARNERS, policy_path, jobs = s8.ARMS, s8.LEARNERS, s8.policy_path, s8.jobs
 TRAININGS = ("M5",)     # the reference policy; its finals are T1108's pinned copies

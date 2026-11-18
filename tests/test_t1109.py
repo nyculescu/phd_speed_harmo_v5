@@ -136,6 +136,15 @@ def st():
     return m
 
 
+def test_scripts_load_under_this_study():
+    # the job's path: this study first, then T1107's scripts
+    import os, subprocess
+    env = os.environ | {"PYTHONSAFEPATH": "1", "PYTHONPATH": os.pathsep.join(str(p) for p in (ROOT, ROOT / "analysis" / "t1109", ROOT / "analysis" / "t1107"))}
+    r = subprocess.run([sys.executable, "-c", "import study, checks, evaluate_slice, envelope; assert study.RUNS.name == 't1109'"],
+                       env=env, cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+
+
 def test_study_arms_and_scenarios(st):
     names = st.arm_names()
     assert len(names) == 24 and len(set(names)) == 24 and set(st.NULL).isdisjoint(names) and all(a in st.ARMS["rules"] for a in st.NULL)
