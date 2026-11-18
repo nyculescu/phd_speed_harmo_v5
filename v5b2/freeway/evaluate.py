@@ -52,6 +52,10 @@ def to_plant(c: dict) -> dict:
     p["truck"] = {"sigma": 0.5 * c["sigma_scale"]} if "sigma_scale" in c else {}     # trucks use SUMO's default Krauss sigma
     if "human_undertake" in c:
         p["hdv"]["lcOvertakeRight"] = p["truck"]["lcOvertakeRight"] = c["human_undertake"]
+    p["hdv"] |= c.get("hdv_tune", {})     # T1113: vType attributes of human cars only; they override the common lane-change values
+    for k in ("weather", "truck_share"):
+        if k in c:
+            p[k] = c[k]
     if c.get("smooth"):
         p["smooth"] = True
     if c.get("ease"):
@@ -157,6 +161,10 @@ def run_one(a: tuple) -> dict:
     t0ev = {} if c.get("t0_event") else None     # EV §8 T0: the slowdown's limit read back from SUMO every step
     split = bool(c.get("split"))     # C1 §4: braking (every step) and fuel (1 Hz) by road group; reads only
     t11 = bool(c.get("t1107"))     # T1107: truck-ALKS counters, a stuck counter and the scenario in the row; reads only
+    rb = None     # T1113: what SUMO holds for each vehicle in its insertion step, against the fleet's specification; reads only
+    if c.get("readback"):
+        from v5b2.freeway.readback import Readback
+        rb = Readback(ls, env, S)
     stand = {}
     from v5b2.freeway.measures import group
 
@@ -193,6 +201,8 @@ def run_one(a: tuple) -> dict:
             t0_event(env.sim.t)
         for v in ls.simulation.getArrivedIDList():
             arr[v] = env.sim.t
+        if rb is not None:
+            rb.step()
         if t11 and env.vmax:     # T-D8: steps on which a truck-ALKS is in a collision (SUMO repeats a pair while it overlaps)
             S["talks_coll_steps"] += any(v in env.vmax for v in ls.simulation.getCollidingVehiclesIDList())
             talks_step(env.dt)
