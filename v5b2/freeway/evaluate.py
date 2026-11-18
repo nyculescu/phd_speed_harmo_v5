@@ -155,6 +155,7 @@ def run_one(a: tuple) -> dict:
     t11 = bool(c.get("t1107"))     # T1107: truck-ALKS counters, a stuck counter and the scenario in the row; reads only
     stand = {}
     from v5b2.freeway.measures import group
+    otr = [None] if c.get("trace_over") else None     # T1111: context of ALKS over-limit braking steps; reads only
 
     def t0_event(t):
         p = env.pert
@@ -201,6 +202,11 @@ def run_one(a: tuple) -> dict:
         dt = env.dt
         if vv is not None:
             vv.step(t, True)
+        if otr is not None:
+            if otr[0] is None:
+                from v5b2.freeway.brake_trace import OverTrace
+                otr[0] = OverTrace(ls, env, B_OVER)
+            otr[0].step(t, period(t))
         for v in ls.vehicle.getIDList():
             a, s = ls.vehicle.getAcceleration(v), ls.vehicle.getSpeed(v)
             if vv is not None and vv.meter:
@@ -485,6 +491,8 @@ def run_one(a: tuple) -> dict:
         row |= {"st_v": np.round(10.0 * st[0] / np.maximum(st[1], 1.0)).astype(int).ravel().tolist(), "st_n": st[1].astype(int).ravel().tolist()}
     if etrace is not None:
         row["end_trace"] = etrace
+    if otr is not None:
+        row["over_trace"] = otr[0].rows if otr[0] is not None else []
     if t0ev is not None:
         row["t0_event"] = dict(t0ev)
     if c1_t0 is not None:
