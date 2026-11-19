@@ -9,19 +9,19 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-PATH = os.pathsep.join(str(p) for p in (ROOT, ROOT / "analysis" / "t1116", ROOT / "analysis" / "t1107"))
+PATH = os.pathsep.join(str(p) for p in (ROOT, ROOT / "analysis" / "t1116", ROOT / "analysis" / "t1108", ROOT / "analysis" / "t1107"))
 
 
 def on_job_path(name: str):
     """Import a script as the job does; other studies' tests leave their own `study` and scripts in sys.modules."""
-    for m in ("study", "bench", "mpcf8", "evaluate_slice", "checks"):
+    for m in ("study", "bench", "mpcf8", "read16", "read8", "evaluate_slice", "checks"):
         sys.modules.pop(m, None)
     sys.path[:0] = PATH.split(os.pathsep)
     try:
         return __import__(name)
     finally:
-        del sys.path[:3]
-        for m in ("study", "evaluate_slice", "checks"):
+        del sys.path[:4]
+        for m in ("study", "evaluate_slice", "checks", "read8"):
             sys.modules.pop(m, None)
 
 
@@ -218,3 +218,53 @@ def test_pinned_policies_are_the_stored_files():
     code = "import bench, evaluate_slice, study; assert evaluate_slice.jobs is study.jobs; print(len(study.bench_arms()))"
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=os.environ | {"PYTHONPATH": PATH}, cwd=ROOT)
     assert r.returncode == 0 and r.stdout.strip() == "15", r.stderr[-600:]
+
+
+def bench_row(name: str, delay: float, ttc: float, over: float = 30.0, a2: float = 0.40, coll: int = 0) -> dict:
+    return {"name": name, "all_delay": delay, "delay_p95": delay / 1000.0, "passed": 2100.0, "ttc_net": ttc, "ttc2": ttc / 5.0, "brake_net": 2000.0, "b449": 1000.0,
+            "b451": over, "jerk": 0.37, "vs": 1.0, "a2": a2, "fuel_km": 60.0, "b45_net": 900.0, "alks_b449_step": 90.0, "alks_b451_step": 30.0, "collisions": coll, "teleports": 0}
+
+
+def test_the_deciding_rule_on_made_up_rows(monkeypatch):
+    read16 = on_job_path("read16")
+    rng = np.random.default_rng(3)
+    n = 60
+    o = rng.normal(120_000.0, 5_000.0, n)
+    idx = read16.draw(n, 5, 400, rng)
+    same = read16.effect(np.repeat(o[:, None], 5, 1) + rng.normal(0, 200.0, (n, 5)), o, -1, idx, False)
+    assert abs(same["e"]) < 0.5 and same["lo"] < 0 < same["hi"] and same["lo"] > -1.0
+    better = read16.effect(np.repeat(0.9 * o[:, None], 5, 1), o, -1, idx, False)
+    assert 9.0 < better["e"] < 11.0 and better["lo"] > 5.0
+    few = rng.integers(0, 4, n).astype(float)     # a count with a median near 1: read on totals
+    tot = read16.effect(np.repeat(few[:, None] + 1.0, 5, 1), few, -1, idx, True)
+    assert tot["totals"] and abs(tot["e"] + 100.0 * n / few.sum()) < 1e-6
+    per = {m: {"e": 0.0, "lo": -0.5, "hi": 0.5} for m in read16.RULE} | {"TTC < 3 s": {"e": 8.0, "lo": 2.0, "hi": 14.0}}
+    assert read16.decide(per, 0.0, 0.0) == {"verdict": "win", "failed": []}
+    assert read16.decide(per, 1.0, 0.0)["failed"] == ["collisions"]
+    assert read16.decide(per | {"squared acceleration": {"e": -1.2, "lo": -1.9, "hi": -0.5}}, 0, 0)["verdict"] == "win"     # inside the 2 % comfort margin
+    assert read16.decide(per | {"squared acceleration": {"e": -1.2, "lo": -2.1, "hi": -0.5}}, 0, 0)["failed"] == ["squared acceleration"]
+    assert read16.decide(per | {"TTC < 3 s": {"e": 4.0, "lo": 1.0, "hi": 7.0}}, 0, 0)["failed"] == ["TTC < 3 s"]     # under the 5 % smallest effect
+    assert read16.decide(per | {"delay": {"e": -2.0, "lo": -3.0, "hi": -1.2}}, 0, 0)["verdict"] == "loss"
+    assert read16.decide(per | {"delay": {"e": -0.8, "lo": -1.4, "hi": -0.2}}, 0, 0) == {"verdict": "no win", "failed": ["delay"]}
+    nc0, nc1 = o * 1.25, o * 1.25
+    i1 = read16.draw(n, 1, 400, rng)
+    assert read16.hold((o * 1.02)[:, None], nc1, o[:, None], nc0, i1, 0, 0)["verdict"] == "holds"
+    assert read16.hold((o * 1.20)[:, None], nc1, o[:, None], nc0, i1, 0, 0)["verdict"] == "breaks"
+    assert read16.hold((o * 1.02)[:, None], nc1, o[:, None], nc0, i1, 1, 0)["verdict"] == "breaks"     # more collisions than no control
+    e = lambda c, t: {"collisions": {"nc": np.array([c])}, "teleports": {"nc": np.array([t])}}
+    assert read16.void(e(2, 0), e(0, 0), 250, 250) == [] and len(read16.void(e(3, 0), e(0, 0), 250, 250)) == 1 and len(read16.void(e(0, 3), e(0, 0), 236, 250)) == 2
+    # end to end: the trainings are 10 % better on close-following and equal elsewhere; under one condition every arm loses its gain
+    R, arms = {}, read16.bench_arms()
+    for s in list(read16.SEEDS_BENCH)[:40]:
+        r = np.random.default_rng(s)
+        d = float(r.normal(120_000.0, 5_000.0))
+        for cond in ("nominal", "overload"):
+            for a in arms:
+                drl, nc = a[:2] in ("V0", "M5"), a == "nc"
+                gain = 1.25 if nc else 1.0 if cond == "nominal" else 1.24
+                R[f"{cond}|{s}|{a}"] = bench_row(f"{cond}|{s}|{a}", d * gain + r.normal(0, 100.0), 400.0 * (0.9 if drl else 1.0) + r.normal(0, 2.0))
+    text, res = read16.reading(R, b=300, b_small=200)
+    assert res["nominal"]["V0 vs 3ex1"]["verdict"] == "win" and res["nominal"]["M5 vs nc"]["verdict"] == "win" and res["nominal"]["MPC-F2 vs 3ex2"]["verdict"] == "no win"
+    assert res["nominal"]["MPC-F2 vs 3ex2"]["failed"] == ["TTC < 3 s"] and len(res["nominal"]) == 14
+    assert set(res["stress"]) == {"overload"} and res["stress"]["overload"]["holds"]["3ex1"]["verdict"] == "breaks" and res["stress"]["overload"]["n"] == 40
+    assert "bursts: 0 complete scenarios, not read" in text and "| V0 vs 3ex1 | **win** |" in text and res["regimes"]
