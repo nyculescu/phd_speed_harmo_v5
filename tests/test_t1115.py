@@ -54,3 +54,20 @@ def test_grid_and_calls():
     assert screen.cost(up, 1.0) and not screen.cost(up, 5.0)
     noisy = screen.calls(base, base + np.tile([3.0, -2.6], 6), idx)
     assert not screen.cost(noisy, 1.0)     # the interval includes zero
+
+
+def test_check_reads_names_whose_scenario_id_has_a_bar(tmp_path, monkeypatch):
+    import json
+    sys.path[:0] = PATH.split(os.pathsep)
+    try:
+        import screen
+    finally:
+        del sys.path[:3]
+    row = {"name": "F37|7523050|3ex2@0.05", "alks_b451_step": 0.2, "over_trace": [[0] * 26, [0] * 26]}
+    row["over_trace"][0][screen.TAU], row["over_trace"][1][screen.TAU] = 0.85, 1.0
+    (tmp_path / "rate_0.jsonl").write_text(json.dumps(row) + "\n")
+    monkeypatch.setattr(screen, "stored", lambda names: {})
+    assert screen.check(tmp_path) == 0
+    row["over_trace"][0][screen.TAU] = 0.87
+    (tmp_path / "rate_0.jsonl").write_text(json.dumps(row) + "\n")
+    assert screen.check(tmp_path) == 1

@@ -57,7 +57,7 @@ def check(out: Path) -> int:
     S = stored({n.split("@")[0] for n in R})
     bad, off = [], {}
     for n in sorted(R):
-        sid_arm, arm = n.split("@")[0], n.split("|")[1]
+        sid_arm, arm = n.split("@")[0], n.rsplit("|", 1)[1]     # a scenario id has a bar of its own
         a, rate = split(arm)
         tr = R[n]["over_trace"]
         sec = R[n].get("alks_b451_step", 0.0)
