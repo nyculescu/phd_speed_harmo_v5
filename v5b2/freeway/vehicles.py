@@ -292,13 +292,17 @@ def apply_plant(name: str, cfg: pl.Config) -> pl.Config:
 
 def tune(p: dict) -> None:
     """Plant settings for the V314 sweeps, applied after apply_plant; an empty dict leaves the adopted plant unchanged."""
-    global HDV_TAU_SCALE, HDV_ASL_SCALE, HDV_SIGMA_SCALE, VTYPE_TUNE, ACCEL_LEN, ACCEL2_LEN
+    global HDV_TAU_SCALE, HDV_ASL_SCALE, HDV_SIGMA_SCALE, VTYPE_TUNE, ACCEL_LEN, ACCEL2_LEN, WEATHER, B_TRUCK_SHARE
     HDV_TAU_SCALE = p.get("tau_scale", HDV_TAU_SCALE)
     HDV_ASL_SCALE = p.get("asl_scale", HDV_ASL_SCALE)
     HDV_SIGMA_SCALE = p.get("sigma_scale", 1.0)
     VTYPE_TUNE = {k: p.get(k, {}) for k in ("lc", "hdv", "truck", "alks")}
     ACCEL_LEN = p.get("accel_len", 300.0)
     ACCEL2_LEN = p.get("accel2_len", 300.0)
+    if "weather" in p:     # T1113: set only when the row names it, so every other run keeps the module's value
+        WEATHER = p["weather"]
+    if "truck_share" in p:
+        B_TRUCK_SHARE = p["truck_share"]
 
 
 def build_net(cfg: pl.Config) -> Path:
