@@ -52,7 +52,8 @@ def smoke_checks(cond: str, arm: str, r: dict, nom: dict) -> list:
         ok = part is not None and log[1][0] == "surge" and part[0][0] == "profile" and abs(dem / dem0 - 1.0) < 0.03 and r["dem_per_min"] != nom["dem_per_min"]
         out.append((ok, f"demand profile replaced, vehicles {dem} against {dem0} (equal mean)"))
     if cond == "bursts":
-        out.append((part is not None and log[1][0] == "burst" and r["dem_per_min"] != nom["dem_per_min"], "ramp departures regrouped"))
+        # the row's demand per minute is counted before the regrouping, so it equals the twin's; the route file carries the grouped departures
+        out.append((part is not None and log[1][0] == "burst", f"burst part present, log {log[1] if len(log) == 2 else None}"))
     if cond == "slow_trucks":
         out.append((part is not None and len(part) == spec["add"]["n"], f"capped trucks {len(part) if part is not None else None}"))
     if cond == "phantom":

@@ -209,7 +209,7 @@ def test_smoke_checks_read_the_condition_from_the_row():
     assert ok("bold", "nc", {"all_delay": 110.0, "rb_lc_hdv_car": 2000.0}) and not ok("bold", "nc", {"all_delay": 110.0})
     assert ok("close", "nc", {"all_delay": 110.0, "rb_tau_hdv_car": 805.0}) and not ok("close", "nc", {"all_delay": 110.0})
     assert ok("rain", "nc", {"all_delay": 110.0, "rb_tau_hdv_car": 1131.6, "rb_capped_hdv_car": 1000.0}) and not ok("rain", "nc", {"all_delay": 110.0, "rb_tau_hdv_car": 1131.6})
-    assert ok("bursts", "nc", {"all_delay": 110.0, "dem_per_min": [70, 100, 100], "pert_log": two("burst", [])})
+    assert ok("bursts", "nc", {"all_delay": 110.0, "pert_log": two("burst", [])}) and not ok("bursts", "nc", {"all_delay": 110.0, "pert_log": []})
 
 
 def test_pinned_policies_are_the_stored_files():
@@ -263,7 +263,14 @@ def test_the_deciding_rule_on_made_up_rows(monkeypatch):
                 drl, nc = a[:2] in ("V0", "M5"), a == "nc"
                 gain = 1.25 if nc else 1.0 if cond == "nominal" else 1.24
                 R[f"{cond}|{s}|{a}"] = bench_row(f"{cond}|{s}|{a}", d * gain + r.normal(0, 100.0), 400.0 * (0.9 if drl else 1.0) + r.normal(0, 2.0))
-    text, res = read16.reading(R, b=300, b_small=200)
+    try:
+        read16.reading(R, b=50, b8=50, b8_small=50, b_hold=50)
+        raise AssertionError("missing runs must stop the reading")
+    except SystemExit:
+        pass
+    gone = {f"{c}|{s}" for c in read16.STRESS if c != "overload" for s in read16.SEEDS_BENCH[:250]} | {f"overload|{s}" for s in read16.SEEDS_BENCH[40:250]} | {f"nominal|{s}" for s in read16.SEEDS_BENCH[40:]}
+    text, res = read16.reading(R, drops=gone, gate=False, b=300, b8=200, b8_small=200, b_hold=200)
+    assert "failed its gate" in text and "Dropped scenarios" in text
     assert res["nominal"]["V0 vs 3ex1"]["verdict"] == "win" and res["nominal"]["M5 vs nc"]["verdict"] == "win" and res["nominal"]["MPC-F2 vs 3ex2"]["verdict"] == "no win"
     assert res["nominal"]["MPC-F2 vs 3ex2"]["failed"] == ["TTC < 3 s"] and len(res["nominal"]) == 14
     assert set(res["stress"]) == {"overload"} and res["stress"]["overload"]["holds"]["3ex1"]["verdict"] == "breaks" and res["stress"]["overload"]["n"] == 40

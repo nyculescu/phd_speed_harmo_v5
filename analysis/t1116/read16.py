@@ -1,5 +1,5 @@
 """T1116: the benchmark's reading (protocol t1116_bench.md §4, fixed before data).
-usage: read16.py EVAL_DIR REPORT_DIR [WORKERS]"""
+usage: read16.py EVAL_DIR REPORT_DIR [--partial]   (--partial reads although runs are missing, and says so)"""
 import json
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ from study import CONDITIONS, DRL, NEW_MPC, N_STRESS, RULES16, SEEDS_BENCH, STRE
 
 OPPONENTS = [*RULES16, NEW_MPC, "nc"]
 LEVEL = 100.0 * (1.0 - 0.05 / len(OPPONENTS))     # 99 %: 95 % corrected for the five opponents
-B, B_SMALL, SEED = 10_000, 2_000, 20261119
+B, B8, B8_SMALL, B_HOLD, SEED = 10_000, 20_000, 5_000, 10_000, 20261119     # §4.1's intervals always use B; T1108's rule beside it uses B8, B8_SMALL per regime and condition
 MIN_EVENTS = 20.0     # under this opponent median a count measure is read on totals
 COUNTS = ("TTC < 3 s", "braking harder than the limit")
 # §4.1: measure -> (kind, margin in %)
@@ -32,9 +32,19 @@ def load(ev: Path) -> dict:
     return R
 
 
-def complete(R: dict, cond: str, seeds) -> list:
+def load_drops(ev: Path) -> set:
+    """Scenario ids (cond|seed) that a slice dropped after a run failed twice."""
+    return {x for f in sorted(ev.glob("drops_b_*.json")) for x in json.loads(f.read_text())["dropped_scenarios"]}
+
+
+def complete(R: dict, cond: str, seeds, drops: set = frozenset(), partial: bool = False) -> list:
+    """Seeds with every arm under the condition. A scenario that is neither complete nor dropped stops the reading."""
     arms = bench_arms()
-    return [s for s in seeds if all(f"{cond}|{s}|{a}" in R for a in arms)]
+    ok = [s for s in seeds if all(f"{cond}|{s}|{a}" in R for a in arms)]
+    miss = [s for s in seeds if s not in set(ok) and f"{cond}|{s}" not in drops]
+    if miss and not partial:
+        raise SystemExit(f"{cond}: {len(miss)} scenarios neither complete nor dropped, first {miss[:3]}; runs are missing")
+    return ok
 
 
 def arrays(R: dict, cond: str, seeds: list) -> tuple:
@@ -113,11 +123,11 @@ def void(extra_c: dict, extra_0: dict, n: int, n_planned: int) -> list:
     return why + ([f"{n_planned - n} of {n_planned} scenarios dropped"] if n_planned - n > 0.05 * n_planned else [])
 
 
-def block(T: dict, O: dict, extra: dict, half: np.ndarray, b: int, rng) -> dict:
+def block(T: dict, O: dict, extra: dict, half: np.ndarray, b: int, b8: int, rng) -> dict:
     """Both rules for every training against every opponent, and MPC-F2 against the rules and no control."""
     n = len(half)
     idx5, idx1 = draw(n, s8.LEARNERS, b, rng), draw(n, 1, b, rng)
-    idx8 = rng.integers(0, n, (min(b, 5000), n))
+    idx8 = rng.integers(0, n, (b8, n))
     out = {}
     for t in DRL:
         for o in OPPONENTS:
@@ -146,16 +156,19 @@ def table(res: dict, title: str) -> list:
     return out
 
 
-def reading(R: dict, b: int = B, b_small: int = B_SMALL) -> tuple:
+def reading(R: dict, drops: set = frozenset(), partial: bool = False, gate=None, b: int = B, b8: int = B8, b8_small: int = B8_SMALL, b_hold: int = B_HOLD) -> tuple:
     rng = np.random.default_rng(SEED)
     md = ["# T1116 benchmark reading", "", f"Deciding rule: protocol §4.1, intervals at {LEVEL:.0f} % over scenarios and learners; effects in % of the opponent's median, + = the first arm is better. T1108's rule beside it decides nothing."]
     res = {}
-    seeds = complete(R, "nominal", SEEDS_BENCH)
+    if gate is False:
+        md.append(f"\n**{NEW_MPC} failed its gate (t1116_mpc.md): it is a disclosed failed build in every table below.**")
+    md.append(f"\nDropped scenarios (a run failed twice): {sorted(drops) or 'none'}." + (" PARTIAL reading: runs are still missing." if partial else ""))
+    seeds = complete(R, "nominal", SEEDS_BENCH, drops, partial)
     sc = [bench_scenario(s) | {"slowdown": s8.random_slowdown(s)["kind"] != "none"} for s in seeds]
     T, O, extra = arrays(R, "nominal", seeds)
     half = np.array([s % 2 for s in seeds])
     md.append(f"\n## Benchmark: nominal plant, {len(seeds)} of {len(SEEDS_BENCH)} scenarios complete")
-    res["nominal"] = block(T, O, extra, half, b, rng)
+    res["nominal"] = block(T, O, extra, half, b, b8, rng)
     md += table(res["nominal"], "All scenarios")
     md += ["\n### Medians per run", "", "| arm | " + " | ".join(r8.MEASURES) + " | collisions (total) | automated seconds over the limit |", "|" + "---|" * (len(r8.MEASURES) + 3)]
     for a in OPPONENTS:
@@ -170,13 +183,13 @@ def reading(R: dict, b: int = B, b_small: int = B_SMALL) -> tuple:
         if len(ids) < 30:
             continue
         sub = lambda X: {k: {m: v[ids] for m, v in d.items()} for k, d in X.items()}
-        res["regimes"][name] = block(sub(T), sub(O), {k: {a: v[ids] for a, v in d.items()} for k, d in extra.items()}, half[ids], b_small, rng)
+        res["regimes"][name] = block(sub(T), sub(O), {k: {a: v[ids] for a, v in d.items()} for k, d in extra.items()}, half[ids], b, b8_small, rng)
         md += table(res["regimes"][name], f"{name} (n = {len(ids)})")
     res["stress"] = {}
     md.append("\n## Stress conditions (first 250 seeds; every row is outside the plant's validated intended use)")
     planned = list(SEEDS_BENCH[:N_STRESS])
     for cond in STRESS:
-        ss = [s for s in complete(R, cond, planned) if s in set(seeds)]
+        ss = [s for s in complete(R, cond, planned, drops, partial) if s in set(seeds)]
         if len(ss) < 30:
             md.append(f"\n### {cond}: {len(ss)} complete scenarios, not read")
             continue
@@ -184,8 +197,8 @@ def reading(R: dict, b: int = B, b_small: int = B_SMALL) -> tuple:
         T0, O0, e0 = arrays(R, "nominal", ss)
         h = np.array([s % 2 for s in ss])
         v = void(ec, e0, len(ss), len(planned))
-        blk = block(Tc, Oc, ec, h, b_small, rng)
-        idx5, idx1 = draw(len(ss), s8.LEARNERS, b_small, rng), draw(len(ss), 1, b_small, rng)
+        blk = block(Tc, Oc, ec, h, b, b8_small, rng)
+        idx5, idx1 = draw(len(ss), s8.LEARNERS, b_hold, rng), draw(len(ss), 1, b_hold, rng)
         holds = {}
         for a in OPPONENTS:
             if a != "nc":
@@ -194,14 +207,14 @@ def reading(R: dict, b: int = B, b_small: int = B_SMALL) -> tuple:
             holds[t] = hold(Tc[t]["delay"], Oc["nc"]["delay"], T0[t]["delay"], O0["nc"]["delay"], idx5,
                             float(np.mean([ec["collisions"][f"{t}c{i}"].sum() for i in range(s8.LEARNERS)])), float(ec["collisions"]["nc"].sum()))
         change = {a: {m: float(r8.MEASURES[m][1] * np.median((Oc[a][m] if a in Oc else Tc[a][m]) - (O0[a][m] if a in O0 else T0[a][m])) / max(float(np.median(O0[a][m] if a in O0 else T0[a][m])), 1e-9) * 100.0)
-                      for m in RULE} for a in OPPONENTS + list(DRL)}
+                      for m in r8.MEASURES} for a in OPPONENTS + list(DRL)}
         res["stress"][cond] = {"n": len(ss), "void": v, "pairs": blk, "holds": holds, "change": change,
                                "collisions": {a: float(ec["collisions"][a].sum()) for a in bench_arms()}, "teleports_nc": float(ec["teleports"]["nc"].sum())}
         md.append(f"\n### {cond}: {CONDITIONS[cond]} (n = {len(ss)})" + (f"\n\n**VOID: {'; '.join(v)}**" if v else ""))
-        md += ["", "| arm | holds or breaks | delay gain over no control, % | on the nominal twins, % | gain − half nominal [95 %] | change against its own twin: " + ", ".join(RULE) + " |", "|---|---|---|---|---|---|"]
+        md += ["", "| arm | holds or breaks | delay gain over no control, % | on the nominal twins, % | gain − half nominal [95 %] | change against its own twin, % (+ better): " + ", ".join(r8.MEASURES) + " |", "|---|---|---|---|---|---|"]
         for a, x in holds.items():
             md.append(f"| {a} | **{x['verdict']}**{' (more collisions)' if x['more_collisions'] else ''} | {x['gain']:+.1f} | {x['nominal_gain']:+.1f} | {x['margin']:+.1f} [{x['lo']:+.1f}, {x['hi']:+.1f}] | "
-                      + ", ".join(f"{change[a][m]:+.1f}" for m in RULE) + " |")
+                      + ", ".join(f"{change[a][m]:+.1f}" for m in r8.MEASURES) + " |")
         md += table(blk, f"{cond}: pairs")
     return "\n".join(md) + "\n", res
 
@@ -209,7 +222,8 @@ def reading(R: dict, b: int = B, b_small: int = B_SMALL) -> tuple:
 if __name__ == "__main__":
     ev, rep = Path(sys.argv[1]), Path(sys.argv[2])
     rep.mkdir(parents=True, exist_ok=True)
-    text, res = reading(load(ev))
+    gate = json.loads((s8.RUNS.parent / "t1116" / "mpc" / "mpcf.json").read_text())["gate_passed"]
+    text, res = reading(load(ev), load_drops(ev), partial="--partial" in sys.argv, gate=gate)
     (rep / "reading.md").write_text(text)
     (rep / "reading.json").write_text(json.dumps(res, indent=1))
     print(text[:3000])
