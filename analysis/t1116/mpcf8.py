@@ -70,6 +70,7 @@ def fit(samples: list, n_act: int, train_seeds: list, stop_seeds: set, test_seed
 def execute(todo: list, f: Path, w: int) -> None:
     """Run the jobs not yet in f; a failed run is re-run once, a second failure stops the study."""
     from evaluate_slice import done_names, run
+    f.parent.mkdir(parents=True, exist_ok=True)
     done = done_names(f)
     todo = [j for j in todo if j[0] not in done]
     failed = run(todo, f, w)

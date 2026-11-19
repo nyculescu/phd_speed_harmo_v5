@@ -12,6 +12,19 @@ ROOT = Path(__file__).resolve().parents[1]
 PATH = os.pathsep.join(str(p) for p in (ROOT, ROOT / "analysis" / "t1116", ROOT / "analysis" / "t1107"))
 
 
+def on_job_path(name: str):
+    """Import a script as the job does; other studies' tests leave their own `study` and scripts in sys.modules."""
+    for m in ("study", "bench", "mpcf8", "evaluate_slice", "checks"):
+        sys.modules.pop(m, None)
+    sys.path[:0] = PATH.split(os.pathsep)
+    try:
+        return __import__(name)
+    finally:
+        del sys.path[:3]
+        for m in ("study", "evaluate_slice", "checks"):
+            sys.modules.pop(m, None)
+
+
 def study():
     spec = importlib.util.spec_from_file_location("study_t1116", ROOT / "analysis" / "t1116" / "study.py")
     m = importlib.util.module_from_spec(spec)
@@ -48,11 +61,7 @@ def test_scripts_load_on_the_job_path():
 
 
 def test_all_steps_on_made_up_rows(tmp_path, monkeypatch):
-    sys.path[:0] = PATH.split(os.pathsep)
-    try:
-        import mpcf8
-    finally:
-        del sys.path[:3]
+    mpcf8 = on_job_path("mpcf8")
     calls = []
 
     def fake(todo, f, w):
@@ -179,11 +188,7 @@ def test_multi_runs_its_parts_and_shows_the_first():
 
 
 def test_smoke_checks_read_the_condition_from_the_row():
-    sys.path[:0] = PATH.split(os.pathsep)
-    try:
-        import bench
-    finally:
-        del sys.path[:3]
+    bench = on_job_path("bench")
     nom = {"all_delay": 100.0, "dem_per_min": [80, 90, 100], "ramp": [5000.0, 5500.0], "share": 0.4, "pert_log": [], "passed": 2000,
            "rb_n_alks": 800.0, "rb_n_hdv_car": 1000.0, "rb_n_truck": 100.0, "rb_tau_hdv_car": 920.0, "rb_lc_hdv_car": 1400.0, "rb_lc_truck": 140.0, "rb_lc_alks": 1120.0,
            "rb_bad_tau": 0.0}
