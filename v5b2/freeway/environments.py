@@ -188,7 +188,7 @@ class MergeEnv(gym.Env):
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.rou = self.run_dir / f"r_{os.getpid()}_{s}.rou.xml"
         self.v2v_down = False
-        self.pert = pt.Perturb(self, self.perturb, s) if self.perturb else None
+        self.pert = (pt.Multi if self.perturb.get("kind") == "multi" else pt.Perturb)(self, self.perturb, s) if self.perturb else None
         if self.pert:
             self.pert.demand()
         self._demand_sets()     # after demand(): a surge replaces the demand list (planb.md §4.3)

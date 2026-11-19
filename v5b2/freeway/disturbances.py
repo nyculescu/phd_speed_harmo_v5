@@ -206,3 +206,31 @@ class Perturb:
         if on != self.env.v2v_down:
             self.log.append((round(t), on))
         self.env.v2v_down = on
+
+
+class Multi:
+    """T1116: several perturbations in one run, e.g. training's slowdown and a stress beside it. The plant reads the kind, the
+    spec and the oracle fields of the first part only, so the period labels stay the first part's."""
+
+    def __init__(self, env, spec: dict, seed: int = 0):
+        self.parts = [Perturb(env, s, seed) for s in spec["parts"]]
+        if sum(p.kind == "slowdown" for p in self.parts) > 1:
+            raise ValueError("two slowdowns would write the same speed limit")
+        first = self.parts[0]
+        self.env, self.s, self.kind, self.seed = env, first.s, first.kind, seed
+
+    oracle_now = property(lambda self: self.parts[0].oracle_now)
+    hw_now = property(lambda self: self.parts[0].hw_now)
+    log = property(lambda self: [[p.kind, p.log] for p in self.parts])
+
+    def demand(self) -> None:
+        for p in self.parts:
+            p.demand()
+
+    def step(self, t: float) -> None:
+        for p in self.parts:
+            p.step(t)
+
+    def tick(self, t: float) -> None:
+        for p in self.parts:
+            p.tick(t)

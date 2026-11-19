@@ -103,3 +103,113 @@ def test_split_and_fit_are_the_earlier_study_s_word_for_word():
     assert const(a) == const(b) and len(const(a)) == 2
     pb = (ROOT / "analysis" / "planb" / "pb.py").read_text()
     assert 'return row["delay_s"] + W_CF * row["ttc_net"]' in pb and 'return row["delay_s"] + W_CF * row["ttc_net"]' in b
+
+
+def test_benchmark_jobs_scenarios_and_slices(monkeypatch):
+    s = study()
+    monkeypatch.setattr(s, "mpc_spec", lambda: {"model": "/m.pt", "model_sha256": "cd" * 32})
+    arms = s.bench_arms()
+    assert len(arms) == 15 and len(s.STRESS) == 12 and len(s.SEEDS_BENCH) == 500
+    rows = [x for k in range(s.SLICES) for x in s.slice_rows(k)]
+    assert len(rows) == 500 + 12 * 250 and len({x["id"] for x in rows}) == len(rows)
+    for k in (0, 5, 27):     # every condition of a seed is in the seed's slice
+        seeds = {x["seed"] for x in s.slice_rows(k)}
+        assert all((x["seed"] in seeds) == (i % s.SLICES == k) for i, x in enumerate(map(s.bench_scenario, s.SEEDS_BENCH)))
+    assert sum(len(s.slice_rows(k)) for k in range(s.SLICES)) * 15 == 52_500
+    x = s.bench_scenario(7_526_003)
+    assert (x["start"], x["end"], x["share"]) == s.s8.draws(7_526_003, 0.25, 0.5)
+    for a in ("nc", "3ex1", "V0c2", "M5c4"):     # nominal is T1108's configuration, key for key
+        assert s.bench_cfg(a, x) == s.s8.arm_cfg(a, x["share"], (x["start"], x["end"]))
+    mp = s.bench_cfg("MPC-F2", x)
+    assert mp["ctrl"]["mpcf"]["model"] == "/m.pt" and [list(a)[0] for a in mp["ctrl"]["mpcf"]["actions"]] == ["local_rule", "zone_own_state", "zone_own_state", "cav_rule"]
+    o, f = s.bench_scenario(7_526_003, "overload"), s.bench_scenario(7_526_003, "few_alks")
+    assert 6000 <= min(o["start"], o["end"]) and max(o["start"], o["end"]) <= 6500 and (o["start"] > o["end"]) == (x["start"] > x["end"]) and o["share"] == x["share"]
+    assert 0.10 <= f["share"] <= 0.20 and (f["start"], f["end"]) == (x["start"], x["end"])
+    nom = s.bench_cfg("3ex2", x)
+    for cond in s.STRESS:
+        y = s.bench_scenario(7_526_003, cond)
+        c = s.bench_cfg("3ex2", y)
+        spec = s.CONDITIONS[cond]
+        diff = {k for k in set(c) | set(nom) if c.get(k) != nom.get(k)}
+        p = c["ctrl"]["env"]["perturb"]
+        if "plant" in spec:
+            assert diff == set(spec["plant"]) and p == {"kind": "random"}
+        elif "levels" in spec or "share" in spec:
+            assert diff == ({"ramp"} if "levels" in spec else {"share"}) and p == {"kind": "random"}
+        elif "replace" in spec:
+            assert diff == {"ctrl"} and p["kind"] == "slowdown_draw" and p["limit_kmh"] == 15.0
+        else:
+            assert diff == {"ctrl"} and p["kind"] == "multi" and p["parts"][0] == {"kind": "random"} and len(p["parts"]) == 2
+            assert p["parts"][1]["kind"] == ("surge" if "wave" in spec else spec["add"]["kind"])
+        assert {k: v for k, v in c["ctrl"].items() if k != "env"} == {k: v for k, v in nom["ctrl"].items() if k != "env"}
+    J = s.jobs(s.slice_rows(0), arms, "rd")
+    assert len({j[0] for j in J}) == len(J) and J[0][0] == "nominal|7526000|nc" and J[0][3] == 7_526_000
+
+
+def test_wave_profiles_keep_the_mean_and_the_grid():
+    s = study()
+    from v5b2.freeway.environments import ramp_profile
+    base = ramp_profile((5000.0, 5600.0), 300.0, 1800.0)
+    for cond, n_up in (("surge", 5), ("oscillation", 12)):
+        w = s.CONDITIONS[cond]["wave"]
+        p = s.wave_profile(5000.0, 5600.0, w)
+        assert [(a, b) for a, b, _ in p] == [(a, b) for a, b, _ in base] and p[0][0] == 0.0 and p[-1][1] == 1800.0
+        d = [round(x[2] - y[2], 6) for x, y in zip(p, base)]
+        assert d.count(w["amp"]) == n_up and d.count(-w["amp"]) == n_up and abs(sum(d)) < 1e-9 and d[0] == 0.0
+        first = next(a for (a, _, _), k in zip(p, d) if k)
+        assert first == w["t0"]
+
+
+def test_multi_runs_its_parts_and_shows_the_first():
+    from types import SimpleNamespace
+    from v5b2.freeway import disturbances as pt
+    env = SimpleNamespace(warm=300.0, plant={}, v2v_down=False)
+    m = pt.Multi(env, {"kind": "multi", "parts": [{"kind": "random"}, {"kind": "outage", "dur": 120.0, "times": [900.0]}]}, 7_526_001)
+    one = pt.Perturb(env, {"kind": "random"}, 7_526_001)
+    assert (m.kind, m.s) == (one.kind, one.s) and m.oracle_now is None and m.hw_now is None
+    for t, want in ((899.0, False), (900.0, True), (1019.0, True), (1020.0, False)):
+        m.parts[1].step(t)
+        assert env.v2v_down is want
+    assert m.log[1] == ["outage", [(900, True), (1020, False)]] and m.log[0][0] == one.kind
+    try:
+        pt.Multi(env, {"parts": [{"kind": "slowdown", "limit_kmh": 30.0, "dur": 60.0, "times": [500.0]}] * 2}, 1)
+        raise AssertionError("two slowdowns must be refused")
+    except ValueError:
+        pass
+
+
+def test_smoke_checks_read_the_condition_from_the_row():
+    sys.path[:0] = PATH.split(os.pathsep)
+    try:
+        import bench
+    finally:
+        del sys.path[:3]
+    nom = {"all_delay": 100.0, "dem_per_min": [80, 90, 100], "ramp": [5000.0, 5500.0], "share": 0.4, "pert_log": [], "passed": 2000,
+           "rb_n_alks": 800.0, "rb_n_hdv_car": 1000.0, "rb_n_truck": 100.0, "rb_tau_hdv_car": 920.0, "rb_lc_hdv_car": 1400.0, "rb_lc_truck": 140.0, "rb_lc_alks": 1120.0,
+           "rb_bad_tau": 0.0}
+    ok = lambda cond, arm, r: all(x for x, _ in bench.smoke_checks(cond, arm, nom | r, nom))
+    two = lambda kind, part: [["slowdown", []], [kind, part]]
+    assert ok("outage", "nc", {"pert_log": two("outage", [[900, True], [1020, False]])})
+    assert not ok("outage", "nc", {"pert_log": two("outage", [[900, True], [1020, False]]), "passed": 1999})     # the combination changed the run
+    assert ok("outage", "3ex2", {"all_delay": 101.0, "pert_log": two("outage", [[900, True], [1020, False]])})
+    assert not ok("outage", "3ex2", {"all_delay": 101.0, "pert_log": two("outage", [[900, True]])})
+    assert ok("overload", "nc", {"all_delay": 300.0, "ramp": [6100.0, 6400.0], "dem_per_min": [100, 110, 120]})
+    assert not ok("overload", "nc", {"all_delay": 300.0, "ramp": [6100.0, 6400.0]})     # the demand did not rise
+    assert ok("few_alks", "nc", {"all_delay": 90.0, "share": 0.15, "rb_n_alks": 300.0}) and not ok("few_alks", "nc", {"all_delay": 90.0, "share": 0.4})
+    assert ok("surge", "nc", {"all_delay": 120.0, "dem_per_min": [80, 100, 90], "pert_log": two("surge", [["profile", []]])})
+    assert not ok("surge", "nc", {"all_delay": 120.0, "dem_per_min": [80, 100, 90], "pert_log": []})
+    assert ok("slow_trucks", "nc", {"all_delay": 120.0, "pert_log": two("truck_fixed", [[k, "t", 1.0] for k in range(10)])})
+    assert ok("phantom", "nc", {"all_delay": 120.0, "pert_log": two("brake", [[1, "v", 1.0, 1.0]] * 6)}) and not ok("phantom", "nc", {"all_delay": 120.0, "pert_log": two("brake", [])})
+    assert ok("hard_slowdown", "nc", {"all_delay": 150.0, "pert_log": [["drawn", 612.0, 300.0], [612, True]]})
+    assert ok("bold", "nc", {"all_delay": 110.0, "rb_lc_hdv_car": 2000.0}) and not ok("bold", "nc", {"all_delay": 110.0})
+    assert ok("close", "nc", {"all_delay": 110.0, "rb_tau_hdv_car": 805.0}) and not ok("close", "nc", {"all_delay": 110.0})
+    assert ok("rain", "nc", {"all_delay": 110.0, "rb_tau_hdv_car": 1131.6, "rb_capped_hdv_car": 1000.0}) and not ok("rain", "nc", {"all_delay": 110.0, "rb_tau_hdv_car": 1131.6})
+    assert ok("bursts", "nc", {"all_delay": 110.0, "dem_per_min": [70, 100, 100], "pert_log": two("burst", [])})
+
+
+def test_pinned_policies_are_the_stored_files():
+    s = study()
+    assert len(s.PINNED) == 10 and all(s.PINNED[f"train_M5/C{i}_final.pt"] == s.s8.OLD_SHA256[f"train_M5/C{i}_final.pt"] for i in range(5))
+    code = "import bench, evaluate_slice, study; assert evaluate_slice.jobs is study.jobs; print(len(study.bench_arms()))"
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=os.environ | {"PYTHONPATH": PATH}, cwd=ROOT)
+    assert r.returncode == 0 and r.stdout.strip() == "15", r.stderr[-600:]
