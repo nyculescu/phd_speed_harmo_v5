@@ -14,7 +14,7 @@ PATH = os.pathsep.join(str(p) for p in (ROOT, ROOT / "analysis" / "t1116", ROOT 
 
 def on_job_path(name: str):
     """Import a script as the job does; other studies' tests leave their own `study` and scripts in sys.modules."""
-    for m in ("study", "bench", "mpcf8", "read16", "read8", "timing", "evaluate_slice", "checks"):
+    for m in ("study", "bench", "mpcf8", "read16", "read8", "timing", "collisions", "evaluate_slice", "checks"):
         sys.modules.pop(m, None)
     sys.path[:0] = PATH.split(os.pathsep)
     try:
@@ -295,3 +295,40 @@ def test_timing_jobs_are_the_laptop_s_benchmark_jobs_with_the_timer(monkeypatch,
     (tmp_path / "timing.jsonl").write_text("".join(json.dumps({"name": j[0], "a": 1, "rule_ns": [[1000, 1]]}) + "\n" for j in J[:-1]))
     (tmp_path / "b_4.jsonl").write_text("".join(json.dumps({"name": j[0], "a": 1}) + "\n" for j in J))
     assert t.check(tmp_path, tmp_path) == 1 and "no timed row" in capsys.readouterr().out     # one run is missing
+
+
+def test_collision_trace_records_each_new_pair_with_its_last_seconds(monkeypatch):
+    from types import SimpleNamespace as NS
+    from v5b2.freeway.collision_trace import CollisionTrace
+    state = {"A": ["4", 1, 10.0, 20.0, -1.0, 0.8], "B": ["4", 0, 30.0, 5.0, -6.0, 1.6]}
+    hits = []
+    veh = NS(getIDList=lambda: list(state), getRoadID=lambda v: state[v][0], getLaneIndex=lambda v: state[v][1], getLanePosition=lambda v: state[v][2],
+             getSpeed=lambda v: state[v][3], getAcceleration=lambda v: state[v][4], getTau=lambda v: state[v][5])
+    ls = NS(vehicle=veh, simulation=NS(getArrivedIDList=lambda: [], getCollisions=lambda: hits), lane=NS(getLength=lambda lane: 500.0))
+    env = NS(dem=NS(veh=[NS(vid="A", cls="alks", truck_body=False), NS(vid="B", cls="truck", truck_body=False)]), alks_all={"A"}, lvl={"A": 3}, on={"A"})
+    tr = CollisionTrace(ls, env)
+    tr.step(1.0, lambda t: "rest")
+    state["A"][1] = 0     # A moves to B's lane
+    tr.step(1.1, lambda t: "rest")
+    hit = NS(collider="A", victim="B", type="collision", lane="4_0", pos=30.0, colliderSpeed=20.0, victimSpeed=5.0, colliderType="alks", victimType="truck")
+    hits.append(hit)
+    tr.step(1.2, lambda t: "hold")
+    tr.step(1.3, lambda t: "hold")     # the same pair still overlapping is not a new collision
+    assert len(tr.rows) == 1
+    e = tr.rows[0]
+    assert (e["t"], e["period"], e["lane"], e["lane_len"]) == (1.2, "hold", "4_0", 500.0)
+    assert e["collider"]["kind"] == "alks_car" and e["victim"]["kind"] == "hdv_truck" and e["collider"]["level"] == 3 and e["collider"]["bound"]
+    assert abs(e["collider"]["lc_age"] - 0.1) < 1e-9 and e["victim"]["lc_age"] == 999.0 and len(e["collider"]["hist"]) == 3
+    k = on_job_path("collisions")
+    assert k.classify(e) == "collider changed lane"
+    e["collider"]["lc_age"] = 999.0
+    assert k.classify(e) == "rear-end, victim braked hard"
+    e["victim"]["hist"] = [[1.2, "4", 0, 30.0, 5.0, -1.0, 1.6]]
+    assert k.classify(e) == "other" and k.classify(e | {"victim_speed": 2.0}) == "rear-end, victim slow"
+    monkeypatch.setitem(k.jobs.__globals__, "mpc_spec", lambda: {"model": "/m.pt", "model_sha256": "cd" * 32})
+    J = k.traced_jobs(["rain|7526003|V0c2", "nominal|7526365|3ex2"], "rd")
+    g = k.jobs.__globals__
+    for (n, c, q, s, d) in J:     # the benchmark's job, plus the trace
+        cond, seed, arm = n.split("|")
+        (n0, c0, q0, s0, d0), = g["jobs"]([g["bench_scenario"](int(seed), cond)], [arm], "rd")
+        assert c == c0 | {"trace_coll": True} and (n, q, s, d) == (n0, q0, s0, d0)

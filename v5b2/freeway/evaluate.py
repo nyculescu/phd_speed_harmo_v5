@@ -168,6 +168,10 @@ def run_one(a: tuple) -> dict:
     stand = {}
     from v5b2.freeway.measures import group
     otr = [None] if c.get("trace_over") else None     # T1111: context of ALKS over-limit braking steps; reads only
+    ctr = None     # T1116: what each collision was; reads only
+    if c.get("trace_coll"):
+        from v5b2.freeway.collision_trace import CollisionTrace
+        ctr = CollisionTrace(ls, env)
 
     def t0_event(t):
         p = env.pert
@@ -204,6 +208,8 @@ def run_one(a: tuple) -> dict:
             arr[v] = env.sim.t
         if rb is not None:
             rb.step()
+        if ctr is not None:
+            ctr.step(env.sim.t, period)
         if t11 and env.vmax:     # T-D8: steps on which a truck-ALKS is in a collision (SUMO repeats a pair while it overlaps)
             S["talks_coll_steps"] += any(v in env.vmax for v in ls.simulation.getCollidingVehiclesIDList())
             talks_step(env.dt)
@@ -529,6 +535,8 @@ def run_one(a: tuple) -> dict:
             row["ctrl_diag"] = rule.diag
     if tns is not None:
         row["rule_ns"] = tns
+    if ctr is not None:
+        row["coll_trace"] = ctr.rows
     if meter is not None:
         ms = meter.summary()
         row |= {"meter_wait_p95": ms["wait_p95_s"], "meter_wait_max": ms["wait_max_s"], "meter_served": ms["n_waits"]}
