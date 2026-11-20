@@ -14,7 +14,7 @@ PATH = os.pathsep.join(str(p) for p in (ROOT, ROOT / "analysis" / "t1116", ROOT 
 
 def on_job_path(name: str):
     """Import a script as the job does; other studies' tests leave their own `study` and scripts in sys.modules."""
-    for m in ("study", "bench", "mpcf8", "read16", "read8", "evaluate_slice", "checks"):
+    for m in ("study", "bench", "mpcf8", "read16", "read8", "timing", "evaluate_slice", "checks"):
         sys.modules.pop(m, None)
     sys.path[:0] = PATH.split(os.pathsep)
     try:
@@ -275,3 +275,23 @@ def test_the_deciding_rule_on_made_up_rows(monkeypatch):
     assert res["nominal"]["MPC-F2 vs 3ex2"]["failed"] == ["TTC < 3 s"] and len(res["nominal"]) == 14
     assert set(res["stress"]) == {"overload"} and res["stress"]["overload"]["holds"]["3ex1"]["verdict"] == "breaks" and res["stress"]["overload"]["n"] == 40
     assert "bursts: 0 complete scenarios, not read" in text and "| V0 vs 3ex1 | **win** |" in text and res["regimes"]
+
+
+def test_timing_jobs_are_the_laptop_s_benchmark_jobs_with_the_timer(monkeypatch, tmp_path, capsys):
+    t = on_job_path("timing")
+    g = t.jobs.__globals__
+    monkeypatch.setitem(g, "mpc_spec", lambda: {"model": "/m.pt", "model_sha256": "cd" * 32})
+    J = t.timed_jobs("rd")
+    assert len(J) == 30 and len({j[0] for j in J}) == 30
+    laptop = {4, 25, 26, 27}     # the slices the laptop ran (V676)
+    assert all((s - g["SEEDS_BENCH"][0]) % g["SLICES"] in laptop for s in t.SEEDS)
+    plain = {j[0]: j for j in g["jobs"]([g["bench_scenario"](s) for s in t.SEEDS], t.ARMS, "rd")}
+    for n, c, q, s, d in J:     # the benchmark's job, plus the timer
+        assert c == plain[n][1] | {"time_rule": True} and (q, s, d) == plain[n][2:]
+    x = t.stats([(2_000_000, 4), (1_000_000, 0), (3_000_000, 3)])
+    assert x["calls"] == 3 and x["median_ms"] == 2.0 and x["max_ms"] == 3.0 and x["per_vehicle_us"] == 750.0
+    assert abs(x["max_share_pct"] - 0.06) < 1e-12
+    assert t.differing({"a": 1, "b": 2, "rule_ns": [[1, 1]], "cfg": 0}, {"a": 1, "b": 3, "cfg": 9, "name": "x"}) == ["b"]
+    (tmp_path / "timing.jsonl").write_text("".join(json.dumps({"name": j[0], "a": 1, "rule_ns": [[1000, 1]]}) + "\n" for j in J[:-1]))
+    (tmp_path / "b_4.jsonl").write_text("".join(json.dumps({"name": j[0], "a": 1}) + "\n" for j in J))
+    assert t.check(tmp_path, tmp_path) == 1 and "no timed row" in capsys.readouterr().out     # one run is missing

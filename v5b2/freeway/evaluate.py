@@ -452,8 +452,16 @@ def run_one(a: tuple) -> dict:
         bank.read(env.sim.t)
         meter = ct.SumoMeter(ct.Meter(ct.MeterLaw("alinea", ctrl["meter"]["setpoint"])), bank, "alinea")
     fixed = np.array(ctrl.get("zones", (0, 0, 0)), int)
+    tns = [] if c.get("time_rule") and rule else None     # T1116 B8: wall time of every controller call; reads only
+    if tns is not None:
+        from time import perf_counter_ns
     while True:
-        act = rule(o) if rule else fixed
+        if tns is None:
+            act = rule(o) if rule else fixed
+        else:
+            t0 = perf_counter_ns()
+            act = rule(o)
+            tns.append((perf_counter_ns() - t0, int(o[3].sum())))
         if meas is not None and meas.cav and isinstance(act, dict) and act:
             from v5b2.freeway.measures import policy_probs
             before, probs, roads = dict(env.lvl), policy_probs(rule, o), {v: ls.vehicle.getRoadID(v) for v in act}
@@ -519,6 +527,8 @@ def run_one(a: tuple) -> dict:
         row["ctrl_log"] = rule.log
         if hasattr(rule, "diag"):
             row["ctrl_diag"] = rule.diag
+    if tns is not None:
+        row["rule_ns"] = tns
     if meter is not None:
         ms = meter.summary()
         row |= {"meter_wait_p95": ms["wait_p95_s"], "meter_wait_max": ms["wait_max_s"], "meter_served": ms["n_waits"]}
