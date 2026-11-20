@@ -78,6 +78,14 @@ def classify(e: dict) -> str:
     return CLASSES[4]
 
 
+def bumper_gap(e: dict):
+    """Victim's rear to collider's front at the event, m; None if they are not on one lane or a length is missing."""
+    c, v = e["collider"], e["victim"]
+    if not c["hist"] or not v["hist"] or c["hist"][-1][1:3] != v["hist"][-1][1:3] or v.get("length") is None:
+        return None
+    return v["hist"][-1][3] - v["length"] - c["hist"][-1][3]
+
+
 def group(arm: str) -> str:
     return arm[:2] if arm[:2] in ("V0", "M5") else arm
 
@@ -104,6 +112,12 @@ def read(out: Path) -> None:
         age = lambda x: "-" if x["lc_age"] > 900 else f"{x['lc_age']:.1f}"
         print(f"| {cond} | {seed} | {arm} | {e['t']:.1f} | {e['period']} | {k} | {c['kind']} -> {v['kind']} | {e['lane']} | {e['lane_len'] - e['pos']:.0f} | "
               f"{e['collider_speed']:.1f}, {e['victim_speed']:.1f} | {tau:.2f} ({c['level']}) | {age(c)}, {age(v)} | {e['type']} |")
+    gaps = [(bumper_gap(e), e["collider"].get("min_gap")) for _, e in ev]
+    known = sorted(g for g, _ in gaps if g is not None)
+    if known:
+        print(f"\nbumper gap at the event, m ({len(known)} of {len(ev)} on one lane): min {known[0]:.2f}, median {known[len(known) // 2]:.2f}, max {known[-1]:.2f}; "
+              f"at or under 0 (contact): {sum(g <= 0 for g in known)}; under the collider's minimum gap: {sum(g < m for g, m in gaps if g is not None and m is not None)}; "
+              f"collider minimum gap {sorted({m for _, m in gaps if m is not None})}")
     print("\nby class: " + ", ".join(f"{k} {by_class[k]}" for k in CLASSES))
     arms = sorted({a for a, _ in by_arm})
     print("\n| arm | " + " | ".join(CLASSES) + " | total |\n|" + "---|" * (len(CLASSES) + 2))

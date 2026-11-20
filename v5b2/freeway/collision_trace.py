@@ -21,8 +21,9 @@ class CollisionTrace:
         return ("alks" if v in self.env.alks_all else "hdv") + ("_truck" if v in self.trucks else "_car")
 
     def _side(self, v: str, t: float) -> dict:
-        env = self.env
-        return {"id": v, "kind": self._kind(v), "lc_age": round(t - self.lc_t[v], 2) if v in self.lc_t else AGE_NONE, "level": getattr(env, "lvl", {}).get(v),
+        env, ls = self.env, self.ls
+        here = v in ls.vehicle.getIDList()
+        return {"id": v, "kind": self._kind(v), "length": round(ls.vehicle.getLength(v), 3) if here else None, "min_gap": round(ls.vehicle.getMinGap(v), 3) if here else None, "lc_age": round(t - self.lc_t[v], 2) if v in self.lc_t else AGE_NONE, "level": getattr(env, "lvl", {}).get(v),
                 "bound": v in getattr(env, "on", ()), "v2v": v in getattr(env, "v2v_on", ()), "hist": [list(h) for h in self.hist.get(v, ())]}
 
     def step(self, t: float, period) -> None:

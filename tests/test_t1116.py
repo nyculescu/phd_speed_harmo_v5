@@ -303,7 +303,7 @@ def test_collision_trace_records_each_new_pair_with_its_last_seconds(monkeypatch
     state = {"A": ["4", 1, 10.0, 20.0, -1.0, 0.8], "B": ["4", 0, 30.0, 5.0, -6.0, 1.6]}
     hits = []
     veh = NS(getIDList=lambda: list(state), getRoadID=lambda v: state[v][0], getLaneIndex=lambda v: state[v][1], getLanePosition=lambda v: state[v][2],
-             getSpeed=lambda v: state[v][3], getAcceleration=lambda v: state[v][4], getTau=lambda v: state[v][5])
+             getSpeed=lambda v: state[v][3], getAcceleration=lambda v: state[v][4], getTau=lambda v: state[v][5], getLength=lambda v: 4.5, getMinGap=lambda v: 2.5)
     ls = NS(vehicle=veh, simulation=NS(getArrivedIDList=lambda: [], getCollisions=lambda: hits), lane=NS(getLength=lambda lane: 500.0))
     env = NS(dem=NS(veh=[NS(vid="A", cls="alks", truck_body=False), NS(vid="B", cls="truck", truck_body=False)]), alks_all={"A"}, lvl={"A": 3}, on={"A"})
     tr = CollisionTrace(ls, env)
@@ -320,6 +320,7 @@ def test_collision_trace_records_each_new_pair_with_its_last_seconds(monkeypatch
     assert e["collider"]["kind"] == "alks_car" and e["victim"]["kind"] == "hdv_truck" and e["collider"]["level"] == 3 and e["collider"]["bound"]
     assert abs(e["collider"]["lc_age"] - 0.1) < 1e-9 and e["victim"]["lc_age"] == 999.0 and len(e["collider"]["hist"]) == 3
     k = on_job_path("collisions")
+    assert e["victim"]["length"] == 4.5 and k.bumper_gap(e) == 30.0 - 4.5 - 10.0 and e["collider"]["min_gap"] == 2.5
     assert k.classify(e) == "collider changed lane"
     e["collider"]["lc_age"] = 999.0
     assert k.classify(e) == "rear-end, victim braked hard"
