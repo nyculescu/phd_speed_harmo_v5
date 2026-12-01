@@ -282,6 +282,25 @@ def test_acceptance_runs_every_check_in_order(tmp_path):
     assert r.stdout.splitlines()[-1].startswith("ACCEPT PASS: ") and r.stdout.splitlines()[-1].endswith("code abc1234")
 
 
+@pytest.mark.parametrize("files, shown", [
+    ({"cpu.max": "6144000 100000\n"}, "61.4 CPUs allocated"),
+    ({"cpu.max": "max 100000\n"}, "all CPUs allocated"),
+    ({"cpu/cpu.cfs_quota_us": "6143999\n", "cpu/cpu.cfs_period_us": "100000\n"}, "61.4 CPUs allocated"),
+    ({"cpu/cpu.cfs_quota_us": "-1\n", "cpu/cpu.cfs_period_us": "100000\n"}, "all CPUs allocated"),
+    ({}, "all CPUs allocated")])
+def test_acceptance_reports_the_quota_on_both_cgroup_layouts(tmp_path, monkeypatch, files, shown):
+    """At 6b56d87 only cgroup v2 was read, so a v1 host with a quota of 61.4 CPUs was reported as "all CPUs allocated"."""
+    cg = tmp_path / "cgroup"
+    for name, text in files.items():
+        (cg / name).parent.mkdir(parents=True, exist_ok=True)
+        (cg / name).write_text(text)
+    cg.mkdir(exist_ok=True)
+    monkeypatch.setenv("CGROUP_ROOT", str(cg))
+    r, _ = accept(tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.splitlines()[-1].startswith(f"ACCEPT PASS: {shown} of ")
+
+
 def test_acceptance_of_a_git_checkout_skips_the_manifest(tmp_path):
     r, calls = accept(tmp_path, has=(".git",))
     assert r.returncode == 0 and not any("manifest.py" in c for c in calls)

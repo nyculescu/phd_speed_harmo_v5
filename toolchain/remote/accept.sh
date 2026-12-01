@@ -28,5 +28,10 @@ check "stored rows reproduce" $PY analysis/round1/checks1.py rows "$OUT"
 # Three envs, so that the update takes a gradient step; without --envs it is the recorded run, which takes none.
 check "training fingerprint" $PY toolchain/remote/fingerprint.py "$OUT" --envs 3 --check toolchain/remote/fingerprint.ref
 # Containers often see every host thread but may use only their cgroup quota; worker counts must follow the quota.
-q=$(awk '$1 != "max" {printf "%.1f", $1 / $2}' /sys/fs/cgroup/cpu.max 2>/dev/null || true)
+# cgroup v2 keeps it in cpu.max; v1 in cpu/cpu.cfs_quota_us and cpu/cpu.cfs_period_us, with -1 for no quota.
+CG=${CGROUP_ROOT:-/sys/fs/cgroup}
+q=$(awk '$1 != "max" {printf "%.1f", $1 / $2}' "$CG/cpu.max" 2>/dev/null || true)
+if [ -z "$q" ] && [ ! -e "$CG/cpu.max" ]; then
+  q=$(paste "$CG/cpu/cpu.cfs_quota_us" "$CG/cpu/cpu.cfs_period_us" 2>/dev/null | awk '$1 > 0 && $2 > 0 {printf "%.1f", $1 / $2}' || true)
+fi
 echo "ACCEPT PASS: ${q:-all} CPUs allocated of $(getconf _NPROCESSORS_ONLN) visible, code $(basename "$PWD")"

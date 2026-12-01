@@ -182,6 +182,11 @@ Until the reference is remade, `remote.sh up` and `launch` also stop at check 5 
    - the acceptance checks above.
 
    It ends with `ACCEPT PASS`, or with `ACCEPT FAIL` and a non-zero exit status.
+
+   If apt-get stops with "Unable to connect to archive.ubuntu.com" (seen on one host on 2026-12-01, while PyPI and the PyTorch index answered), point the machine at a country mirror by hand and deploy again. Which mirror is used is a choice for the operator, recorded in the decision log; apt still checks every package's signature:
+   ```
+   ssh -p PORT root@HOST 'cp /etc/apt/sources.list /etc/apt/sources.list.orig && sed -i -E "s#http://(archive|security)\.ubuntu\.com/ubuntu/#http://no.archive.ubuntu.com/ubuntu/#" /etc/apt/sources.list && apt-get update -qq'
+   ```
 3. **Run** a job in tmux. It survives logout and stays pinned to the snapshot it started from:
    ```
    bash toolchain/remote/remote.sh run HOST PORT NAME 'python -m v5b2.freeway.train_per_cav ...'
@@ -194,7 +199,7 @@ Until the reference is remade, `remote.sh up` and `launch` also stop at check 5 
 ## Rules that change on a remote
 
 - **Paths.** The remote mirrors the laptop's paths under `/home/catalin/work/phd`. Scripts with hard-coded paths, such as `chain1.sh` and `common1.py`, therefore run unchanged.
-- **Workers.** `chain1.sh` fixes `W=31`. A vast.ai container sees every host thread but is limited to its cgroup quota (`/sys/fs/cgroup/cpu.max`; e.g. 24.6 of 128 on the first test machine). Future scripts take the worker count from that quota, minus one.
+- **Workers.** `chain1.sh` fixes `W=31`. A vast.ai container sees every host thread but is limited to its cgroup quota (`/sys/fs/cgroup/cpu.max` on cgroup v2; `cpu/cpu.cfs_quota_us` over `cpu/cpu.cfs_period_us` on v1; e.g. 24.6 of 128 on the first test machine, 61.4 of 256 on a v1 host). `accept.sh` prints it in its last line. Future scripts take the worker count from that quota, minus one.
 - **CPU and fans.** The CPU guard, the night cap (V432) and the health monitor's coretemp reading serve the laptop's fans and heat. They are not deployed here. Containers usually have no systemd and no coretemp. Whether the 90 % rule applies on a rented machine is the author's call.
 - **Numbers across machines.** A different CPU or build can change results in the last digits, and trajectories can then diverge. The `rows` check shows whether that happens. Every arm of one comparison is trained and evaluated on one platform. A move in the middle of a round is a protocol deviation and goes in the ledger.
 - **Seeds.** Seeds follow the same approval rule as on the laptop.
