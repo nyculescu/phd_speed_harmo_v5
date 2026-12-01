@@ -2,6 +2,7 @@
 # Runs on the same rented host after remote_part1.sh (V515), in the same RUN folder, so part 1's readings are at hand. Order (common
 # §2): EV tuning and evaluation (only if part 1's EV gate passed), then M2's X1 stage (only if M2 picked a level). EV tuning and
 # evaluation form one stage for the cap check: tuning starts only if evaluation fits too. Progress in RUN/status.txt.
+# The data of part 1 (remote_part1.sh, DATA_EXTRA) is checked against analysis/v505/data.sha256 again before any run.
 # usage: remote_part2.sh WORKERS PRICE_USD_H CAP_USD [RUN]    (CAP_USD: the cap left for part 2)
 set -u
 W=${1:?WORKERS}; PRICE=${2:?PRICE_USD_H}; CAP=${3:?CAP_USD}
@@ -36,7 +37,11 @@ ev_run() {     # ev_run STAGE [plan args]: plan and run one EV part-2 stage
   say "drops $s: $(cat "$R/$s/drops.json" 2>/dev/null)"
 }
 
+# The code must still be the shipped snapshot (MANIFEST), however the chain was started.
+m=$($PY toolchain/remote/manifest.py .) || { say "STOPPED: $m"; exit 1; }
+say "$m"
 say "part 2: code $(cat COMMIT), workers $W, price $PRICE/h, cap $CAP, rate $RATE per worker slot"
+sha256sum -c --quiet $D/data.sha256 >> "$R/run.log" 2>&1 || { say "STOPPED: data missing or changed (data.sha256)"; exit 1; }
 A=$(val "$R/m2_pick/pick.json" '.get("a")')
 
 ev2() {

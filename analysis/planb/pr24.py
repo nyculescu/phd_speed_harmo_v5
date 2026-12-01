@@ -10,6 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
+from v5b2.freeway import measures
+from v5b2.freeway.evaluate import WIDE_BRAKE
+
 GROUPS = {"1": "1", "2": "2", "3a": "3a", "3": "3", "4a": "4a", "4": "4", "5": "5", "r": "ramp1", "rj": "ramp1", "r2": "ramp2", "rj2": "ramp2"}
 ROBUST = {"car": -4.0, "alks": -4.0, "truck": -3.5}     # m/s²: a robust braking event peaks at or below this
 BRAKE = -3.0
@@ -17,6 +20,9 @@ TTC, LC_S = 3.0, 5.0
 STUCK_V, STUCK_RUN, STUCK_LEAD = 0.1, 300, 50.0
 CONG_KMH, CONG_CELLS, DX, DT = 60.0, 6, 50.0, 10.0     # 6 cells of 50 m = 0.3 km
 SKIP = {"cfg", "m_st_file"}
+# Fields rows gained after the stored rows were made (st_cells under the plant key x_built only); a comparison counts each only
+# when both rows carry it.
+NEW = frozenset({"health", "st_cells", *WIDE_BRAKE, *measures.cap_keys(), *(f"m_{k}_{c}" for c in measures.CLASSES for k in ("split1", "jerk", "jerk_n"))})
 REL = 1e-9
 SAMPLE_VEH = 3
 _REC = None
@@ -187,8 +193,10 @@ def recount_differs(row: dict, rc: dict) -> list:
 
 
 def row_differs(a: dict, b: dict) -> list:
+    """Keys that differ. A field of NEW counts only when both rows carry it: a row stored before that field has none."""
     a, b = json.loads(json.dumps(a)), json.loads(json.dumps(b))
-    return sorted(k for k in (set(a) | set(b)) - SKIP if a.get(k) != b.get(k))
+    skip = SKIP | {k for k in NEW if (k in a) != (k in b)}
+    return sorted(k for k in (set(a) | set(b)) - skip if a.get(k) != b.get(k))
 
 
 def sample(rec: dict) -> dict:
@@ -207,6 +215,8 @@ def traced_one(a: tuple) -> tuple:
     install()
     from v5b2.freeway import evaluate as ps
     row = ps.run_one(a)
+    if bad := ps.health_fatal(row):
+        raise RuntimeError(f"{a[0]} {a[3]}: fatal health codes {bad}, first {row['health']['first_fail']}, SUMO log {row['health'].get('log')}")
     return row, recount(_REC), sample(_REC), {"seconds": len(_REC["sec"]), "braking_steps": len(_REC["brk"])}
 
 

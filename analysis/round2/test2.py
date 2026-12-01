@@ -38,7 +38,9 @@ def arms(v: dict) -> tuple:
 
 
 def per_level_vs(TB: dict, a: str, b: str) -> dict:
-    """3E-T against os1_15_10 per band level, as change against the reference (positive = more), and TTC pooled in seconds."""
+    """3E-T against os1_15_10 per band level, as change against the reference (positive = more), and TTC pooled in seconds.
+    Report-only point values. The denominator is floored at 1.0, as in cma2.objective whose tuning values sit beside them, not at
+    1e-9 as in the paired statistic; on the stored band rows the smallest reference median is 99 TTC-seconds, so the floor never binds."""
     out, dsum, bsum = {}, 0.0, 0.0
     for q in BAND_EVAL:
         A, B = TB[(f"B|{a}", q)], TB[(f"B|{b}", q)]

@@ -1,4 +1,5 @@
 """Merge V&V reader (merge_vv.md §6): planted rows give the readings the protocol fixes; V1's checks catch planted faults."""
+import json
 import sys
 from pathlib import Path
 
@@ -119,3 +120,39 @@ def test_v1_catches_planted_faults():
     r = traced_row()
     r["vv_trace"][2][10] = "3_2"     # the leader on another lane of the same edge
     assert any("cross-lane" in x for x in rv.v1_row(r, [])["definition"])
+
+
+def test_a_none_value_stops_the_reading():
+    """F6: Cell read a None as 0. Only the jam count may be None (no space-time file read); it reads NaN and is not printed."""
+    T = rows(plan(900, 1100, 400, 500))
+    T[("L300", "nc")][3]["all_delay"] = None
+    with pytest.raises(SystemExit, match="L300.nc 3: all_delay is None"):
+        rv.Cell(T, "L300", list(range(N)))
+    T = rows(plan(900, 1100, 400, 500))
+    T[("L600", "w1u500")][5]["ttc_net"] = None
+    with pytest.raises(SystemExit, match="ttc_net"):
+        rv.v3(T, list(range(N)), [], ["cpu"])
+    T = rows(plan(900, 1100, 400, 500))
+    for a in ARMS:
+        for s in range(N):
+            T[("L300", a)][s]["jams"] = None
+    c = rv.Cell(T, "L300", list(range(N)))
+    assert np.isnan(c.col("nc", "jams")).all() and np.isfinite(c.col("nc", "all_delay")).all()
+    idx = np.random.default_rng(1).integers(0, N, (rv.B, N))
+    assert all("jams" not in rv.printed(c, idx)[r] for r in rv.RULES + rv.REFS)
+    full = rv.Cell(rows(plan(900, 1100, 400, 500)), "L300", list(range(N)))
+    assert all("jams" in rv.printed(full, idx)[r] for r in rv.RULES + rv.REFS)
+
+
+def test_a_jam_count_missing_on_some_rows_stops_the_reading(tmp_path):
+    """F6: a jam count missing on some rows of a cell dropped the cell's printed jams without a message (and read 0 before that)."""
+    T = rows(plan(900, 1100, 400, 500))
+    T[("L300", "nc")][7]["jams"] = None
+    with pytest.raises(SystemExit, match="L300: no jam count on 1 rows, e.g. \\['nc 7'\\]"):
+        rv.Cell(T, "L300", list(range(N)))
+    row = {"name": "L300|nc", "seed": 1, "all_delay": 1.0, "ttc_net": 0.0, "passed": 1.0, "N": 1.0, "collisions": 0.0}
+    f = tmp_path / "rows.jsonl"
+    f.write_text(json.dumps(row) + "\n")
+    assert rv.load(f, None)[("L300", "nc")][1]["jams"] is None
+    with pytest.raises(SystemExit, match="L300.nc 1: no space-time file named"):
+        rv.load(f, tmp_path)

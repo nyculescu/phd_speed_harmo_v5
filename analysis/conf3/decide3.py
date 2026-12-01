@@ -48,6 +48,10 @@ def read_cell(T: dict, cell: str, o: dict, n: int = LEARNERS, q: float = Q) -> d
     c = o["cells"][cell]
     names = list(dict.fromkeys(["p333", *c["forms"].values()]))
     counts = [r for r in names if raw(A(r), p333, "all_delay")[0] >= -2.0]
+    copy_arm = (f"{cell}|copy", q) in T
+    copy_counts = copy_arm and raw(A("copy"), p333, "all_delay")[0] >= -2.0
+    if copy_counts and "copy" not in counts: # the protocol counts the copy rule on the evaluation filter alone, form or not
+        counts.append("copy")
     blocked = [{r: fails(P, A(r), 10.0) for r in counts if fails(P, A(r), 10.0)} for P in pol]
     tuned = [not b and anchored(P, p333) for b, P in zip(blocked, pol)]
     repl = [clears(P, p333, 30.0) for P in pol]
@@ -55,8 +59,6 @@ def read_cell(T: dict, cell: str, o: dict, n: int = LEARNERS, q: float = Q) -> d
     delay = [delay_clears(P, A(dop)) for P in pol]
     severe = [all(paired_median(P, A(r), "sev3") <= 0.0 for r in counts) for P in pol]
     single = [clears(P, A(o["single_rule"]), 10.0) and anchored(P, p333) for P in pol]
-    copy_arm = (f"{cell}|copy", q) in T
-    copy_counts = copy_arm and raw(A("copy"), p333, "all_delay")[0] >= -2.0
     worse_nc = [raw(P, nc, "ttc_net")[2] < 0 for P in pol]
     strongest = min(counts, key=lambda r: med(A(r), "ttc_net"))
     gain = [effect(P, A(strongest), "ttc_net") for P in pol]
@@ -69,7 +71,7 @@ def read_cell(T: dict, cell: str, o: dict, n: int = LEARNERS, q: float = Q) -> d
             "copy_cleared": sum(clears(P, A("copy"), 10.0) for P in pol) if copy_arm else None,
             "worse_than_nc_on_ttc": sum(worse_nc), "nc_delay_more_pct": round(sorted(raw(nc, P, "all_delay", 1)[0] for P in pol)[n // 2], 1),
             "strongest": strongest, "ttc_gain_on_strongest": gain, "blocked": blocked,
-            "adaptation": {"per_condition_vs_single": condition_rule, "drl_vs_single_median": round(drl, 1), "share_closed": round(drl / condition_rule[0], 2) if condition_rule[1] > 0 and condition_rule[0] else None}}
+            "adaptation": {"per_condition_vs_single": condition_rule, "drl_vs_single_median": round(drl, 1), "share_closed": round(drl / condition_rule[0], 2) if (condition_rule[1] > 0 or condition_rule[2] < 0) and condition_rule[0] else None}}
 
 
 def harm(T: dict, o: dict, n: int = LEARNERS) -> list:

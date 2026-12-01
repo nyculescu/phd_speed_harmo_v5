@@ -7,10 +7,11 @@ usage: cma2.py --out DIR --seeds 7440700-7440739 --levels 5000,5250,5500 [--work
 Files in DIR: meta.json (settings and code identity a restart must repeat), runs.jsonl (every run's key metrics; a half-done generation
 resumes from it), evals.jsonl (every evaluated configuration with its runs), best.json (rewritten each generation). A restart replays
 evals.jsonl through the same deterministic CMA-ES.
---final takes seeds, levels and condition from meta.json, re-evaluates the K best distinct configurations and os1_15_10 on every seed,
-and writes final.json with the pick. Its runs go to final_runs.jsonl, so a killed final resumes where it stopped.
+--final takes seeds, levels and condition from meta.json, re-evaluates the K best distinct configurations and the reference rule on every
+tuning seed, and writes final.json with the pick. These are the seeds the search drew its windows from: the pick is not made on separate
+validation seeds. Its runs go to final_runs.jsonl, so a killed final resumes where it stopped.
 Round 2 (round_2.md, D4) adds --ref, --start, --seed-block, --shortlist norm and --admit-cap; their defaults repeat 3E's search. The rule is
-built through b_env.ZoneOwnState and plant_sweep's zone_own_state key, so the class is no longer swapped in the worker."""
+built through environments.ZoneOwnState and evaluate's zone_own_state key, so the class is no longer swapped in the worker."""
 import argparse
 import hashlib
 import json
@@ -31,7 +32,7 @@ ROOT = HERE.parent.parent
 for p in (ROOT, ROOT / "analysis/round1"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
-from common1 import OPPONENTS, RULE, TRAINING_SLOWDOWNS, rule_cfg # noqa: E402
+from common1 import OPPONENTS, RULE, TRAINING_SLOWDOWNS, healthy, rule_cfg, val # noqa: E402
 from v5b2.freeway.environments import ZONE_EDGES_3E, ZoneOwnState, zone_of_3e as zone_of # noqa: E402,F401
 
 ZONES = ("up", "merge1", "between", "merge2", "down")
@@ -78,7 +79,10 @@ def cfg_for(ctrl: dict, cond: str) -> dict:
 
 
 def slim(row: dict) -> dict:
-    return {"q": row["q"], "seed": row["seed"], **{k: float(row.get(k) or 0.0) for k in KEYS}}
+    """The search's metrics of one run. A fatal health code stops it, and so do a None and an absent key other than a first-hit counter
+    (conf3 common.val); on every row that run_one writes the values equal those of the old reading, row.get(k) or 0.0."""
+    healthy(row)
+    return {"q": row["q"], "seed": row["seed"], **{k: val(row, k) for k in KEYS}}
 
 
 def zone_ctrl(zones: list) -> dict:
@@ -93,7 +97,8 @@ def run_cfg(a: tuple) -> dict:
 
 
 def run_jobs(jobs: list, workers: int):
-    """Yield ((name, q, seed), metrics) as runs finish, one process per run. A failed run is skipped and raised at the end."""
+    """Yield ((name, q, seed), metrics) as runs finish, one process per run. A failed run is skipped and raised at the end;
+    a run refused for a fatal health code is raised at once."""
     failed = []
     ex = ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1)
     try:
@@ -105,6 +110,8 @@ def run_jobs(jobs: list, workers: int):
             except BrokenProcessPool:
                 raise
             except Exception as x:
+                if isinstance(x, RuntimeError) and str(x).startswith("HEALTH FAIL "): # a health refusal is not run again (V740)
+                    raise
                 failed.append(j[0])
                 print("FAILED", j[0], j[2], j[3], repr(x)[:300], flush=True)
                 continue
@@ -205,8 +212,21 @@ def check_seeds(pool: list, block: tuple = SEED_BLOCK) -> None:
         raise SystemExit(f"seeds outside the approved block {lo}-{hi}: {bad[:5]}{' ...' if len(bad) > 5 else ''}")
 
 
+def refused(x: BaseException) -> bool:
+    """True for the error with which common1.healthy refuses a row that has a fatal health code."""
+    return isinstance(x, RuntimeError) and str(x).startswith("HEALTH FAIL ")
+
+
+def stop_refused(x: BaseException) -> None:
+    """V740: a job refused for a fatal health code is not run again, since the same seed would be refused again. The search stops
+    with the refusal, which names the job, its level, its seed and its codes."""
+    if refused(x):
+        raise SystemExit(f"stopped, not retried: {x}") from None
+
+
 def fill(cfgs: dict, pairs: list, cache: dict, path: Path, rd: str, workers: int, runner) -> None:
-    """Run the (configuration, level, seed) triples the cache lacks, appending each finished run to path. A broken pool is retried."""
+    """Run the (configuration, level, seed) triples the cache lacks, appending each finished run to path. A broken pool or a failed
+    run is retried; a refusal for a fatal health code that the runner passes on stops the search at once."""
     jobs = [(n, c, q, s, rd) for n, c in cfgs.items() for q, s in pairs]
     for attempt in range(ATTEMPTS):
         jobs = [j for j in jobs if (j[0], j[2], j[3]) not in cache]
@@ -217,6 +237,7 @@ def fill(cfgs: dict, pairs: list, cache: dict, path: Path, rd: str, workers: int
                 cache[(n, q, s)] = {"name": n, **m}
                 append(path, cache[(n, q, s)])
         except (RuntimeError, BrokenProcessPool) as x:
+            stop_refused(x)
             print(f"attempt {attempt + 1} of {ATTEMPTS}: {x}", flush=True)
     missing = [j for j in jobs if (j[0], j[2], j[3]) not in cache]
     if missing:
@@ -243,7 +264,7 @@ def best_json(recs: list, es, a) -> dict:
     for r in recs:
         gens.setdefault(r["gen"], []).append(r)
     return {"generations": len(gens), "evaluated": len(recs), "cond": a.cond, "levels": ints(a.levels), "pop": a.pop,
-            # best_seen compares losses over different seed windows, so it is optimistic: the pick is made on validation seeds
+            # best_seen compares losses over different seed windows, so it is optimistic: --final picks on all the tuning seeds
             "best_seen": brief(min(recs, key=lambda r: r["loss"])),
             "latest_mean": {"params": decode(es.result.xfavorite), "x": [float(v) for v in es.result.xfavorite], "sigma": float(es.sigma)},
             "history": [{"gen": g, "seeds": rs[0]["seeds"], "best": min(r["loss"] for r in rs), "median": float(np.median([r["loss"] for r in rs]))}
@@ -342,7 +363,8 @@ def level_stats(runs: list) -> dict:
 
 
 def final(a, jobs_runner=run_jobs) -> None:
-    """Re-evaluate the shortlist and the reference on every tuning seed, then pick the lowest pooled loss among the shortlisted configurations."""
+    """Re-evaluate the shortlist and the reference on every tuning seed, the pool the search's windows came from, then pick the lowest
+    pooled loss among the shortlisted configurations. No separate validation seeds are used."""
     out = Path(a.out)
     mf = out / "meta.json"
     if not mf.exists():
@@ -350,7 +372,8 @@ def final(a, jobs_runner=run_jobs) -> None:
     meta = json.loads(mf.read_text())
     now = code_id()
     if any(meta.get(k) != v for k, v in now.items()):
-        raise SystemExit("code differs from meta.json: " + ", ".join(k for k in now if meta.get(k) != now[k]))
+        raise SystemExit("code differs from meta.json: " + ", ".join(k for k in now if meta.get(k) != now[k])
+                         + f"; only the cma2.py that meta.json records (SHA-256 {meta.get('cma2_sha256')}, commit {meta.get('commit')}) continues this search")
     for k in ("seeds", "levels", "cond"):
         if getattr(a, k, None) is not None and getattr(a, k) != meta[k]:
             raise SystemExit(f"--{k} {getattr(a, k)} differs from meta.json ({meta[k]}); --final takes it from there")

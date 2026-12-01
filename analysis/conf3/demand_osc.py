@@ -42,6 +42,9 @@ def job(a):
     prof = profile(kind)
     fl.FleetDemand = lambda s, _profile, cf: base(s, prof, cf)
     row = ps.run_one((name, c, 4800.0, seed, rd))
+    if bad := getattr(ps, "health_fatal", lambda r: [])(row): # a snapshot from before rows carried the runner's health has neither
+        h = row["health"]
+        raise RuntimeError(f"HEALTH FAIL {name} 4800.0 {seed} {kind}: {bad}, first failures {h['first_fail']}, SUMO log {h.get('log')}")
     row["profile"] = kind
     return row
 

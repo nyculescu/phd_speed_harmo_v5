@@ -101,7 +101,7 @@ def pick_rows(cuts, unsafe=()):
     seeds = v5.seeds("m2_pick")
     q = {"ramp1_queue": [60.0] * 30, "ramp2_queue": [60.0] * 30, "ramp1_pending": [0.0] * 30, "ramp2_pending": [0.0] * 30}
     row = lambda es, b: {"end_stop2": es, "end_stop": 30.0, "b45_step": b, "alks_b45_step": b, "alks_full_moving": 0.0, "collisions": 0.0,
-                         "m_stuck_n": 0, "m_minute": q, "m_main_pending_min": [0.0] * 30}
+                         "m_stuck_n": 0, "m_minute": q, "m_main_pending_min": [0.0] * 30, "va_skipped": 0.0, "r2_merge": 0.0}
     T = {}
     for arm in ("nc", "p333"):
         T[("S", arm)] = {s: row(400.0, 200.0) for s in seeds}
@@ -134,3 +134,57 @@ def test_pick_needs_the_binding_bound_on_the_pick_seeds():
     assert p["a"] is None or f"{p['a']:g}" not in weak
     if p["a"] is not None:
         assert all(p["levels"][f"{p['a']:g}"][x]["cut_lb95"] >= 0.5 for x in ("nc", "p333"))
+
+
+def test_a_none_or_an_absent_value_stops_the_reading():
+    """F6: arr read an absent or None value as 0, so an absent end_stop2 read as a full cut. Only first-hit counters may be absent."""
+    T = {("S", "nc"): {1: {"all_delay": 5.0, "end_stop2": None, "b45_step": 2.0}, 2: {"all_delay": 6.0}}}
+    assert list(rm.arr(T, "S", "nc", [1, 2], "all_delay")) == [5.0, 6.0] and list(rm.arr(T, "S", "nc", [1, 2], "b45_step")) == [2.0, 0.0]
+    for k in rm.COUNTERS:
+        assert list(rm.arr(T, "S", "nc", [2], k)) == [0.0], k
+    with pytest.raises(SystemExit, match="S.nc 1: end_stop2 is None"):
+        rm.arr(T, "S", "nc", [1], "end_stop2")
+    with pytest.raises(SystemExit, match="S.nc 2: end_stop2 is absent"):
+        rm.arr(T, "S", "nc", [2], "end_stop2")
+    with pytest.raises(SystemExit, match="all_dealy"):
+        rm.arr(T, "S", "nc", [1, 2], "all_dealy")
+    T[("S", "nc")][2]["alks_full_moving"] = None
+    with pytest.raises(SystemExit, match="alks_full_moving is None"):
+        rm.arr(T, "S", "nc", [2], "alks_full_moving")
+
+
+def test_pick_stops_on_a_row_without_the_lane_end_count():
+    T, seeds = pick_rows((0.5, 0.8, 0.9, 0.95))
+    del T[("SV3", "nc")][seeds[4]]["end_stop2"]
+    with pytest.raises(SystemExit, match="end_stop2 is absent"):
+        rm.pick(T, seeds)
+
+
+def test_trace_stops_on_a_row_without_a_lane_end_count():
+    """F6: trace read an absent or None end_stop or end_stop2 as 0, so a row that never counted passed a recount with no waiting car."""
+    tr = [[300.0, "3a_0", 294.72, [["d", 200.0, 5.0]]], [300.0, "4a_0", 294.72, [["a", 200.0, 5.0]]]]
+    row = {"arm": "p333", "end_stop": 0.0, "end_stop2": 0.0, "all_delay": 1.0}
+
+    def rows(**kw):
+        r = {k: v for k, v in {**row, **kw}.items() if v != "drop"}
+        return {("S", "p333"): {1: {**r, "end_trace": tr}}, ("S", "p333" + rm.TWIN): {1: {**r, "arm": "p333" + rm.TWIN}}}
+    assert rm.trace(rows(), [1])["action"] == "go"
+    for k in ("end_stop", "end_stop2"):
+        with pytest.raises(SystemExit, match=f"S.p333 1: {k} is absent"):
+            rm.trace(rows(**{k: "drop"}), [1])
+        with pytest.raises(SystemExit, match=f"S.p333 1: {k} is None"):
+            rm.trace(rows(**{k: None}), [1])
+
+
+def test_a_none_stops_the_braking_null():
+    """F6: brake_null read a None braking count as 0. An absent count still reads 0, so the stored null is unchanged."""
+    rules = ("p333", "3E-D_TRUCK", "lr1000_16_2", "os0_10_10")
+    rng = np.random.default_rng(7)
+    S6 = {("S", r): {s: {"b45_step": float(rng.integers(50, 150)), "alks_b45_step": float(rng.integers(5, 40))} for s in range(12)} for r in rules}
+    zero = {k: {s: dict(r) for s, r in A.items()} for k, A in S6.items()}
+    zero[("S", "os0_10_10")][3]["b45_step"] = 0.0
+    S6[("S", "os0_10_10")][3].pop("b45_step")
+    assert rm.brake_null(S6, n=8, studies=20) == rm.brake_null(zero, n=8, studies=20)
+    S6[("S", "lr1000_16_2")][5]["alks_b45_step"] = None
+    with pytest.raises(SystemExit, match="S.lr1000_16_2 5: alks_b45_step is None"):
+        rm.brake_null(S6, n=8, studies=20)

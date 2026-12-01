@@ -19,15 +19,15 @@ ROOT = HERE.parent.parent
 for p in (ROOT, ROOT / "analysis/round1", ROOT / "analysis/round2"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
-import cma2  # noqa: E402
-from common1 import OPPONENTS, rule_cfg  # noqa: E402
+import cma2 # noqa: E402
+from common1 import OPPONENTS, healthy, rule_cfg, val # noqa: E402
 
 Q = 5300.0
 BLOCK = (7_480_000, 7_480_999)
 CELLS = ("SURGE", "TRUCK")
 KEYS = ("all_delay", "delay_s", "ttc_net", "collisions", "passed", "alks_full_moving", "finished_pct")
 REF_SPEED = 100.0 / 3.6
-W_CF = 10.0     # MPC-F's cost weight, as planb_ctrl.W_CF
+W_CF = 10.0 # MPC-F's cost weight, as supervisory.W_CF
 
 
 def seeds(lo: int, hi: int) -> list:
@@ -42,7 +42,10 @@ def cfg(ctrl: dict, cond: str) -> dict:
 
 
 def slim(row: dict) -> dict:
-    out = {"q": row["q"], "seed": row["seed"], **{k: float(row.get(k) or 0.0) for k in KEYS}}
+    """The batch keys of a fresh run's row. A fatal health code stops the batch (common1.healthy); the keys are read by common.val, so an
+    absent first-hit counter reads 0 and a None or another absent key stops."""
+    healthy(row)
+    out = {"q": row["q"], "seed": row["seed"], **{k: val(row, k) for k in KEYS}}
     if "ctrl_log" in row:
         out["ctrl_log"] = row["ctrl_log"]
     return out
@@ -66,6 +69,8 @@ def run_jobs(jobs: list, workers: int):
             except BrokenProcessPool:
                 raise
             except Exception as x:
+                if isinstance(x, RuntimeError) and str(x).startswith("HEALTH FAIL "): # a health refusal is not run again (V740)
+                    raise
                 failed.append(j[0])
                 print("FAILED", j[0], j[2], j[3], repr(x)[:300], flush=True)
                 continue

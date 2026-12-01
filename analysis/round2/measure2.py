@@ -25,11 +25,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(ROOT), str(HERE), str(HERE.parent / "round1")]
 
-from common1 import load  # noqa: E402
-import test2  # noqa: E402
-from v5b2.freeway import measures as me  # noqa: E402
+from common1 import healthy, load # noqa: E402
+import test2 # noqa: E402
+from v5b2.freeway import measures as me # noqa: E402
+from v5b2.freeway.evaluate import WIDE_BRAKE # noqa: E402
 
-SKIP = {"cfg"}     # the only stored key allowed to differ: the measured run's config carries the pack's folder
+SKIP = {"cfg"} # the only stored key allowed to differ: the measured run's config carries the pack's folder
+NEW = {"health", "st_cells", *WIDE_BRAKE} # rows gained these after the stored rows were made; a fatal health code stops the run in _run
 S1_LEVELS = (3500.0, 7000.0)
 S1_SEEDS = list(range(7_440_900, 7_440_920))
 S1_RULES = ("B|nc", "B|p333", "B|os1_15_10", "B|3e")
@@ -61,15 +63,15 @@ def jobs(out: Path, work: Path) -> dict:
 
 def _run(a):
     from v5b2.freeway.evaluate import run_one
-    return run_one(a)
+    return healthy(run_one(a))
 
 
 def same(stored: dict, new: dict) -> list:
-    """Keys whose values differ, plus stored keys missing from the new row and new non-pack keys absent from the stored one.
-    The new row goes through JSON first, as the stored one did (tuples become lists)."""
+    """Keys whose values differ, plus stored keys missing from the new row and new keys absent from the stored one, other than the
+    pack's and NEW. The new row goes through JSON first, as the stored one did (tuples become lists)."""
     new = json.loads(json.dumps(new))
     bad = [k for k in stored if k not in SKIP and stored[k] != new.get(k)]
-    bad += [f"+{k}" for k in new if k not in stored and not k.startswith("m_")]
+    bad += [f"+{k}" for k in new if k not in stored and k not in NEW and not k.startswith("m_")]
     return bad
 
 

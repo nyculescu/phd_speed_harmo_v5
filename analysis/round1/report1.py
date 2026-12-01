@@ -1,6 +1,7 @@
 """Round 1 report tables (report-only, from the stored rows; no simulation): every test arm's counters with no control beside, the TTC split
 by road, speed and period, the 1-Hz against step-braking check, and the band levels. usage: report1.py OUT REPORT_DIR"""
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -38,9 +39,23 @@ def write(path: Path, rows: list) -> None:
         w.writerows(rows)
 
 
+def write_source(rep: Path, out: Path) -> None:
+    """source.json names the rows' folder. Its other keys (the manifest link and the input hashes) are kept, so the inputs listed there
+    must still hash as recorded; a file that names another folder stops the report."""
+    f = rep / "source.json"
+    old = json.loads(f.read_text()) if f.exists() else {}
+    if old.get("source", str(out)) != str(out):
+        raise SystemExit(f"{f} names the rows of {old['source']}, not {out}: its manifest link would be wrong")
+    bad = [n for n, h in old.get("inputs", {}).items() if hashlib.sha256((out / n).read_bytes()).hexdigest() != h]
+    if bad:
+        raise SystemExit(f"{f}: these inputs no longer hash as recorded: {bad}")
+    f.write_text(json.dumps({**old, "source": str(out)}, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     out, rep = Path(sys.argv[1]), Path(sys.argv[2])
     rep.mkdir(parents=True, exist_ok=True)
+    write_source(rep, out) # first, so that a stop leaves the tables as they were
     T, TB = load(out / "test" / "test.jsonl"), load(out / "test" / "band.jsonl")
     check_rows(T, len(SEEDS_TEST))
     check_rows(TB, len(SEEDS_BAND))
@@ -71,4 +86,3 @@ if __name__ == "__main__":
     write(rep / "band_table.csv", brows)
     for f in ("val/validation.json", "test/test_result.json"):
         (rep / Path(f).name).write_text((out / f).read_text())
-    json.dump({"source": str(out)}, open(rep / "source.json", "w"))

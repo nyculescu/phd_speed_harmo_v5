@@ -1,7 +1,6 @@
 """read6 v2 (read6_v2_spec.md, V497): report-only additions on planted rows. Written before the fix; each test fails on v1
 (b0c9360), the regression test too, since v1 has no map_report_only. v2.1 (amendment 3) moved the forms to `forms`."""
 import importlib.util
-import subprocess
 import sys
 from pathlib import Path
 
@@ -144,23 +143,26 @@ def test_defaults_hit_are_counted(tmp_path):
     assert r6.derive(row)["defaults"] == ["alks_full_moving"]
 
 
-def v1_module(tmp_path):
-    root = HERE.parent
-    try:
-        src = subprocess.run(["git", "-C", str(root), "show", f"{V1_COMMIT}:analysis/planb/read6.py"], capture_output=True, text=True, check=True).stdout
-    except (OSError, subprocess.CalledProcessError):
-        pytest.skip("v1 source not available")
-    p = tmp_path / "read6_v1.py"
-    p.write_text(src)
-    spec = importlib.util.spec_from_file_location("read6_v1", p)
+def v1_module():
+    """The tracked copy of the deciding reader, loaded only if it is the file whose hash V495 recorded (test_read6_v1.SHA)."""
+    from test_read6_v1 import SHA, V1, sha
+    assert sha(V1) == SHA, f"{V1} is not the reader that read S6 ({V1_COMMIT})"
+    spec = importlib.util.spec_from_file_location("read6_v1", V1)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
+def test_the_v1_reader_is_refused_unless_it_is_the_deciding_file(monkeypatch):
+    import test_read6_v1
+    monkeypatch.setattr(test_read6_v1, "SHA", "0" * 64)
+    with pytest.raises(AssertionError, match="is not the reader that read S6"):
+        v1_module()
+
+
 @pytest.mark.parametrize("kw", [{}, {"delay": (0.0,) * 5, "cf": (0.0,) * 5}, {"delay": (0.05,) * 5, "cf": (0.0,) * 5}])
-def test_v1_fields_unchanged(tmp_path, kw):
-    v1 = v1_module(tmp_path)
+def test_v1_fields_unchanged(kw):
+    v1 = v1_module()
     T = with_report_keys(world(**kw))
     a, b = v1.read(T, cfg()), r6.read(T, conf())
     sys.path.insert(0, str(HERE.parent / "analysis/planb"))

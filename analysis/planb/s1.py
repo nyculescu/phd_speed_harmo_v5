@@ -1,21 +1,22 @@
 """Plan B S1 (planb.md §7.2, V480): smoke, identity and determinism, criteria fixed before they run. Laptop, by day. It prints pass or
 fail per check and never a performance field.
 
-C1   V475's 7 stored acceptance rows reproduce on every round 2 key at this commit (measure2.py smoke).
-C1b  S on 7,480,000-002 for no control, p333, lr400_13_2, a4400_10_1, z33133, copy, os1_15_10, 3E-T and one v3w learner, plus the
-     placebo with no control on 7,480,000: run at the base commit (79b889b, unchanged) and at this commit; every key equal.
-C2   T3: in S, SURGE and TRUCK, no control, p333, one learner, 3E-T, ASCH and MPC-F on 7,480,000, twice, pack on; every key equal.
-     ASCH and MPC-F are not tuned yet, so placeholders run here (ASCH: steady p333, R_dist 3E-T, 55 km/h, 30 s, 15 km/h; MPC-F:
-     data mode over p333 and 3E-T, and control mode with a fixed random model, the path S6 runs with the pack on); the tuned ones
-     repeat this in S5 on the S6 machine.
-C3   TRUCK: the capped truck ids and departure times are identical across arms on each seed (7,480,000-002), and no capped truck
-     exceeds 40 km/h. Every row: no planned vehicle dropped (PR-03, `m_dropped` = 0), and the period labels of plant_sweep's
-     ttc3_p_* keys are the cell's own (S: rest; SURGE: before, surge, post; TRUCK: before, trucks).
-C4   Per-minute series equal S on the same seed and arm: SURGE until 600 s, TRUCK until the first capped truck departs.
-C5   Pack-on rows equal pack-off rows on every non-pack key (SURGE and TRUCK; no control, p333, one learner); no counter calls
-     CavEnv._x; the pack's own sums agree (close-following by road = its total; braking events in the side file = the events count);
-     PR-24: traced runs (pr24.py) of no control, p333 and one learner in S, SURGE and TRUCK on 7,480,000 recount equal to their rows
-     and equal the untraced C2 rows on every key (V386).
+C1: V475's 7 stored acceptance rows reproduce on every round 2 key at this commit (measure2.py smoke).
+C1b: S on 7,480,000-002 for no control, p333, lr400_13_2, a4400_10_1, z33133, copy, os1_15_10, 3E-T and one v3w learner, plus the
+    placebo with no control on 7,480,000: run at the base commit (79b889b, unchanged) and at this commit; every key equal but
+    the fields of pr24.NEW (`health`, the wide braking counts), which the base commit does not write.
+C2 (T3): in S, SURGE and TRUCK, no control, p333, one learner, 3E-T, ASCH and MPC-F on 7,480,000, twice, pack on; every key equal.
+    ASCH and MPC-F are not tuned yet, so placeholders run here (ASCH: steady p333, R_dist 3E-T, 55 km/h, 30 s, 15 km/h; MPC-F:
+    data mode over p333 and 3E-T, and control mode with a fixed random model, the path S6 runs with the pack on); the tuned ones
+    repeat this in S5 on the S6 machine.
+C3 (TRUCK): the capped truck ids and departure times are identical across arms on each seed (7,480,000-002), and no capped truck
+    exceeds 40 km/h. Every row: no planned vehicle dropped (PR-03, `m_dropped` = 0), and the period labels of plant_sweep's
+    ttc3_p_* keys are the cell's own (S: rest; SURGE: before, surge, post; TRUCK: before, trucks).
+C4: per-minute series equal S on the same seed and arm: SURGE until 600 s, TRUCK until the first capped truck departs.
+C5: pack-on rows equal pack-off rows on every non-pack key (SURGE and TRUCK; no control, p333, one learner); no counter calls
+    CavEnv._x; the pack's own sums agree (close-following by road = its total; braking events in the side file = the events count);
+    PR-24: traced runs (pr24.py) of no control, p333 and one learner in S, SURGE and TRUCK on 7,480,000 recount equal to their rows
+    and equal the untraced C2 rows on every key (V386).
 
 Run from a clean, detached worktree at the run commit into a new, empty --out; s1.json records the commit.
 usage: s1.py --out DIR --base ROOT_AT_79b889b [--workers N]"""
@@ -29,7 +30,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import pb  # noqa: E402
+import pb # noqa: E402
+import pr24 # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 PY = sys.executable
@@ -69,8 +71,10 @@ def run(root: Path, jobs: list, out: Path, workers: int) -> dict:
 
 
 def diff(a: dict, b: dict, skip=SKIP, only=None) -> list:
+    """Keys that differ. A field of pr24.NEW counts only when both rows carry it, so C1b's rows of the base commit, which have none,
+    still compare."""
     a, b = json.loads(json.dumps(a)), json.loads(json.dumps(b))
-    keys = (set(a) | set(b)) - skip
+    keys = (set(a) | set(b)) - skip - {k for k in pr24.NEW if (k in a) != (k in b)}
     if only:
         keys = {k for k in keys if only(k)}
     return sorted(k for k in keys if a.get(k) != b.get(k))
@@ -163,7 +167,6 @@ def check(out: Path, base: Path, workers: int) -> dict:
         n_brk = len(z["brk"]) if "brk" in z else 0
         if tot != row["m_ttc3_all"] or n_brk != ev:
             sums[k[0]] = {"ttc3": (tot, row["m_ttc3_all"]), "events": (n_brk, ev)}
-    import pr24
     jobs_t = [[f"{c}|{a}", {**pb.with_cond(arms[a], c), "measure": str(out / "trace_st")}, pb.Q, SMOKE[0]] for c in ("S", "SURGE", "TRUCK") for a in ("nc", "p333", "w0u250")]
     rt = pr24.run(jobs_t, workers, out / "c5_trace")
     traced = {f"{n} {s}": {"recount_differs": bad, "row_differs": pr24.row_differs(row, r1[(n, s)])} for (n, s), (row, _, bad) in rt.items()}

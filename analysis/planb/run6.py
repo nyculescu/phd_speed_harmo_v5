@@ -3,8 +3,9 @@ a resume is allowed only at the same jobs and commit (meta.json). Every row carr
 learner id, seed, commit, the SHA-256 of its controller dict and of every file it loads (v3w checkpoints, the MPC-F model). Each run is
 its own process pool, so a native crash is charged to that run only. A crashed run is re-run on the same seed and commit up to 3
 attempts; a seed that crashes on every attempt goes to drops.json, and read6 drops it from every arm of that condition. More than 3
-such seeds in one arm is a bug (planb.md §11): the run stops and writes no drops. Before any run, v3w's checkpoints must equal
-docs/local/research/baseline_v4/SHA256SUMS and every loaded file must exist (the MPC-F model with its recorded SHA-256).
+such seeds in one arm is a bug (planb.md §11): the run stops and writes no drops. A row whose health has a fatal code stops the run
+the same way and is kept in s6_rows.jsonl.health_fail. Before any run, v3w's checkpoints must equal
+analysis/data/research/baseline_v4/SHA256SUMS and every loaded file must exist (the MPC-F model with its recorded SHA-256).
 
 usage: run6.py run --jobs DIR/s6_jobs.json --out DIR [--workers N]
        run6.py smoke --jobs DIR/s6_jobs.json --config DIR/read6_config.json --out DIR [--workers N]
@@ -25,7 +26,7 @@ import pb  # noqa: E402
 ATTEMPTS = 3
 DROP_STOP = 3     # crash-dropped seeds in one arm above which the run stops as a bug
 SMOKE = pb.seeds(7_480_000, 7_480_002)
-SUMS = pb.ROOT / "docs/local/research/baseline_v4/SHA256SUMS"
+SUMS = pb.ROOT / "analysis/data/research/baseline_v4/SHA256SUMS"
 SKIP = {"cfg", "m_st_file"}
 FIELDS = ("cfg", "cell", "cell_spec", "arm", "learner", "seed", "commit", "ctrl_sha256", "files")
 
@@ -103,10 +104,14 @@ def isolated(fn, j: tuple) -> tuple:
 
 
 def execute(arms: dict, seeds: list, out: Path, workers: int, guard_inputs: dict, fn=one, strict: bool = True) -> dict:
-    """Run every (arm, seed) the rows file lacks, at most ATTEMPTS times each; returns the drops {condition: [seeds]}."""
+    """Run every (arm, seed) the rows file lacks, at most ATTEMPTS times each; returns the drops {condition: [seeds]}. A row whose health
+    has a fatal code is a fault of the run, not a crash: it goes to s6_rows.jsonl.health_fail, is not retried or dropped, and the
+    call stops after that attempt's runs have finished."""
+    from v5b2.freeway.evaluate import health_fatal
     meta = pb.guard(out, guard_inputs, arms, strict=strict)
     commit = meta["code"]["commit"]
     rows_f, att_f = out / "s6_rows.jsonl", out / "attempts.json"
+    unhealthy = []
     done = {(r["name"], r["seed"]) for r in pb.cma2.load(rows_f)}
     att = json.loads(att_f.read_text()) if att_f.exists() else {}
     for _ in range(ATTEMPTS):
@@ -124,8 +129,16 @@ def execute(arms: dict, seeds: list, out: Path, workers: int, guard_inputs: dict
                     pb.cma2.write_json(att_f, att)
                     print("FAILED", n, s, repr(err)[:300], flush=True)
                     continue
+                if bad := health_fatal(row):
+                    unhealthy.append(f"{n} {s} {bad}")
+                    print("HEALTH FAIL", n, s, bad, row["health"]["first_fail"], "SUMO log:", row["health"].get("log"), flush=True)
+                    pb.cma2.append(rows_f.with_name(rows_f.name + ".health_fail"), row) # apart from the rows file, which readers load
+                    continue
                 pb.cma2.append(rows_f, row)
                 done.add((n, s))
+        if unhealthy:
+            raise SystemExit(f"{len(unhealthy)} run(s) with a fatal health code, first {unhealthy[0]}; rows in {rows_f.name}.health_fail, "
+                "no drops written")
     lost = {}
     for n in arms:
         for s in seeds:

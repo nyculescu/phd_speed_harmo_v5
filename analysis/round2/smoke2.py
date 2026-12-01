@@ -81,6 +81,8 @@ def run(a: tuple):
             info["masked"]["n"] += len(getattr(self, "masked", ())) - n0
         be.CavEnv._apply = apply
     row = ps.run_one((name, cfg, q, seed, rd))
+    if bad := getattr(ps, "health_fatal", lambda r: [])(row): # a snapshot from before rows carried the runner's health has neither
+        raise RuntimeError(f"HEALTH FAIL {name} {q} {seed}: {bad}, first failures {row['health']['first_fail']}")
     summ = {k: dict(v) for k, v in info.items()}
     if obs:
         X = np.concatenate(obs)

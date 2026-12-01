@@ -15,8 +15,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "planb"))
-import pb  # noqa: E402
-import run6  # noqa: E402
+import pb # noqa: E402
+import pr24 # noqa: E402
+import run6 # noqa: E402
 
 STAGES = {     # v505_common.md §5 (V508); inclusive ranges
     "m2_smoke": (7_488_000, 7_488_009), "m2_trace": (7_488_010, 7_488_019), "m2_pick": (7_488_020, 7_488_079),
@@ -143,8 +144,10 @@ def tracer_key(k: str) -> bool:
 
 
 def same_row(a: dict, b: dict, skip=run6.SKIP | {"commit", "name", "cfg"}) -> list:
-    """Keys whose values differ between two rows, compared by value (V499: never by line text)."""
-    return sorted(k for k in (set(a) | set(b)) - set(skip) if json.dumps(a.get(k), sort_keys=True) != json.dumps(b.get(k), sort_keys=True))
+    """Keys whose values differ between two rows, compared by value (V499: never by line text). A field of pr24.NEW counts only when
+    both rows carry it: a stored row from before those fields (the S6 rows that M2 replays) has none."""
+    skip = set(skip) | {k for k in pr24.NEW if (k in a) != (k in b)}
+    return sorted(k for k in (set(a) | set(b)) - skip if json.dumps(a.get(k), sort_keys=True) != json.dumps(b.get(k), sort_keys=True))
 
 
 def t0_event_ok(row: dict, cfg: dict) -> dict:

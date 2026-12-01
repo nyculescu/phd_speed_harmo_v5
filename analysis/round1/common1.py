@@ -9,7 +9,8 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "analysis/conf3"))
 from common import COND, PLANT, PRIMARY, Q, H10, check_rows, load, med, paired_median, raw, val, collisions, effect  # noqa: E402,F401
 
-BASE = ROOT / "docs/local/research/baseline_v3"
+DATA = ROOT / "analysis/data" # tracked byte copies of the files the code loads, listed in DATA/SHA256SUMS
+BASE = DATA / "research/baseline_v3"
 OPPONENTS = json.load(open(BASE / "opponents.json"))
 ENV_V3 = json.load(open(BASE / "env.json"))
 INCUMBENT = Path("/home/catalin/work/phd/v5b1_runs/baseline_v3/conf3/train")     # read-only copy, checkpoints u50-u500 and final
@@ -48,7 +49,7 @@ def env_for(kind: str, refs: dict | None = None) -> dict:
 
 
 def pt_cfg(path: str, cond: str, perturb: dict | None = None) -> dict:
-    """A policy arm. The policy's own environment options travel inside its checkpoint (c_train.act_env)."""
+    """A policy arm. The policy's own environment options travel inside its checkpoint (train_per_cav.act_env)."""
     x = perturb if perturb is not None else COND[cond]
     return {**PLANT, "ctrl": {"pt": str(path), "env": {**H10, **({"perturb": x} if x else {})}}}
 
@@ -74,3 +75,13 @@ def arm_mean(T: dict, names: list, q: float = Q) -> dict:
     seeds = sorted(set.intersection(*(set(r) for r in rows)))
     keys = {k for r in rows for s in seeds for k, v in r[s].items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
     return {s: {"seed": s, **{k: sum(val(r[s], k) for r in rows) / len(rows) for k in keys}} for s in seeds}
+
+
+def healthy(row: dict) -> dict:
+    """A row from a run_one call outside evaluate.matrix: a fatal health code (evaluate.health_fatal) stops the caller as matrix
+    stops. A row from before rows carried the runner's health has none and passes."""
+    from v5b2.freeway.evaluate import health_fatal # here, so that readers of this module do not load the simulator
+    if bad := health_fatal(row):
+        h = row["health"]
+        raise RuntimeError(f"HEALTH FAIL {row['name']} {row['q']} {row['seed']}: {bad}, first failures {h['first_fail']}, SUMO log {h.get('log')}")
+    return row

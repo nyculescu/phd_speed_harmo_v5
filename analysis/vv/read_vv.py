@@ -64,15 +64,30 @@ def load(rows: Path, st: Path | None) -> dict:
             c, a = r["name"].split("|", 1)
             if r["seed"] in T[(c, a)]:
                 raise SystemExit(f"duplicate row {r['name']} {r['seed']}")
+            if st is not None and not r.get("m_st_file"):
+                raise SystemExit(f"{r['name']} {r['seed']}: no space-time file named, so its jam count cannot be read from {st}")
             T[(c, a)][r["seed"]] = derive(r, st)
     return dict(T)
 
 
+def value(T: dict, cell: str, arm: str, s: int, k: str) -> float:
+    """A None stops the reading. Only the jam count may be None (no space-time file read); it reads NaN, which printed() leaves out."""
+    v = T[(cell, arm)][s][k]
+    if v is None:
+        if k != "jams":
+            raise SystemExit(f"{cell}|{arm} {s}: {k} is None")
+        return float("nan")
+    return float(v)
+
+
 class Cell:
-    """Per-seed arrays of one lane length on the read seeds."""
+    """Per-seed arrays of one lane length on the read seeds. The jam count must be read on every row of the cell or on none."""
 
     def __init__(self, T: dict, cell: str, seeds: list):
-        self.a = {(arm, k): np.array([float(T[(cell, arm)][s][k] or 0.0) for s in seeds]) for (c, arm) in T if c == cell for k in KEYS}
+        self.a = {(arm, k): np.array([value(T, cell, arm, s, k) for s in seeds]) for (c, arm) in T if c == cell for k in KEYS}
+        gaps = [f"{arm} {s}" for (arm, k), x in self.a.items() if k == "jams" for s, j in zip(seeds, x) if np.isnan(j)]
+        if gaps and len(gaps) < sum(len(x) for (_, k), x in self.a.items() if k == "jams"):
+            raise SystemExit(f"{cell}: no jam count on {len(gaps)} rows, e.g. {gaps[:5]}, while the other rows have one")
 
     def col(self, arm, k):
         return self.a[(arm, k)]

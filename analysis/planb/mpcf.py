@@ -50,6 +50,7 @@ def run_data(out: Path, actions: list, conds: list, workers: int, runner) -> lis
                 cache[(n, q, s)] = {"name": n, **m}
                 pb.cma2.append(out / "data_runs.jsonl", cache[(n, q, s)])
         except (RuntimeError, pb.cma2.BrokenProcessPool) as x:
+            pb.cma2.stop_refused(x)
             print(f"attempt {attempt + 1}: {x}", flush=True)
     missing = [n for (c, r, s), d in rows for n in d if (n, pb.Q, s) not in cache]
     if missing:
