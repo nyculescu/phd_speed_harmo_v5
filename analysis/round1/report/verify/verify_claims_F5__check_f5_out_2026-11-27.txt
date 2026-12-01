@@ -1,0 +1,22 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F5__check_f5.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+X1 n seeds 40 median all_delay p333 229735 lr1000_10_1 234899 os1_15_10 240686
+  reference picked (decide3:54): p333
+  v3w arm vs p333 delay 95%: (2.55, -1.81, 5.35) 97.5%: (2.55, -2.39, 5.45)
+  v3w arm vs lr1000_10_1 delay 95%: (4.31, 2.42, 6.3) 97.5%: (4.31, 2.16, 6.7)
+  w0 vs p333: delay (1.65, -1.93, 5.74) flow 0.49 ttc 42.8 brake 17.45 clears=False | vs lr1000_10_1 (4.18, 1.09, 7.61)
+  w1 vs p333: delay (0.16, -8.55, 4.19) flow 0.16 ttc 35.06 brake 15.35 clears=False | vs lr1000_10_1 (0.34, -2.77, 4.61)
+  w2 vs p333: delay (3.84, -3.53, 9.61) flow 0.35 ttc 40.96 brake 14.19 clears=False | vs lr1000_10_1 (6.29, 2.24, 8.77)
+  w3 vs p333: delay (1.82, -3.37, 7.02) flow 0.45 ttc 46.31 brake 17.38 clears=False | vs lr1000_10_1 (5.16, -1.47, 8.38)
+  w4 vs p333: delay (0.77, -1.95, 6.3) flow 0.47 ttc 39.36 brake 14.11 clears=False | vs lr1000_10_1 (4.07, 0.88, 7.59)
+X2 n seeds 40 median all_delay p333 223716 os1_10_0 228843 os1_15_10 225575
+  reference picked (decide3:54): p333
+  v3w arm vs p333 delay 95%: (3.71, 1.69, 5.01) 97.5%: (3.71, 1.49, 5.23)
+  v3w arm vs os1_10_0 delay 95%: (6.6, 3.42, 9.45) 97.5%: (6.6, 3.06, 10.03)
+  w0 vs p333: delay (2.97, -0.63, 6.99) flow 0.82 ttc 40.08 brake 15.3 clears=False | vs os1_10_0 (7.14, 3.13, 9.81)
+  w1 vs p333: delay (1.94, -0.33, 4.24) flow 0.75 ttc 35.97 brake 12.91 clears=False | vs os1_10_0 (3.9, 1.75, 7.08)
+  w2 vs p333: delay (4.26, 1.2, 7.12) flow 1.45 ttc 42.77 brake 14.32 clears=False | vs os1_10_0 (5.77, 2.81, 10.94)
+  w3 vs p333: delay (3.7, 1.48, 6.13) flow 1.22 ttc 41.43 brake 13.47 clears=False | vs os1_10_0 (4.91, 2.97, 9.5)
+  w4 vs p333: delay (3.98, -1.0, 8.2) flow 0.98 ttc 38.89 brake 12.66 clears=False | vs os1_10_0 (7.19, 0.45, 10.88)

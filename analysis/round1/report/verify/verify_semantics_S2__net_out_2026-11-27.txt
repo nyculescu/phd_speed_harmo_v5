@@ -1,0 +1,5 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_semantics_S2__net.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+rows 2240 max |ttc_net - ttc3| 0.0

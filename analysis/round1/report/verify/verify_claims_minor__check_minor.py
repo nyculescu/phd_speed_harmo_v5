@@ -36,7 +36,7 @@ I = arm_mean(T, [f"X2|d{i}" for i in range(LEARNERS)])
 print("  ", [round(x, 2) for x in raw(A, I, "ttc_net")])
 
 print("\nF15: counting candidates, paired all_delay vs p333 (point), and TTC medians")
-O = json.load(open(REPO / "docs/local/research/baseline_v3/opponents.json"))
+O = json.load(open(REPO / "analysis/data/research/baseline_v3/opponents.json"))
 for c in ("X1", "X2"):
     p = T[(f"{c}|p333", 5300.0)]
     for r in dict.fromkeys(["p333", *O["cells"][c]["forms"].values()]):

@@ -1,0 +1,26 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_semantics_minor__check.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+S4 rows 6980 ttc3!=ttc_net 0 split mismatches {}
+test arms 56 rows per arm Counter({40: 56})
+S4 X1 v3w road medians [np.float64(414.8), np.float64(970.5), np.float64(364.9), np.float64(67.1)] sum 1817.3 ttc3 median 1825.2
+S4 X2 v3w road medians [np.float64(312.7), np.float64(713.5), np.float64(281.7), np.float64(107.2)] sum 1415.1 ttc3 median 1504.2
+S5 X1 distinct pert_log 1 [('[[600, true], [720, false], [1200, true], [1320, false]]', 1120)]
+S5 X1 steps [(1500, 40)]
+S5 X2 distinct pert_log 1 [('[[700, true], [880, false]]', 1120)]
+S5 X2 steps [(1500, 40)]
+S7 draw {'4': 2, '5': 6, 'none': 6, '3': 6}
+S7 band seeds 20 seeds with one distinct log across arms/levels 20 seeds with events 14
+S7 band perturb cfg [('{"kind": "random"}', 1300)]
+S8 B|w1 4500 n 20 ttc_net med 72.5 ttc_half med 81.5
+S8 v3w arm 4500 ttc_net med 73.5 ttc_half med 71.1 ratio 1.034
+S8 w0 4500 ttc_net/half 67.0 68.5
+S8 w1 4500 ttc_net/half 72.5 81.5
+S8 w2 4500 ttc_net/half 71.5 72.5
+S8 w3 4500 ttc_net/half 77.5 77.5
+S8 w4 4500 ttc_net/half 81.0 81.5
+S9 X1 {'v3w': (200, 15.0, 5886.0, np.float64(0.0)), 'baseline-v3': (200, 17.0, 6067.0, np.float64(0.0)), 'p333': (40, 3.0, 1327.0, np.float64(0.0)), 'os1_15_10': (40, 4.0, 1328.0, np.float64(0.0)), 'nc': (40, 0, 1127.0, np.float64(0.0))}
+S9 X1 all arms moving totals {'d2': 2.0, 'd1': 2.0, 'd0': 5.0, 'w0': 2.0, 'd4': 3.0, 'd3': 5.0, 'w1': 3.0, 'w2': 3.0, 'w3': 4.0, 'w4': 3.0, 'f0': 5.0, 'f1': 2.0, 'f2': 2.0, 'f3': 5.0, 'f4': 3.0, 'os1_15_10': 4.0, 'copy': 1.0, 'p333': 3.0, 'z33133': 1.0, 'os1_10_0': 1.0, 'lr400_16_1': 6.0, 'lr1000_16_2': 2.0, 'lr1000_10_1': 3.0, 'a4400_10_1': 3.0, 'r4a1': 6.0, 'lr400_13_2': 4.0, 'os0_10_10': 2.0, 'nc': 0}
+S9 X2 {'v3w': (200, 24.0, 5295.0, np.float64(0.0)), 'baseline-v3': (200, 18.0, 5428.0, np.float64(0.0)), 'p333': (40, 6.0, 1278.0, np.float64(0.0)), 'os1_15_10': (40, 6.0, 1158.0, np.float64(0.0)), 'nc': (40, 0, 1232.0, np.float64(0.0))}
+S9 X2 all arms moving totals {'d0': 3.0, 'd1': 4.0, 'd2': 1.0, 'd3': 7.0, 'd4': 3.0, 'w0': 1.0, 'w1': 3.0, 'w2': 5.0, 'w3': 10.0, 'w4': 5.0, 'f0': 3.0, 'f1': 4.0, 'f2': 1.0, 'f3': 7.0, 'f4': 3.0, 'os1_15_10': 6.0, 'copy': 1.0, 'p333': 6.0, 'z33133': 1.0, 'os1_10_0': 3.0, 'lr400_16_1': 3.0, 'lr1000_16_2': 3.0, 'lr1000_10_1': 5.0, 'a4400_10_1': 4.0, 'r4a1': 9.0, 'lr400_13_2': 2.0, 'os0_10_10': 5.0, 'nc': 0}

@@ -1,0 +1,10 @@
+EQUAL    round 1 report1.py output against report1_output.txt
+EQUAL    round 1 test_table.csv against analysis/round1/report
+EQUAL    round 1 band_table.csv against analysis/round1/report
+EQUAL    round 1 test_result.json (copied by report1.py, not recomputed) against analysis/round1/report
+EQUAL    round 1 validation.json (copied by report1.py, not recomputed) against analysis/round1/report
+EQUAL    confirmatory 3 decide3_table.csv against the run folder
+EQUAL    confirmatory 3 decide3_table.csv against baseline-v3:docs/research/baseline_v3/decide3_table.csv
+EQUAL    confirmatory 3 decide3_map.csv against the run folder
+EQUAL    confirmatory 3 decide3_map.csv against baseline-v3:docs/research/baseline_v3/decide3_map.csv
+9 files compared, 0 differ

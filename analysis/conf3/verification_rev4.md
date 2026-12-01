@@ -2,6 +2,13 @@
 
 Date 2026-11-05 (V396). Six independent reviewers each attacked the result from one angle: provenance, arithmetic, opponent selection, artefacts, robustness and process. A skeptic per reviewer then tried to refute each finding, a critic listed what was still missing, and two agents closed the most important gaps. 15 agents in all, about 2.56 million tokens, read-only, no simulations. Digest of every finding and verdict: `verification_rev4_digest.txt` beside this file. Scripts: `/home/catalin/work/phd/v5b1_runs/phase3/scratch/verify/`, outside git.
 
+Added 2026-11-27 (audit finding D6): where the scripts are, checked today.
+- Working folder: `/home/catalin/work/phd/v5b1_runs/phase3/scratch/verify/`, 3,154 files in 16 folders. One file is only there: `stray/fae4620.tar` (V396).
+- Read-only copy: `/home/catalin/work/phd/v5b1_runs/baseline_v3/verify_scripts/`, 3,153 files in 15 folders, all byte-equal in the working folder today. `baseline_v3/SHA256SUMS` (file time 2026-11-05 21:08) lists 3,145 of them. The other 8 are the `SHA256SUMS` files of baseline v0 and v1 inside the four unpacked code trees; no checksum file covers them, and each equals its git blob at the tree's commit (`d2b2ecc` or `fae4620`). Counts corrected the same day after an independent recount (first written as 3,145 in the copy and 9 only in the working folder).
+- Of the 3,145 files, 115 lie outside the unpacked code trees: 78 scripts, 33 stored outputs, 2 CSV files and 2 archives of the code at `d2b2ecc` and `fae4620`. The rest are those code trees, unpacked, which the checks compared against.
+- Those 115 are now hash-linked from git: `analysis/provenance/conf3_verify_scripts.sha256` (state on 2026-11-27). They are still not tracked themselves.
+- None of these scripts was re-run today.
+
 ## Verdict
 
 The fixed reading stands: **X2 is won on TTC by the tuned reading, and X1 is not won and closes [A3].** No finding changes a verdict under the protocol.
@@ -63,6 +70,17 @@ Do not write: "at equal delay", "robust", "clear", "consistent", "safer" without
   - `decide3.py` counts the copy rule only if it was admissible on tuning seeds;
   - the adaptation share uses a one-sided test.
   - Fix both before `decide3.py` is reused.
+  - Added 2026-11-27 (audit finding D9): both are fixed in `decide3.py`. The copy rule now counts whenever it meets the evaluation delay filter, and the share is reported when its interval excludes 0 on either side. Old (`07cb891`) and new values on the stored rows:
+
+| Stored reading | Copy rule counted, old / new | Counting set, old / new | Share closed, old / new |
+|---|---|---|---|
+| conf3 X1 | no / no | p333 / the same | not reported / -1.61 |
+| conf3 X2 | no / no | p333, r4a1, lr1000_16_2, os1_15_10 / the same | not reported / not reported |
+| conf3b X2 | no / no | p333, os1_15_10 / the same | 2.94 / 2.94 |
+
+  - The copy rule's delay against p333 is -9.62 % in X1 and -8.60 % in X2 (conf3) and -11.71 % in X2 (conf3b), beyond the -2 % filter, so no counting set and no other field of the reading changed.
+  - X1's -1.61 is 31.9 / -19.8: the counting rule p333 has 19.8 % more TTC-seconds than the single rule, with interval [-32.1, -4.1]. The sign says there is no adaptation gap to close; it is not a share closed. X2's interval is [-13.9, 12.1], so its share stays unreported.
+  - The share is a report-only field, so the verdict above stands. Whether the two-sided reading replaces the registered one is for the author's decision log.
 - **Other disclosures:**
   - the guard ran at 95 % from 11:57 (V391), with no pauses;
   - a stored P0 policy was compared with p333 on the check seeds before approval, trace only;

@@ -1,1 +1,12 @@
-{"source": "/home/catalin/work/phd/v5b1_runs/round1_remote/out"}
+{
+ "source": "/home/catalin/work/phd/v5b1_runs/round1_remote/out",
+ "manifest": "analysis/provenance/round1_remote.sha256",
+ "manifest_sha256": "ec891892440d2997e2542566f93f8f9d344f7b8a5273b49ad3e84da6816fb4c4",
+ "inputs": {
+  "test/test.jsonl": "e6d385e73d7cff599b03ee3da4f298672c03521a4d3522cfbe478c2c36294cec",
+  "test/band.jsonl": "66e519b5b3a3fd4f2d7a9902c6ba500ab8af76ca614f047d0ef0ba996bc98981",
+  "val/validation.json": "f68a7d04cf4e6ab2f1dc85c8ecd355443277d502e80f0976be9189234bea88b2",
+  "test/test_result.json": "5365b23ae66202a41e55e612bc8ca463d36f30927aa200d59e287c7f5c890843"
+ },
+ "manifest_note": "state on 2026-11-27, not proof of the state at fetch time"
+}

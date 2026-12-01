@@ -1,0 +1,163 @@
+Cameron2016          NO-DOI  url=https://www.ijcai.org/Abstract/16/107  -> check by hand
+Carlson2010          OK  
+Carlson2011          OK  
+Dabiri2014           OK  
+Frejo2021a           OK  
+Frejo2021b           OK  
+Ghiasi2018           OK  
+Hale2020             NO-DOI  url=https://www.fhwa.dot.gov/publications/research/operations/20008/index.  -> check by hand
+Lopez2018            OK  
+Papageorgiou1991     NO-DOI  url=https://trid.trb.org/view/365587  -> check by hand
+Papageorgiou2008     OK  
+Sheu2007             OK  
+Smaragdis2003        CHECK  title vs 'Series of New Local Ramp Metering Strategies: Emmanouil Smaragdis and Markos Papageorgiou'
+Smith2006            OK  
+Spiliopoulou2010     OK  
+Sun2013              OK  
+TOPS2005             NO-DOI  url=https://files.topslab.wisc.edu/its/rampmetering/madison_beltline_meter  -> check by hand
+Tympakianaki2014     OK  
+vanHasselt2010       NO-DOI  url=https://papers.nips.cc/paper_files/paper/2010/hash/091d584fced301b4426  -> check by hand
+Wang2014             OK  
+Wu2014               OK  
+Krauss1998           NO-DOI  url=https://elib.dlr.de/8380/  -> check by hand
+Treiber2000          OK  
+UNR157               NO-DOI  url=  -> check by hand
+AlObaedi2019         CHECK  pages 661--666->
+Long2000             OK  
+Schulman2017         NO-DOI  url=https://arxiv.org/abs/1707.06347  -> check by hand
+Hansen2001           OK  
+Ros2008              OK  
+Efron1993            OK  
+Kusic2020            CHECK  1st author -> Kusic
+Kusic2021ITSC        CHECK  1st author -> Kusic
+Kusic2021Math        CHECK  1st author -> Kušić
+KusicRepo            NO-DOI  url=https://github.com/kkusic/Multi_Agent_Based_Spatio_Temporal_Variable_S  -> check by hand
+ACMPCRepo            NO-DOI  url=https://github.com/BelkhatirResearchLab/adaptive-compliance-mpc-rl-mot  -> check by hand
+Vsl2Repo             NO-DOI  url=https://github.com/via-life/vsl2  -> check by hand
+LuSacVsl2022         NO-DOI  url=https://github.com/juanwulu/sac_vsl  -> check by hand
+Hegyi2005            OK  
+Henderson2018        OK  
+Agarwal2021          NO-DOI  url=https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e  -> check by hand
+Haarnoja2018         NO-DOI  url=https://proceedings.mlr.press/v80/haarnoja18b.html  -> check by hand
+Han2023Survey        OK  
+Haydari2022          OK  
+Kusic2020Overview    CHECK  1st author -> Kušić
+Belletti2018         OK  
+Wu2020               OK  
+Wang2022Integrated   OK  
+Han2022Jam           OK  
+Zhang2024Marvel      OK  
+Zhang2026Deployment  OK  
+Sun2024              OK  
+Airaldi2025          OK  
+ElSamadisy2025       OK  
+Yu2026               OK  
+Onur2025             NO-DOI  url=https://arxiv.org/abs/2512.07417  -> check by hand
+UNECE2025            NO-DOI  url=https://unece.org/sites/default/files/2025-06/R157r1e.pdf  -> check by hand
+Mattas2021           OK  
+Mattas2022           OK  
+Alms2025             CHECK  pages 1600739->
+Kesting2010          OK  
+Manolis2020          OK  
+Elmorshedy2023       OK  
+Veksler2024          DOI-FAIL 10.48550/arXiv.2412.02520 HTTP Error 404: Not Found
+Gunter2021           OK  
+Shang2021            OK  
+Li2022               OK  
+ElBaklish2025        OK  
+Yu2025               CHECK  pages 2519630->
+Gao2026              OK  
+Papageorgiou2002     OK  
+Papamichail2010      OK  
+Kotsialos2002        OK  
+Hegyi2005Shock       OK  
+Hegyi2008            OK  
+Muller2015           OK  
+Siri2021             OK  
+Onur2026             NO-DOI  url=https://arxiv.org/abs/2608.20858  -> check by hand
+Riehl2026            OK  
+Colas2018            NO-DOI  url=https://arxiv.org/abs/1806.08295  -> check by hand
+Pineau2021           NO-DOI  url=https://www.jmlr.org/papers/v22/20-303.html  -> check by hand
+Eimer2023            NO-DOI  url=https://proceedings.mlr.press/v202/eimer23a.html  -> check by hand
+Patterson2024        NO-DOI  url=https://www.jmlr.org/papers/v25/23-0183.html  -> check by hand
+Jordan2024           NO-DOI  url=https://proceedings.mlr.press/v235/jordan24a.html  -> check by hand
+Herrmann2024         NO-DOI  url=https://proceedings.mlr.press/v235/herrmann24b.html  -> check by hand
+Castro2025           NO-DOI  url=https://arxiv.org/abs/2510.16175  -> check by hand
+Jayawardana2022      OK  
+Noaeen2022           OK  
+Nguyen2026           CHECK  pages 85->
+Nosek2018            OK  
+Hofman2023           NO-DOI  url=https://arxiv.org/abs/2311.18807  -> check by hand
+Ernst2023            CHECK  pages 55->
+Sargent2013          OK  
+Law2022              OK  
+Oberkampf2025        OK  
+NASA2024             NO-DOI  url=https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA  -> check by hand
+ASME2018             NO-DOI  url=https://www.asme.org/codes-standards/find-codes-standards/assessing-cr  -> check by hand
+UNECE2023NATM        NO-DOI  url=https://unece.org/sites/default/files/2023-06/ECE-TRANS-WP.29-2023-44-  -> check by hand
+EC2022ADS            NO-DOI  url=https://eur-lex.europa.eu/eli/reg_impl/2022/1426/oj/eng  -> check by hand
+Dona2022             CHECK  1st author -> Dona
+Wunderlich2019       NO-DOI  url=https://ops.fhwa.dot.gov/publications/fhwahop18036/index.htm  -> check by hand
+Hollander2008        OK  
+Erdmann2015          OK  
+Schrader2024         OK  
+Semrau2017           NO-DOI  url=https://elib.dlr.de/118860/  -> check by hand
+Daamen2010           OK  
+Oreskes1994          OK  
+Popper2002           CHECK  year 2002->2005
+Mayo2018             CHECK  title vs 'Statistical Inference as Severe Testing'
+Mayo2025             OK  
+Box1976              OK  
+Winsberg2010         OK  
+Winsberg2026         NO-DOI  url=https://plato.stanford.edu/archives/spr2026/entries/simulations-scienc  -> check by hand
+Parker2020           OK  
+Winsberg2024         OK  
+Weisberg2006         OK  
+Houkes2024           OK  
+Bankes1993           OK  
+Beisbart2019         CHECK  title vs 'Computer Simulation Validation'
+Boge2024             OK  
+Sugiyama2008         OK  
+Stern2018            OK  
+Lichtle2024          CHECK  1st author -> Lichtlé
+Lee2025              CHECK  author count 11->64 (Lee, Wang, Jang, Lichtlé, Hayat, Bunting, Alanqary, Barbour, Fu, Gong, Gunter, Hornstein, Kreidieh, Nice, Richardson, Shah, Vinitsky, Wu, Xiang, Almatrudi, Althukair, Bhadani, Carpio, Chekroun, Cheng, Chiri, Chou, Delorenzo, Gibson, Gloudemans, Gollakota, Ji, Keimer, Khoudari, Mahmood, Mahmood, Matin, Mcquade, Ramadan, Urieli, Wang, Wang, Xu, Yao, You, Zachár, Zhao, Ameli, Baig, Bhaskaran, Butts, Gowda, Janssen, Lee, Pedersen, Wagner, Zhang, Zhou, Work, Seibold, Sprinkle, Piccoli, Monache, Bayen)
+Jang2025             OK  
+Hayat2025            OK  
+Hegyi2010            OK  
+Papageorgiou2008VSL  OK  
+Zhang2024Field       OK  
+Jang2019             CHECK  title vs 'Simulation to scaled city'
+Rafi2026             DOI-FAIL 10.48550/arXiv.2609.01676 HTTP Error 404: Not Found
+Fauchet2026          OK  
+Chung2007            OK  
+Han2025              OK  
+Han2026              OK  
+Wang2023Capacity     OK  
+Brilon2007           OK  
+Asgharzadeh2019      DOI-FAIL 10.48550/arXiv.1907.09606 HTTP Error 404: Not Found
+Marczak2013          OK  
+Shi2021              OK  
+Vogel2003            OK  
+Arun2021             OK  
+Wang2021Surrogate    OK  
+ISO2023Lifecycle     CHECK  title vs 'ISO/IEC/IEEE International Standard - Systems and software engineering--System life cycle '; year 2023->None
+INCOSE2023           NO-DOI  url=https://www.wiley.com/en-us/INCOSE+Systems+Engineering+Handbook%2C+5th  -> check by hand
+Forsberg1991         OK  
+Gotel1994            CHECK  year 1994->None
+ISO2018Requirements  CHECK  title vs 'ISO/IEC/IEEE International Standard - Systems and software engineering -- Life cycle proce'; year 2018->None
+IEEE2025VV           CHECK  year 2025->None
+ISO2022Architecture  CHECK  title vs 'IEEE/ISO/IEC International Standard for Software, systems and enterprise--Architecture des'; year 2022->None
+ARCIT2026            NO-DOI  url=https://www.arc-it.net/  -> check by hand
+FHWA2001Rule940      NO-DOI  url=https://www.ecfr.gov/current/title-23/chapter-I/subchapter-K/part-940  -> check by hand
+FHWA2022SEITS        NO-DOI  url=https://ops.fhwa.dot.gov/seits/  -> check by hand
+SEBoK2026            NO-DOI  url=https://www.sebokwiki.org  -> check by hand
+Nallamothu2020       NO-DOI  url=https://www.fhwa.dot.gov/publications/research/operations/20064/20064.  -> check by hand
+ISO2023AI            NO-DOI  url=https://www.iso.org/standard/81118.html  -> check by hand
+Ullrich2025          OK  
+Kheterpal2018        CHECK  year 2018->None; pages 134--151->134-115
+SchmidtDumontManuscript NO-DOI  url=  -> check by hand
+Greguric2022         CHECK  1st author -> Gregurić
+Kreidieh2022         NO-DOI  url=https://bayen.berkeley.edu/sites/default/files/aboudy_dissertation.pdf  -> check by hand
+Elmorshedy2023Thesis NO-DOI  url=http://hdl.handle.net/1807/138479  -> check by hand
+Shi2025Thesis        NO-DOI  url=https://hdl.handle.net/1807/150500  -> check by hand
+SUMMARY entries=162 ok=92 check=24 no_doi=43 doi_fail=3 unparsed=0

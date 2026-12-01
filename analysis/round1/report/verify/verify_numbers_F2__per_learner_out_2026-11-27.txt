@@ -1,0 +1,18 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_numbers_F2__per_learner.py /home/catalin/work/phd/v5b1_runs/round1_remote/out/test/test.jsonl (arguments chosen at the re-run)
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+X1
+  d per-learner delay gain vs incumbent arm mean (%): [np.float64(-1.7), np.float64(2.6), np.float64(1.1), np.float64(-3.5), np.float64(0.0)]
+  w per-learner delay gain vs incumbent arm mean (%): [np.float64(2.3), np.float64(1.0), np.float64(5.1), np.float64(4.5), np.float64(5.4)]
+  f per-learner delay gain vs incumbent arm mean (%): [np.float64(-1.7), np.float64(2.6), np.float64(1.1), np.float64(-3.5), np.float64(0.0)]
+  d mean delay per learner: [239793.64, 229760.97, 236735.39, 247244.88, 240299.17]
+  w mean delay per learner: [229668.73, 235526.89, 228015.46, 228423.82, 228063.33]
+  Mann-Whitney U (w<d) = 24 of 25; exact one-sided p = 0.0079
+X2
+  d per-learner delay gain vs incumbent arm mean (%): [np.float64(-3.7), np.float64(3.1), np.float64(-1.7), np.float64(-1.9), np.float64(2.8)]
+  w per-learner delay gain vs incumbent arm mean (%): [np.float64(2.7), np.float64(1.4), np.float64(3.4), np.float64(2.2), np.float64(3.3)]
+  f per-learner delay gain vs incumbent arm mean (%): [np.float64(-3.7), np.float64(3.1), np.float64(-1.7), np.float64(-1.9), np.float64(2.8)]
+  d mean delay per learner: [232250.71, 221759.33, 226910.4, 232476.89, 223654.76]
+  w mean delay per learner: [220521.08, 223194.92, 219606.93, 220508.58, 220767.86]
+  Mann-Whitney U (w<d) = 24 of 25; exact one-sided p = 0.0079

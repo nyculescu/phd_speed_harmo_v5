@@ -1,0 +1,22 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_semantics_S3__agg.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+test/test.jsonl rows 2240 steps values {1500: 2240} has passed True has arrived True
+   X1|d0 5300.0 n 40 median passed 2118.5 -> veh/h 5084 median arrived 2062.5 -> veh/h 4950
+   X1|nc 5300.0 n 40 median passed 2023.0 -> veh/h 4855 median arrived 1969.0 -> veh/h 4726
+   X1|os1_15_10 5300.0 n 40 median passed 2097.0 -> veh/h 5033 median arrived 2044.5 -> veh/h 4907
+   X1|p333 5300.0 n 40 median passed 2123.5 -> veh/h 5096 median arrived 2069.0 -> veh/h 4966
+   X1|w0 5300.0 n 40 median passed 2131.5 -> veh/h 5116 median arrived 2072.0 -> veh/h 4973
+   X2|d0 5300.0 n 40 median passed 2126.5 -> veh/h 5104 median arrived 2070.0 -> veh/h 4968
+   X2|nc 5300.0 n 40 median passed 2062.5 -> veh/h 4950 median arrived 2005.0 -> veh/h 4812
+   X2|os1_15_10 5300.0 n 40 median passed 2137.0 -> veh/h 5129 median arrived 2084.5 -> veh/h 5003
+   X2|p333 5300.0 n 40 median passed 2134.0 -> veh/h 5122 median arrived 2072.5 -> veh/h 4974
+   X2|w0 5300.0 n 40 median passed 2153.0 -> veh/h 5167 median arrived 2101.0 -> veh/h 5042
+test/band.jsonl rows 1300 steps values {1500: 1300} has passed True has arrived True
+   B|nc 4500.0 n 20 median passed 1854.5 -> veh/h 4451 ratio to q 0.989
+   B|nc 5000.0 n 20 median passed 2031.0 -> veh/h 4874 ratio to q 0.975
+   B|nc 5250.0 n 20 median passed 2099.5 -> veh/h 5039 ratio to q 0.96
+   B|nc 5500.0 n 20 median passed 2155.5 -> veh/h 5173 ratio to q 0.941
+   B|nc 6000.0 n 20 median passed 2203.0 -> veh/h 5287 ratio to q 0.881
+val/validation.jsonl rows 3440 steps values {1500: 3440} has passed True has arrived True

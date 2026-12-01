@@ -1,0 +1,8 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F10__eff.py /home/catalin/work/phd/v5b1_runs/round1_remote/out/test/test.jsonl (arguments chosen at the re-run)
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+X1 v3w vs p333 {'ttc2': (66.0, 60.6, 71.6), 'ttc15': (60.4, 56.4, 67.7), 'sev3': (41.3, 33.2, 49.7), 'ttc_net': (40.7, 35.4, 48.9)}
+X1 v3w vs nc {'ttc2': (-37.4, -41.9, -31.7), 'ttc15': (-47.2, -53.0, -28.7), 'sev3': (-9.1, -20.0, -1.8), 'ttc_net': (-24.4, -33.1, -15.4)}
+X2 v3w vs os1_15_10 {'ttc2': (47.8, 39.7, 56.0), 'ttc15': (36.1, 27.8, 48.9), 'sev3': (30.4, 20.4, 43.6), 'ttc_net': (27.2, 18.6, 34.6)}
+X2 v3w vs nc {'ttc2': (-3.0, -10.8, 3.4), 'ttc15': (8.6, 1.1, 19.8), 'sev3': (18.2, 9.1, 24.9), 'ttc_net': (-1.9, -7.1, 9.2)}

@@ -1,5 +1,19 @@
 80 cells on r2m3 (plant_c3), counted as distinct perturbation spec x demand level in which per-CAV DRL policies ran, exploratory cells included; 10 more on the earlier r2m3 P0 plant (section B), counted with them (V482: N = 90); earlier r1m3 and m32 rows in section C, not counted
 
+## Update of 2026-11-27 (audit finding D5)
+
+The text below this section, down to section C, is the state of 2026-11-08 (commit `8baf628`, 19:37), before Plan B's S1. It is kept as written. Three of its statements no longer hold:
+- "N = 90" (line above, and "The count the claim sentence cites"): the last count the decision log records is **95** (V487: 91 once TRUCK reaches S6, which it did, V494-V496; V508 D7: 91 → 94; V521 C-D13: 94 → 95; `docs/local/research/results/cf/verification.md` disclosure 6: "95 cells tested on this plant").
+- "No Plan B evaluation row exists" and "S1 not started" (row A31): S1 passed (V484), S2 was read (V484, V487) and S6 was evaluated in TRUCK (V494-V496).
+- "Not counted yet: Plan B's SURGE and TRUCK": TRUCK is counted (row D1 below); SURGE dropped at S2 with no policy row (V487).
+
+Section D, added today, lists every cell and condition in which a per-CAV DRL policy ran after 2026-11-08, each with its source row. Counts:
+- **By the log:** 95.
+- **By this file's unit** (a pair in which a policy ran): 90 + TRUCK + E30 = **92** through the E30 confirmation. The log's 95 includes three V&V variant cells (S-V, TRUCK-V, X1-V; V508 D7) in which no policy ran, because M2 was VOID at the pick (V518). `c1_screen.md` C-D13 names this difference and says a correction "needs a V#"; none is logged.
+- **Not in any logged count:** E30 on the 600-m plant variant (row D7), which makes 93 by this file's unit, and the 33 scenario-family conditions of T1107-T1116 (rows D10-D19), to which the unit "perturbation spec x constant demand level" does not apply.
+- No decision fixes how fixed cells and scenario-family conditions add up. A multiplicity statement that cites one number needs the author's ruling.
+- **2026-11-30 (V728):** the author fixed the count. Texts state it as 92 + 1 + 33, named apart and not added: 92 cells on this plant in which a per-CAV learned policy ran (90 by V482, plus TRUCK and E30), one more on the 600-m plant variant (row D7), and the 33 scenario-family conditions of T1107-T1116 (rows D10-D19). This corrects the log's 95 (V508 D7, V521 C-D13), which includes the three V&V variant cells in which no policy ran; it replaces the last point above.
+
 ## Counting convention and the count (V482)
 
 - Unit: one (perturbation spec, constant demand level) pair, or one demand profile. A re-test of the same pair (other policies, seeds or round) adds no cell, so its New column is 0. Training-time episodes are not counted. Rules-only rows are not counted.
@@ -14,6 +28,12 @@
 - R1P, R1S, R2P = research/protocols/round_1.md, round_1_sweep.md, round_2.md; R1R, R2R, S01 = research/results/round_1_result.md, round_2_result.md, s01_result.md
 - BV3 = research/baseline_v3/BASELINE.md; SWL = research/baseline_v3/runs/sweep_levels.json; CM = research/conf3/common.py; OSC = research/conf3/demand_osc.py
 - RPT3 = reports/2026-11-05_19-22/drl_results_2026-11-05_19-22.html; DT = research/phase3/decide_table.csv; PL = paper1/plan.md
+- Added 2026-11-27 (audit finding D10): where these paths are now.
+  - `docs/` is `docs/local/`, git-ignored since `20b4786` (2026-11-16): D, PB, P2, P3, P3b, R1P, R1S, R2P, R1R, R2R, S01, BV3, SWL, RPT3, DT and PL are read there, for example D = `docs/local/decisions.md`.
+  - CM and OSC are tracked at `analysis/conf3/common.py` and `analysis/conf3/demand_osc.py`; `research/conf3/verification_rev4.md` and its digest at `analysis/conf3/`; `research/planb/s0_deviations.md` at `analysis/planb/s0_deviations.md`.
+  - D:n is a line of the decision log. Lines 1-567 (through V546) equal the last tracked version (`analysis/provenance/decisions_rows.tsv`), so every D:n of sections A-C still points at its row.
+  - PB:n is a line of `planb.md` as it was at `b6dbea6` (2026-11-08 19:30; the next commit of the file, `9f624a8` at 19:43, replaces lines in place and moves none). This list's own last commit, `8baf628` (19:37), is on the code branch and holds no `planb.md`. Later commits added lines: PB:163 is now line 164, PB:276 is 277, PB:284-285 is 285-286, PB:288 is 289; PB:5 is unchanged.
+  - Line numbers in the other files were not re-checked.
 - Wording follows the record: "fewer" and "less" mean the policy is better; TTC = close-following (network seconds with TTC below 3 s); "d0-d4" = baseline-v3's 5 learners; "T" = the training draw (no event in one third of episodes, else one tapered slowdown on edge 3, 4 or 5 at 25-60 km/h for 60-180 s, PB:276).
 
 ## A. r2m3, plant_c3 (P0d plus tau_rise, taper_fast, fix_x; BV3:9)
@@ -79,8 +99,48 @@ Zone-headway and central-cap policies on m32 (V263-V285) are not per-CAV and are
 | C6 | r1m3 P0, steady 4,600 and 5,300 | Steady | 3 learners, headway plus speed cap, 12 actions (step 3) | V338-V339; seeds 7,419,720-739 | Falls short: 0 of 3 at both levels; "a tie on undisturbed traffic says nothing about disturbed traffic". V367: speed-cap results (V339, V344) used the P0 cap actuator that hides ALKS braking from the 1-Hz metrics and "need a look"; no later entry records that look | D:357, D:358, D:386 |
 | C7 | r1m3 P0, S, X1, X2, H1, H2, each at 4,600 and 5,300 (10 cells) | As B1 | 3 learners (r1m3_C0-C2) | Confirmatory 2, V359; seeds 7,440,100-119 | DRL wins 0 of the 10 cells (no delay or safety win in DT); the adaptive rule wins r1m3 X1 at 4,600 and 5,300 | D:378, DT:2-31 |
 
+## D. After 2026-11-08 (added 2026-11-27, audit finding D5)
+
+Sources are rows of `docs/local/decisions.md` (V#) and protocols under `docs/local/research/protocols/`. No raw row was opened for this section. Outcomes are the record's words, shortened.
+
+### D.1 Fixed cells (this file's unit applies)
+
+| # | Cell | New | Spec | Policies | Round, V#, seeds, status | Outcome as recorded | Sources |
+|---|---|---|---|---|---|---|---|
+| D1 | TRUCK 5,300 | 1 | 10 trucks capped at 40 km/h (row A31) | v3w, 5 chosen checkpoints | Plan B S6, V488, V491-V496; seeds 7,480,400-639 (240); pre-registered, reached only under the gate replaced by V486 after S2 was read | TRUCK = T ("no clear difference; neither W nor L; harm not excluded"), study NULL; S2 as registered stays KILL | V486, V487, V488, V494, V495, V496; planb.md §10 |
+| D2 | SURGE 5,300 | 0 (no policy row) | Demand step 5,300, 6,000, 4,600 (row A31) | none | Plan B S2, V484, V487 | Dropped at S2 under both gate forms; no v3w row exists | V484, V487 |
+| D3 | S 5,300 in Plan B S6 (cell of A2) | 0 | Steady | v3w | Plan B S6, as D1 (58 arms over S and TRUCK) | Report-only beside TRUCK | V496 |
+| D4 | V&V variant cells S-V, TRUCK-V, X1-V | 0 by the unit; 3 in the log's count | Ramp-2 cars merging with a raised `lcAssertive` on 4a_0 (V-A) | none: the pick ran no control and p333 only | V505 M2, V508 D7, V512-V518; pick seeds 7,488,020-079 | M2 VOID at the pick; part 2 and its X1 stage not run. V508 D7 counted the three cells (91 → 94) before the run | V508, V518; c1_screen.md C-D13 |
+| D5 | E30 5,300 | 1 | Edge-2 limit to 30 km/h, 20-s taper, onset U(450, 800) s, duration U(240, 420) s | v3w (frozen) | C1 screen, V521-V523; seeds from 7,489,000-7,491,919, n = 960; post hoc cell, a screen | NOT RESOLVABLE (delay); close-following +19.8 % [+17.0, +22.5] against 3E-C_TRUCK | V521, V523; c1_screen.md C-D1, C-D13 |
+| D6 | E30 5,300, fresh seeds (cell of D5) | 0 | As D5 | v3w (frozen) | E30 confirmation (CF), V527-V531; seeds 7,489,160-639 (480); cell, measures and margins fixed after D5's rows | PASS: at least 6.2 % less close-following than each of 14 competing rules and every mix; narrowed by V531 and V537 | V527, V530, V531, V537 |
+| D7 | E30 5,300 on the 600-m plant variant | 1 by the unit; in no logged count | As D5, both acceleration lanes 600 m (300 m beside it, same cell as D5) | v3w's 5 learners | Merge V&V, V532-V537; seeds 7,492,000-479 (480), 9 arms at 300 and 600 m | 300 m REPLICATED; 600 m WORSE against lr400_16_1 (−21.0 %); the edge depends on lane length | V532, V536, V537 |
+| D8 | C1 checks (a) lanes of 445 and 595 m, (b) shares 30 % and 70 % in S | 0 (rules only) | Plant checks | none | C1, V523 | (a) SENSITIVE, (b) PLANT OK | V523; c1_screen.md §11 |
+| D9 | B0 merge-stop desk check | 0 (no new run) | Stored merge logs against NGSIM | none | V539-V542 | NOT INFORMATIVE at stage A | V541, V542 |
+
+New cells by the unit: D1, D5, D7. 90 + 3 = 93; the log's count is 95 (see the update section at the top).
+
+### D.2 Scenario-family conditions (T1107-T1116)
+
+From T1107 on, a scenario draws its automated share and a demand ramp (start and end level uniform in 4,500-6,000 veh/h, V557), under the training draw's random slowdowns. A condition is then a family of scenarios, not a fixed cell, so the New column counts conditions in which a per-CAV policy ran for the first time.
+
+| # | Condition family | New | Policies | Study, V#, seeds, status | Outcome as recorded | Sources |
+|---|---|---|---|---|---|---|
+| D10 | T1107 parts F25, F50, F75, F100 (fixed shares) and W1-W4 (share windows) | 8 | M1-M6 (shares 25, 50, 75, 100 %, 25-50 %, 50-100 %), 5 learners each | T1107, V553-V607; seeds 7,519,000-039 and 7,520,000-799; 960 scenarios, 53,760 rows; report-only | Training over the 50-100 % share range did no better than training at the fixed midpoint of 75 %; no rule beats the window's policy on delay | V555-V560, V606, V607, V608 |
+| D11 | T1108 parts F37 (share 37.5 %) and W (25-50 %) | 2 | Cr, Cf, Hr, Hf, V0, with M1, M2, M5 | T1108, V614-V635, V656; seeds 7,523,000-099 and 7,523,200-399; 300 scenarios, 20,100 runs; report-only | No training goes to a confirmatory | V618, V656 |
+| D12 | T1109 actuator screen, the 40 tuning scenarios | 1 | M5 as a reference row | T1109, V637-V642; seeds 7,522,000-039; screen, no claim | All five actuator families dropped | V641 |
+| D13 | T1110, T1108's 300 scenarios | 0 | Of (five more inputs), V0 | T1110, V638-V647; report-only | Of not different from V0 | V638, V647 |
+| D14 | T1111 trace, 12 of T1108's scenarios | 0 | V0's 5 learners, traced | T1111, V653-V654; a description | Excess over-limit braking follows cut-ins | V653, V654 |
+| D15 | T1114 vote, T1108's 300 scenarios | 0 | Vote of 5 learners, V0 and M5 | T1114, V653, V657; report-only | The vote is not different from its members | V657 |
+| D16 | T1112 stage A, the 40 tuning scenarios at 600-m lanes | 1 | V0 and M5 (printed only) | T1112, V658, V664; seeds 7,522,000-039 | KILL: close-following almost disappears at 600 m | V658, V664 |
+| D17 | T1113 driver conditions close, rain, bold, shy, trucks (nominal is D12's set) | 5 | M5's 5 learners as report rows | T1113, V655, V665; seeds 7,522,000-039, third use; 7,680 runs | KILL: no stored rule suits a hidden condition better | V655, V665 |
+| D18 | T1115 gap-command return rates 0.1, 0.05, 0.02 s per second, T1111's 12 scenarios | 3 | V0's 5 learners | T1115, V662-V663; screen, report-only | The return rate causes most braking harder than 5 m/s² | V662, V663 |
+| D19 | T1116 benchmark: nominal (500 scenarios) and 12 stress conditions (250 each): overload, surge, oscillating demand, ramp bursts, aggressive lane changes, close followers, heavy rain, slow trucks, hard slowdown, phantom braking, V2V outage, few automated vehicles | 13 | V0 and M5, 5 learners each | T1116, V666-V685; seeds 7,526,000-499; 52,500 runs; rule fixed before the rows, stress part descriptive | Win against 3ex2 only by the fixed rule; the only failed line against lr400_16_1, 3ex1 and MPC-F2 is collisions | V670-V672, V677, V678, V680-V682 |
+
+New conditions: 8 + 2 + 1 + 1 + 5 + 3 + 13 = 33. Subsets of D19's nominal scenarios read as regimes (V678) are not counted; they are part of the same 500 scenarios.
+
 ## Limits of this compilation
 
+- Added 2026-11-27, for section D: compiled from the decision rows named there and from `planb.md`, `c1_screen.md`, `v505_m2_merge_check.md` and `t1116_bench.md`. Rows named singly were read in full or to their first 1,900 characters; of a range such as V553-V607, the rows not also named singly were read at their opening sentences only. The per-study reading files under `v5b1_runs/` were not opened. Whether a condition is new was judged from the rows' own words on seeds and scenarios; a run that no row names would not be found. Rows D12, D16 and D17 share the seeds 7,522,000-039.
 - Compiled from decisions.md, the protocols, result files, BASELINE.md (BV3), paper1/plan.md (PL), two code files (CM, OSC), one JSON (SWL), one report page (RPT3) and one CSV (DT); rows A7, A8, A31 and the "Not counted yet" line also cite two conf3 verification files and one Plan B S0 file on branch `planb/core`. The two sweep report pages cited in rows A13 and A18 were not transcribed. No raw row was opened and no simulation ran. A run that no entry names would not be found here.
 - Per-level outcomes of the V406 and V419 sweeps are recorded only as aggregates in V409 and V419 (rows A13, A18); the per-level values sit in the two HTML reports and were not transcribed.
 - Outcomes use the record's later corrections: V396 (X2's win is narrower), V401 (X2 not confirmed), V405 (no "beats the simple baselines clearly"), V452 (sign convention of V449), V307 (post hoc, correction to V298 and V304 readings: C's extra TTC events are on the merge lanes only; V304 stands).

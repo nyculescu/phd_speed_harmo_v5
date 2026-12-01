@@ -1,0 +1,11 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/semantics__sem5.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+X1 f vs d rows identical on every non-config key: 200 of 200
+X1 baseline-v3 collisions total 0
+X1 rule/nc collisions {'os1_15_10': 1, 'copy': 0, 'p333': 0, 'z33133': 0, 'os1_10_0': 0, 'lr400_16_1': 0, 'lr1000_16_2': 0, 'lr1000_10_1': 1, 'a4400_10_1': 0, 'r4a1': 0, 'lr400_13_2': 0, 'os0_10_10': 0, 'nc': 1}
+X2 f vs d rows identical on every non-config key: 200 of 200
+X2 baseline-v3 collisions total 0
+X2 rule/nc collisions {'os1_15_10': 0, 'copy': 0, 'p333': 0, 'z33133': 0, 'os1_10_0': 1, 'lr400_16_1': 0, 'lr1000_16_2': 0, 'lr1000_10_1': 0, 'a4400_10_1': 0, 'r4a1': 0, 'lr400_13_2': 0, 'os0_10_10': 0, 'nc': 0}
+final_vs_chosen {'X1': [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]], 'X2': [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]}

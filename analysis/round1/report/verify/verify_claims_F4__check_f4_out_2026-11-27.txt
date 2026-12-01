@@ -1,0 +1,36 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F4__check_f4.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+X1 counts ['p333'] beside.severe_ok True T2 tuned 5
+ w0 sev3 paired med vs counts {'p333': -68.5} vs nc 0.0 b7 vs nc 1.0999999999999996
+ w1 sev3 paired med vs counts {'p333': -62.5} vs nc 4.5 b7 vs nc 0.8999999999999997
+ w2 sev3 paired med vs counts {'p333': -61.0} vs nc 9.0 b7 vs nc 0.7499999999999984
+ w3 sev3 paired med vs counts {'p333': -67.5} vs nc 5.5 b7 vs nc 0.9499999999999975
+ w4 sev3 paired med vs counts {'p333': -66.5} vs nc 8.5 b7 vs nc 0.9999999999999983
+ v3w arm vs nc sev3 eff95 (-9.1, -20.0, -1.8) med arm 94.7 med nc 87.0 paired med 7.9
+ v3w arm vs nc b3_step eff95 (-15.7, -18.5, -14.1) med arm 3649.5 med nc 3143.5 paired med 492.11
+ v3w arm vs nc b7_step eff95 (-25.7, -43.0, -9.7) med arm 4.0 med nc 3.0 paired med 0.77
+ v3w arm vs nc ttc_net eff95 (-24.4, -33.1, -15.4) med arm 1825.2 med nc 1435.5 paired med 350.5
+ v3w arm vs nc all_delay eff95 (28.0, 25.4, 30.6) med arm 227631.0 med nc 325288.8 paired med -91186.9
+ w0 vs nc sev3 eff95 (0.0, -21.8, 12.1) b3 (-15.7, -18.3, -10.5) b7 (-36.7, -53.3, -3.3)
+ w1 vs nc sev3 eff95 (-5.2, -21.3, 6.3) b3 (-18.8, -22.8, -15.1) b7 (-30.0, -53.3, -20.0)
+ w2 vs nc sev3 eff95 (-10.3, -19.0, 2.9) b3 (-15.6, -17.4, -13.6) b7 (-25.0, -51.7, 5.0)
+ w3 vs nc sev3 eff95 (-6.3, -18.4, -3.4) b3 (-14.0, -16.8, -12.1) b7 (-31.7, -51.7, -6.7)
+ w4 vs nc sev3 eff95 (-9.8, -25.9, -1.1) b3 (-18.6, -20.5, -13.1) b7 (-33.3, -48.3, -11.7)
+X2 counts ['p333', 'os1_15_10'] beside.severe_ok True T2 tuned 5
+ w0 sev3 paired med vs counts {'p333': -59.5, 'os1_15_10': -35.5} vs nc -15.5 b7 vs nc -0.10000000000000009
+ w1 sev3 paired med vs counts {'p333': -53.0, 'os1_15_10': -30.0} vs nc -11.0 b7 vs nc 0.050000000000000044
+ w2 sev3 paired med vs counts {'p333': -55.0, 'os1_15_10': -37.5} vs nc -20.5 b7 vs nc -2.220446049250313e-16
+ w3 sev3 paired med vs counts {'p333': -59.5, 'os1_15_10': -42.5} vs nc -18.5 b7 vs nc 0.30000000000000016
+ w4 sev3 paired med vs counts {'p333': -64.0, 'os1_15_10': -43.0} vs nc -21.5 b7 vs nc 0.2500000000000002
+ v3w arm vs nc sev3 eff95 (18.2, 9.1, 24.9) med arm 76.9 med nc 92.0 paired med -16.7
+ v3w arm vs nc b3_step eff95 (-4.8, -8.1, -0.9) med arm 3368.5 med nc 3210.4 paired med 155.56
+ v3w arm vs nc b7_step eff95 (-6.0, -26.6, 10.7) med arm 3.5 med nc 3.4 paired med 0.2
+ v3w arm vs nc ttc_net eff95 (-1.9, -7.1, 9.2) med arm 1504.2 med nc 1436.0 paired med 27.7
+ v3w arm vs nc all_delay eff95 (23.2, 20.5, 25.6) med arm 218702.4 med nc 279918.5 paired med -65034.06
+ w0 vs nc sev3 eff95 (16.8, 5.4, 23.9) b3 (-1.9, -6.2, 0.4) b7 (3.0, -20.9, 14.9)
+ w1 vs nc sev3 eff95 (12.0, 2.2, 23.9) b3 (-5.4, -9.1, 0.9) b7 (-1.5, -26.9, 14.9)
+ w2 vs nc sev3 eff95 (22.3, 12.5, 29.3) b3 (-3.3, -6.1, 2.8) b7 (0.0, -20.9, 20.9)
+ w3 vs nc sev3 eff95 (20.1, 13.0, 29.9) b3 (-2.0, -7.7, 2.7) b7 (-9.0, -22.4, 20.9)
+ w4 vs nc sev3 eff95 (23.4, 17.4, 33.2) b3 (-1.7, -9.5, 1.5) b7 (-7.5, -25.4, 16.4)
