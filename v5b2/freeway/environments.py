@@ -147,10 +147,21 @@ class MergeEnv(gym.Env):
         self.action_space = gym.spaces.Discrete(len(self.offsets)) if shared else gym.spaces.MultiDiscrete([len(self.offsets)] * K)
         self.observation_space = gym.spaces.Box(0.0, 1.0, shape=(R * 3 + K * 5 + 4,), dtype=np.float32)
 
+    health = None # the last closed run's health (runner.row_health)
+    health_outcome = ("H-R4",) # collisions are a result on this plant (ep["collisions"]), not a fault of the run
+    keep_failed_log = False # set by an evaluation: a run with a fatal health code keeps its SUMO log beside the route file
+    log_tag = "" # the evaluation job's name and level, so that two arms on one seed in one worker do not share a log name
+
     def _close(self) -> None:
         if self.sim is not None:
-            self.sim.close(drained=False)
-            for f in (self.rou, self.sim.stat_file, self.sim.log_file):
+            from v5b2.sim.runner import row_health
+            self.health = row_health(self.sim.close(drained=False), self.health_outcome)
+            log = self.sim.log_file
+            if self.keep_failed_log and self.health["fatal"] and log.exists():
+                kept = self.rou.with_name(self.rou.name.replace(".rou.xml", f"_{self.log_tag}.sumo.log" if self.log_tag else ".sumo.log"))
+                log.replace(kept)
+                self.health["log"] = str(kept) # only a failed run's health carries a path
+            for f in (self.rou, self.sim.stat_file, log):
                 f.unlink(missing_ok=True)
             self.sim = None
 

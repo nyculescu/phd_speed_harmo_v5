@@ -1,21 +1,21 @@
-# Port: claude/vsl-lab-core@2a79e5e vsl_lab/sim/runner.py; change: SUMO_BIN import path only (tripinfo output is passed via extra_args by v5b2/sim/episode.py).
+# Port: claude/vsl-lab-core@2a79e5e vsl_lab/sim/runner.py; SUMO_BIN import path changed (tripinfo output is passed via extra_args by v5b2/bottleneck/episode.py).
 """libsumo runner with built-in health monitoring (roadmap §4).
 
 One simulation per process. Counters are accumulated every simulation step because libsumo's
 get*Number() calls report the *last step only*.
 
 Health levels: PASS / WARN / FAIL. Nothing is dropped silently: every issue is recorded with a code.
-  H-R1  vehicle conservation (exact identities, every checkpoint)
-  H-R2  insertion backlog (pending vehicles, max insertion delay)
-  H-R3  teleports
-  H-R4  collisions, emergency stops
-  H-R5  long-waiting (possibly stuck) vehicles
-  H-R6  numerics (checked by envs)
-  H-R7  actuator / signal state assertions (callables registered by the controller or job)
-  H-E1  drain (network and origin queue empty at the end)
-  H-E2  arrivals == generated, per route, after drain
-  H-E3  SUMO --statistic-output totals agree with the runner's counters
-  H-E4  SUMO log: Error -> FAIL; warnings counted by category
+- H-R1 vehicle conservation (exact identities, every checkpoint)
+- H-R2 insertion backlog (pending vehicles, max insertion delay)
+- H-R3 teleports
+- H-R4 collisions; H-R4e emergency stops (a warning)
+- H-R5 long-waiting (possibly stuck) vehicles, counted at the checkpoints (stuck_max, stuck_end)
+- H-R6 numerics (checked by envs)
+- H-R7 actuator / signal state assertions (callables registered by the controller or job)
+- H-E1 drain (network and origin queue empty at the end)
+- H-E2 arrivals == generated, per route, after drain
+- H-E3 SUMO --statistic-output totals agree with the runner's counters (vehicles, teleports, collisions, emergency stops) and the log (emergency braking)
+- H-E4 SUMO log: Error or a missing log -> FAIL; warnings counted by category
 """
 from __future__ import annotations
 
@@ -54,7 +54,11 @@ class Health:
             by_code[code]["n"] += 1
             if LEVELS[lvl] > LEVELS[by_code[code]["level"]]:
                 by_code[code]["level"] = lvl
-        return {"status": self.status, "by_code": by_code, "first_issues": self.issues[:20]}
+        first_fail = {}
+        for i in self.issues:
+            if i[0] == "FAIL":
+                first_fail.setdefault(i[1], i)
+        return {"status": self.status, "by_code": by_code, "first_issues": self.issues[:20], "first_fail": list(first_fail.values())}
 
 
 class SumoSim:
@@ -74,7 +78,9 @@ class SumoSim:
         self.backlog_warn_s = backlog_warn_s
         self.bin_s = bin_s
         self.demand = demand
-        self._dep_times = demand.depart_times
+        # A FleetDemand's route file is written from its vehicle objects (by_id holds them); a burst re-times them after its `vehicles` list was built.
+        self._by_id = getattr(demand, "by_id", {})
+        self._dep_times = sorted(self._depart(d, vid) for d, vid, *_ in demand.vehicles) if self._by_id else demand.depart_times
         self._total = len(self._dep_times)
         self._route_counts = demand.counts_by_route()
         self.health = Health()
@@ -94,6 +100,7 @@ class SumoSim:
         self._pending_since = {}   # vid -> first sim time seen pending
         self.max_insert_delay = 0.0
         self.identity_mode = None  # calibrated teleport handling for identity I2
+        self.stuck_max = self.stuck_end = 0 # vehicles waiting longer than stuck_wait_s: most at any checkpoint, and at the last one
 
     # ---------------------------------------------------------------- lifecycle
     def start(self) -> None:
@@ -159,9 +166,14 @@ class SumoSim:
         for dep, vid, rid, _ in self.demand.vehicles:
             a = self.arrival_t.get(vid, tc)
             o = out.setdefault(rid, [0.0, 0])
-            o[0] += a - dep
+            o[0] += a - self._depart(dep, vid)
             o[1] += 1
         return {r: {"mean_s": v[0] / max(v[1], 1), "n": v[1]} for r, v in out.items()}
+
+    def _depart(self, dep: float, vid: str) -> float:
+        """The departure SUMO is given: the vehicle's own time where the demand keeps the vehicle, else the listed one."""
+        v = self._by_id.get(vid)
+        return dep if v is None else v.depart
 
     def due(self, t: float) -> int:
         """Vehicles SUMO must have processed by time t: depart < t. A vehicle with depart == t is inserted
@@ -208,6 +220,7 @@ class SumoSim:
         for vid in ls.vehicle.getIDList():
             if ls.vehicle.getWaitingTime(vid) > self.stuck_wait_s:
                 n_long += 1
+        self.stuck_max, self.stuck_end = max(self.stuck_max, n_long), n_long
         if n_long:
             self.health.add("WARN", "H-R5", t, f"{n_long} vehicles waiting > {self.stuck_wait_s:.0f} s")
         for fn in self.asserts:
@@ -236,6 +249,7 @@ class SumoSim:
         npend = len(ls.simulation.getPendingVehicles())
         ids = self.checkpoint(running, npend)
         t_end = self.t
+        ttt = ls.simulation.getOption("time-to-teleport") # read back from SUMO: a value of 0 or less means teleporting is off
         ls.close()
         self._started = False
         wall = time.time() - self._wall0
@@ -254,9 +268,18 @@ class SumoSim:
                 self.health.add("FAIL", "H-E3", t_end, f"statistic loaded {stats['loaded']} != {self._total}")
             if stats.get("teleports") is not None and stats["teleports"] != self.tele_start:
                 self.health.add("FAIL", "H-E3", t_end, f"statistic teleports {stats['teleports']} != {self.tele_start}")
+            # SUMO counts a collision once; libsumo reports it for both vehicles, which is what self.collisions sums
+            if stats.get("collisions") is not None and 2 * stats["collisions"] != self.collisions:
+                self.health.add("FAIL", "H-E3", t_end, f"statistic collisions {stats['collisions']} x 2 != {self.collisions}")
+            if stats.get("emergencyStops") is not None and stats["emergencyStops"] != self.estops:
+                self.health.add("FAIL", "H-E3", t_end, f"statistic emergencyStops {stats['emergencyStops']} != {self.estops}")
         else:
             self.health.add("WARN", "H-E3", t_end, "statistic-output missing or unreadable")
-        warn_cats, n_err = self._parse_log()
+        warn_cats, n_err, n_brake = self._parse_log()
+        if "_log_missing" in warn_cats:
+            self.health.add("FAIL", "H-E4", t_end, "SUMO log missing or unreadable: errors could not be counted")
+        elif stats.get("emergencyBraking") is not None and stats["emergencyBraking"] != n_brake: # SUMO writes one warning per count
+            self.health.add("FAIL", "H-E3", t_end, f"statistic emergencyBraking {stats['emergencyBraking']} != {n_brake} log warnings")
         if n_err:
             self.health.add("FAIL", "H-E4", t_end, f"{n_err} SUMO errors in log")
         n_eb = sum(v for k, v in warn_cats.items() if "emergency braking" in k)
@@ -272,6 +295,7 @@ class SumoSim:
             "identities_end": ids, "sumo_stats": stats, "sumo_warning_categories": warn_cats,
             "arrivals_bins": {str(k): v for k, v in sorted(self.arrivals_bins.items())}, "bin_s": self.bin_s,
             "drained": drained, "health": self.health.summary(),
+            "stuck_max": self.stuck_max, "stuck_end": self.stuck_end, "sumo_errors": n_err, "time_to_teleport": ttt,
         }
         out["hash"] = self.result_hash(out)
         return out
@@ -305,19 +329,34 @@ class SumoSim:
         return out
 
     def _parse_log(self):
-        cats, n_err = {}, 0
+        """Warning categories (the 25 most frequent), the number of Error lines, and the exact number of emergency-braking warnings."""
+        cats, n_err, n_brake = {}, 0, 0
         try:
             text = self.log_file.read_text(errors="replace").splitlines()
         except Exception:
-            return {"_log_missing": 1}, 0
+            return {"_log_missing": 1}, 0, 0
         for line in text:
             if line.startswith("Error"):
                 n_err += 1
             elif line.startswith("Warning"):
+                n_brake += "performs emergency braking" in line
                 key = re.sub(r"'[^']*'", "'*'", line)
                 key = re.sub(r"[-+]?\d+(\.\d+)?", "#", key)[:120]
                 cats[key] = cats.get(key, 0) + 1
-        return dict(sorted(cats.items(), key=lambda kv: -kv[1])[:25]), n_err
+        return dict(sorted(cats.items(), key=lambda kv: -kv[1])[:25]), n_err, n_brake
+
+
+def row_health(res: dict, outcome: tuple = ()) -> dict:
+    """close()'s result as a field for a result row. It holds no wall time, process id or path, so two runs of one job compare
+    equal. `outcome` names the FAIL codes that are a result on the caller's plant; every other FAIL code is `fatal`.
+    Stuck counts are read at the checkpoints only (every checkpoint_s, and at the end)."""
+    h = res["health"]
+    fail = sorted(c for c, v in h["by_code"].items() if v["level"] == "FAIL")
+    return {"status": h["status"], "codes": {c: [h["by_code"][c]["level"], h["by_code"][c]["n"]] for c in sorted(h["by_code"])},
+            "fatal": [c for c in fail if c not in outcome], "first_fail": [list(i) for i in h["first_fail"]],
+            "identities_end": res["identities_end"], "sumo_errors": res["sumo_errors"], "sumo_stats": res["sumo_stats"],
+            "teleports_step": res["teleports"], "time_to_teleport": res["time_to_teleport"],
+            "stuck_max": res["stuck_max"], "stuck_end": res["stuck_end"]}
 
 
 def outflow_vph(out: dict, t0: float, t1: float) -> float:

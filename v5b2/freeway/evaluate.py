@@ -4,6 +4,10 @@ plus road; plus drivers); C the best of each family on more seeds; D each family
 demand ladder. The author picks from D; a frozen plant is then checked on unused seeds.
 
 Usage: python -m v5b2.freeway.evaluate stages --out DIR --workers 28
+
+A row's last field, `health`, is a check of the run, not a traffic value: the runner's checks at the end of the run (sim/runner.py
+`row_health`). `health.fatal` lists the FAIL codes other than H-R4 (collisions, which this plant measures); `matrix` refuses a row
+that has any.
 """
 from __future__ import annotations
 
@@ -11,6 +15,7 @@ import argparse
 import hashlib
 import json
 import multiprocessing as mp
+import re
 import sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -83,6 +88,10 @@ def geometry_guard(c: dict, kw: dict) -> None:
         raise ValueError(f"controller {sorted(kind)} reads 300-m geometry; not allowed with accel_len/accel2_len {c.get('accel_len')}/{c.get('accel2_len')}")
 
 
+def log_tag(name: str, q: float) -> str:
+    return re.sub(r"[^A-Za-z0-9._+-]+", "-", f"{name}_{q:g}")
+
+
 def run_one(a: tuple) -> dict:
     name, c, q, seed, rd = a
     import libsumo as ls
@@ -98,6 +107,8 @@ def run_one(a: tuple) -> dict:
         kw |= act_env(ctrl["pts"][-1] if "pts" in ctrl else ctrl["switch"]["pt"])
     geometry_guard(c, kw)
     env = be.make(alks_asl=0.5, ref_delay=True, share=c.get("share", 0.5), levels=(q,), run_dir=rd, seeds=[seed], report_net=True, plant=to_plant(c), ramp=c.get("ramp"), **kw)
+    env.keep_failed_log = True
+    env.log_tag = log_tag(name, q)
     rule = be.CavRule(ctrl["cav_rule"], speed=ctrl.get("speed", 0)) if "cav_rule" in ctrl else None
     if "local_rule" in ctrl:
         rule = be.LocalRule(env, **ctrl["local_rule"])
@@ -543,7 +554,20 @@ def run_one(a: tuple) -> dict:
     row |= mrow
     if vv is not None:
         row |= vv.finish(f"{name.replace('|', '__')}__{q:.0f}__{seed}")
+    return with_health(row, env)
+
+
+def with_health(row: dict, env) -> dict:
+    """The row with the closed run's health as its last field."""
+    if env.health is None:
+        raise RuntimeError(f"{row['name']} {row['seed']}: the run was closed without a health result")
+    row["health"] = env.health
     return row
+
+
+def health_fatal(row: dict) -> list:
+    """The FAIL codes that make a row unusable. A row written before rows carried `health` has none to read."""
+    return list(row["health"]["fatal"]) if "health" in row else []
 
 
 def matrix(cfgs: dict, levels: tuple, seeds, f: Path, workers: int, rd: str) -> list:
@@ -561,6 +585,12 @@ def matrix(cfgs: dict, levels: tuple, seeds, f: Path, workers: int, rd: str) -> 
             except Exception as x:     # keep the batch's other rows; the name is logged at once
                 failed.append(futs[fut][0])
                 print("FAILED", futs[fut][0], futs[fut][2], futs[fut][3], repr(x)[:300], flush=True)
+                continue
+            if bad := health_fatal(row): # kept apart, so the rows file holds usable rows only and a resume runs the job again
+                failed.append(row["name"])
+                print("HEALTH FAIL", row["name"], row["q"], row["seed"], bad, row["health"]["first_fail"], "SUMO log:", row["health"].get("log"), flush=True)
+                with f.with_name(f.name + ".health_fail").open("a") as h: # not *.jsonl: readers glob that for rows
+                    h.write(json.dumps(row) + "\n")
                 continue
             w.write(json.dumps(row) + "\n")
             w.flush()
