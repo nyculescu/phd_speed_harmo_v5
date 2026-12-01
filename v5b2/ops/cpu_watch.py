@@ -63,8 +63,8 @@ def main(argv=None) -> int:
     ap.add_argument("--unit", required=True)
     ap.add_argument("--cpu-limit", type=float, help="lower than the 0.90 default, e.g. for quiet nights")
     a = ap.parse_args(argv)
-    g = ComputeGuard(overrides={"cpu_limit": a.cpu_limit} if a.cpu_limit else None)
-    paused = [p for p in jobs(a.pattern) if _stopped(p)]     # adopt jobs a previous guard left paused
+    g = ComputeGuard(overrides={"cpu_limit": a.cpu_limit} if a.cpu_limit is not None else None)
+    paused = [p for p in jobs(a.pattern) if _stopped(p)] # adopt jobs a previous guard left paused
     signal.signal(signal.SIGTERM, _stop)
     try:
         while True:
