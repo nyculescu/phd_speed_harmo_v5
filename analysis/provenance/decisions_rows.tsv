@@ -1,9 +1,9 @@
 # file: docs/local/decisions.md
 # state on 2026-12-01, not proof of when a row was written
-# sha256: 9a75301ab365b7215e63d6ea57fdcc6c65e596f31a113467db3d10305e759618
-# bytes: 744216
-# lines: 797
-# last row: V776
+# sha256: dee7f0bc5591fbd5c3dfd84e501d1514636c04ed5953d74df9fba598231603fe
+# bytes: 745445
+# lines: 798
+# last row: V777
 # lines 1-567 (through V546) equal v5b1-final:docs/record/decisions.md (b9a8707 2026-11-16T14:10:44-07:00); later rows have no git timestamp
 # rows dated 2026-12-01 may still be edited on that day; tests/test_provenance.py checks the earlier ones
 # line	row	date	sha256 of the line
@@ -804,3 +804,4 @@
 795	V774	2026-12-01	77dac4373684c6c08175360b1e301a9964385e079db91b83a0b0e3e66a99b997
 796	V775	2026-12-01	7ad35cb811275c8cef79d8595107365430f2783eaf13173322ff3b30b2133486
 797	V776	2026-12-01	2804c92d7a2c5f673da5ba3b953ad22c81fb706364662011d3fcc32fecb44af4
+798	V777	2026-12-01	c4433cb25550bac41514ce099f9e8e25d184804f85a4a6ccc21ea02900aa120e
