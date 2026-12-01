@@ -291,7 +291,7 @@ def tune(p: dict) -> None:
 
 
 def build_net(cfg: pl.Config) -> Path:
-    """The p1c geometry (or the V190 on-ramp corridor) with a 100 km/h limit on every edge (V156)."""
+    """The bottleneck plant's geometry (or the V190 on-ramp corridor) with a 100 km/h limit on every edge (V156)."""
     if cfg.geom in corridor.NETS:
         return corridor.build(LIMIT, cfg.geom, ACCEL_LEN, ACCEL2_LEN)
     if cfg.geom in corridor.STRAIGHT:
@@ -307,7 +307,7 @@ def loop_ids(geom: str) -> dict:
 
 
 def all_green(geom: str) -> None:
-    """No control: the p1c mainline signal or the V190 ramp meter stays green."""
+    """No control: the bottleneck plant's mainline signal or the V190 ramp meter stays green."""
     import libsumo as ls
     for tls in ls.trafficlight.getIDList():
         if geom in corridor.NETS or tls == pl.TLS_ID:
@@ -324,7 +324,7 @@ def routes(geom: str) -> dict:
 
 
 class FleetDemand:
-    """Poisson arrivals as in p1c (same rng(seed) arrival stream), with the sampled fleet; interface-compatible with
+    """Poisson arrivals as in bottleneck.plant.Demand (same rng(seed) arrival stream), with the sampled fleet; interface-compatible with
     v5b2/sim/runner.SumoSim."""
 
     def __init__(self, seed: int, profile: list, cfg: pl.Config):
@@ -351,7 +351,12 @@ class FleetDemand:
             if r == "ramp" and RAMP_LC_ASSERTIVE is not None:
                 v.lc = {"lcAssertive": RAMP_LC_ASSERTIVE}
         self.by_id = {v.vid: v for v in self.veh}
-        self.vehicles = [(v.depart, v.vid, r, f"t.{v.vid}") for v, r in zip(self.veh, self.route_of)]
+
+    @property
+    def vehicles(self) -> list:
+        """(depart, id, route, vType) from the vehicle objects the route file is written from, so a burst that re-times and
+        re-sorts them is seen here too."""
+        return [(v.depart, v.vid, r, f"t.{v.vid}") for v, r in zip(self.veh, self.route_of)]
 
     @property
     def depart_times(self) -> list:

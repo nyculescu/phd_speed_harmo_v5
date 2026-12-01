@@ -11,12 +11,12 @@ from v5b2.freeway import environments as be
 
 ZONES = (("1", "2"), ("3a", "3"), ("4a", "4", "5"))     # before merge 1, between the merges, after merge 2
 RAMP_ROADS = (("r", "rj"), ("r2", "rj2"))
-QUEUE_V = 1.0     # m/s, as measure.QUEUE_V
+QUEUE_V = 1.0 # m/s, as measures.QUEUE_V
 RULE_KEYS = ("cav_rule", "local_rule", "pattern", "adaptive_4a", "own_state", "road_levels", "zone_own_state")
 
 
 def build_rule(env, ctrl: dict, fix: bool):
-    """A member rule from its controller dict, exactly as plant_sweep.run_one builds the same key."""
+    """A member rule from its controller dict, exactly as evaluate.run_one builds the same key."""
     k = [x for x in RULE_KEYS if x in ctrl]
     if len(k) != 1:
         raise ValueError(f"a member rule needs exactly one of {RULE_KEYS}: {ctrl}")
@@ -142,7 +142,7 @@ class MpcF:
             if ck["n_act"] != self.n_act:
                 raise ValueError("model and action list differ")
             self.mu, self.sd = np.asarray(ck["mu"], np.float32), np.asarray(ck["sd"], np.float32)
-            self.model = Net(len(self.mu)).m     # not "net": measure.policy_probs reads rule.net as a learned policy
+            self.model = Net(len(self.mu)).m # not "net": measures.policy_probs reads rule.net as a learned policy
             self.model.load_state_dict(ck["state"])
             self.model.eval()
             self.torch = torch

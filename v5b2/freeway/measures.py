@@ -15,9 +15,17 @@ import numpy as np
 CLASSES = ("car", "alks", "truck")
 V_BIN, V_N = 5.0, 30     # km/h; the last bin holds 145 km/h and above
 A_MIN, A_BIN, A_N = -10.0, 0.5, 30     # m/s²: bins from -10 to +5; values outside go to the end bins
-PEAK_EDGES = (-3.0, -3.5, -4.0, -4.5, -5.0, -6.0, -7.0, -8.0, -9.0, -100.0)     # braking event peak decelerations, m/s²
+# Braking event peak decelerations, m/s². Three edges are caps that many peaks sit on exactly: -4.5 (the cars' and ALKS'
+# service decel), -4.0 (the trucks') and -9.0 (the ALKS emergency decel); rounding decides which bin such a peak falls in.
+PEAK_EDGES = (-3.0, -3.5, -4.0, -4.5, -5.0, -6.0, -7.0, -8.0, -9.0, -100.0)
 DUR_EDGES = (0.0, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 1e9)     # braking event durations, s
-BRAKE = -3.0     # m/s², as b3_step
+# m/s², as b3_step. An event is a run of steps at or below it; one step above closes it, so easing for a single step makes two
+# events (m_split1_ counts them).
+BRAKE = -3.0
+# Braking for a lower limit ahead peaks at the cap + 0.01 up to rounding, so only the CAP_TOL_WIDE class is rounding-proof
+# under a slowdown.
+CAPS = {"car": (4.5,), "alks": (4.5,), "truck": (4.5, 4.0)}
+CAP_TOL, CAP_TOL_WIDE = 0.01, 0.05
 CASCADE_S = 3.0     # a follower's braking event that starts within this many seconds after its leader's started
 ST_DT, ST_DX = 10.0, 50.0     # space-time cells: 10 s by 50 m along the mainline, all lanes pooled
 MAIN, RAMPS = "main", {"ramp1": ("r", "rj"), "ramp2": ("r2", "rj2")}
@@ -37,6 +45,12 @@ ROBUST_BIN = {"car": 2, "alks": 2, "truck": 1}     # first PEAK_EDGES bin of a r
 TTC_S, LC_WINDOW = 3.0, 5.0     # s: close-following threshold; a sample within this many seconds after a lane change of either vehicle
 STUCK_V, STUCK_S, STUCK_LEAD_M = 0.1, 300, 50.0     # a vehicle below STUCK_V for STUCK_S s, not behind a stopped leader within STUCK_LEAD_M
 CONG_KM, CONG_RUN_S = 0.3, 300.0     # G1b: a congested length of at least 0.3 km for at least 5 minutes
+
+
+def cap_keys() -> list:
+    """Row keys of the cap classes: m_reach45_car (reaches the cap), m_beyond45_car and m_beyondw45_car (beyond it at CAP_TOL and
+    at CAP_TOL_WIDE), and so on per class and cap."""
+    return [f"m_{k}{cap * 10:.0f}_{c}" for c, caps in CAPS.items() for cap in caps for k in ("reach", "beyond", "beyondw")]
 
 
 def policy_probs(rule, o) -> dict:
@@ -106,6 +120,12 @@ class Measure:
         self.a2 = defaultdict(float)     # sum of a² per vehicle-step
         self.n = defaultdict(int)     # vehicle-steps
         self.ev = {}     # vehicle -> [start time, peak, last braking step] of an open braking event
+        self.cap_ev = {k: 0 for k in cap_keys()} # events by cap class (CAPS)
+        self.last_end = {} # vehicle -> last braking step of its latest closed event
+        self.split1 = defaultdict(int) # events that start one step above BRAKE after the vehicle's previous event
+        self.prev_a = {} # vehicle -> acceleration at its previous step after the warm-up
+        self.jerk = defaultdict(float) # sum of |a - a_prev| / dt over step pairs, m/s³
+        self.jerk_n = defaultdict(int) # step pairs
         self.started = {}     # vehicle -> start time of its latest braking event
         self.peak = {c: np.zeros(len(PEAK_EDGES) - 1, np.int64) for c in CLASSES}
         self.dur = {c: np.zeros(len(DUR_EDGES) - 1, np.int64) for c in CLASSES}
@@ -148,6 +168,7 @@ class Measure:
         self.robust_road = defaultdict(lambda: defaultdict(int))     # road group -> period -> robust braking events, by peak place
         self.ge45_road = defaultdict(int)     # C1: road group -> events with a peak at or beyond -4.5 m/s² (events_ge45), by peak place
         self.brk = []     # per braking event: class, peak, duration, time, road group, lane position of the peak
+        self.brk_vid, self.brk_t0 = [], [] # per braking event, in brk's order: vehicle id, start time
         self.lc_t = {}     # vehicle -> time of its latest lane change (road-lane index, across roads)
         self.rl = {}     # vehicle -> (road, road lane index)
         self.ttc_all = self.ttc_lc = 0
@@ -171,11 +192,18 @@ class Measure:
         self.dist[c] += s * self.dt
         self.a2[c] += a * a
         self.n[c] += 1
+        pa = self.prev_a.get(v)
+        if pa is not None:
+            self.jerk[c] += abs(a - pa) / self.dt
+            self.jerk_n[c] += 1
+        self.prev_a[v] = a
         e = self.ev.get(v)
         if a <= BRAKE:
             if e is None or a < e[1]:
                 place = (t, ls.vehicle.getRoadID(v), ls.vehicle.getLanePosition(v))
             if e is None:
+                if abs(t - self.last_end.get(v, -1e9) - 2.0 * self.dt) < 1e-6:
+                    self.split1[c] += 1
                 self.ev[v] = [t, a, t, place]
                 lead = ls.vehicle.getLeader(v, 200.0)
                 if lead and lead[0]:
@@ -201,6 +229,14 @@ class Measure:
         if b >= 3:     # the bins summary() counts as events_ge45
             self.ge45_road[g] += 1
         self.brk.append((CLASSES.index(c), pk, d, tp, g, x))
+        self.brk_vid.append(v)
+        self.brk_t0.append(t0)
+        self.last_end[v] = t1
+        for cap in CAPS[c]:
+            k = f"{cap * 10:.0f}_{c}"
+            self.cap_ev[f"m_reach{k}"] += pk <= -round(cap - CAP_TOL, 9)
+            self.cap_ev[f"m_beyond{k}"] += pk < -round(cap + CAP_TOL, 9)
+            self.cap_ev[f"m_beyondw{k}"] += pk < -round(cap + CAP_TOL_WIDE, 9)
         self.peak[c][b] += 1
         self.dur[c][bin_of(d, DUR_EDGES)] += 1
         self.events[c] += 1
@@ -273,7 +309,7 @@ class Measure:
             ei, li = lane.rsplit("_", 1)
             rl = (road, int(li) - 1 if ei in ("3a", "4a") else int(li))
             prl = self.rl.get(v)
-            if prl is not None and prl[1] != rl[1]:     # road-lane index across roads, as plant_sweep's lane_t
+            if prl is not None and prl[1] != rl[1]: # road-lane index across roads, as evaluate.run_one's lane_t
                 self.lc_t[v] = t
             self.rl[v] = rl
             prev = self.road.get(v)
@@ -357,6 +393,9 @@ class Measure:
             row[f"m_events_{c}"] = self.events[c]
             row[f"m_event_s_{c}"] = self.event_s[c]
             row[f"m_cascade_{c}"] = self.cascade[c]
+            row[f"m_split1_{c}"] = self.split1[c]
+            row[f"m_jerk_{c}"], row[f"m_jerk_n_{c}"] = self.jerk[c], self.jerk_n[c]
+        row |= {k: int(x) for k, x in self.cap_ev.items()}
         for mg in MERGES:
             row[f"m_mergepos_{mg}"] = self.merge_pos[mg].tolist()
         if self.cav:
@@ -398,6 +437,8 @@ class Measure:
             if self.brk:
                 side["brk"] = np.array([(c, pk, d, tp, x) for c, pk, d, tp, _, x in self.brk], np.float32)     # class, peak, duration, time, position
                 side["brk_road"] = np.array([g for *_, g, _ in self.brk])
+                side["brk_vid"] = np.array(self.brk_vid)
+                side["brk_t0"] = np.array(self.brk_t0, np.float64)
             if self.cav and self.dec:
                 ids = sorted(set(self.dec) | set(self.veh_s))
                 side["dec_ids"] = np.array(ids)

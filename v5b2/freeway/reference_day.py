@@ -48,16 +48,20 @@ LEADER_RANGE = 200.0
 DRAIN_CAP = 7200.0
 
 
-ANALYSIS_ONLY = {"e1.py", "e1_analysis.py", "alks_trace.py", "meter_trace.py", "meter_variant.py"}
+CODE_DIRS = ("sim", "freeway", "bottleneck") # every v5b2 package a reference day or bind check imports from
 
 
-def code_id() -> str:
-    """Hash of the simulation code a run used (v5b2/sim, d2, fleet, p1c sources, without the analysis-only modules), so
-    a resume refuses runs from other code (V234)."""
-    root = Path(__file__).resolve().parents[1]
+def code_id(root: Path | None = None) -> str:
+    """Hash of the simulation code a run used (every source of v5b2/sim, freeway and bottleneck, path and bytes), so a resume
+    can refuse runs from other code (V234). Raises if a package holds no source, so a rename cannot leave an empty hash."""
+    root = Path(__file__).resolve().parents[1] if root is None else Path(root)
     h = hashlib.sha1()
-    for p in sorted(x for d in ("d1", "d2", "fleet", "p1c") for x in (root / d).glob("*.py") if x.name not in ANALYSIS_ONLY):
-        h.update(p.name.encode() + p.read_bytes())
+    for d in CODE_DIRS:
+        files = sorted((root / d).glob("*.py"))
+        if not files:
+            raise RuntimeError(f"code_id: no source in {root / d}; the hash would not cover the code that ran")
+        for p in files:
+            h.update(p.relative_to(root).as_posix().encode() + b"\0" + p.read_bytes())
     return h.hexdigest()[:12]
 
 

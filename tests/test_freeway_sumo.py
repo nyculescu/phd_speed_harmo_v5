@@ -35,8 +35,10 @@ PROBE = textwrap.dedent("""
 def _trace(tmp_path, gains, name):
     script = tmp_path / "probe.py"
     script.write_text(PROBE)
-    r = subprocess.run([PYTHON_BIN, str(script), str(tmp_path / f"{name}.rou.xml"), json.dumps(gains)],
-                       env=clean_sumo_env(), capture_output=True, text=True, timeout=120)
+    # The probe builds its network through the cache; keep it out of the stored runs folder.
+    env = clean_sumo_env() | {"V5B1_RUNS": str(tmp_path / "runs")}
+    cmd = [PYTHON_BIN, str(script), str(tmp_path / f"{name}.rou.xml"), json.dumps(gains)]
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr[-2000:]
     return json.loads(r.stdout.strip().splitlines()[-1])
 

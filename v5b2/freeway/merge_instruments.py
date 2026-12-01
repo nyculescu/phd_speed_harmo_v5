@@ -17,7 +17,7 @@ NOT_MAIN_LANES = set(ACC)
 RAMP_ROADS = {"r", "rj", "r2", "rj2"}
 FEED = {"3a_0": ("r_0", "rj_0", "3a_0"), "4a_0": ("r2_0", "rj2_0", "4a_0")}
 HIST_S = 10.0
-TRAIN_LEN_OF = {"3a": 294.72, "4a": 294.72}     # as b_env.TRAIN_LEN
+TRAIN_LEN_OF = {"3a": 294.72, "4a": 294.72} # as environments.TRAIN_LEN
 FLAGS = ("vv_count", "vv_trace", "vv_log", "vv_meter", "vv_obs")
 
 
@@ -57,7 +57,7 @@ class VV:
         return "alks" if v in self.alks else "truck" if v in self.trucks else "car"
 
     def hit(self, t: float, v: str, lead: tuple, s: float, sl: float, gap: float, road: str) -> None:
-        """One counted 1-Hz sample of TTC below 3 s (plant_sweep conflicts(): follower v, leader lead[0], gap with minGap)."""
+        """One counted 1-Hz sample of TTC below 3 s (evaluate.run_one's conflicts(): follower v, leader lead[0], gap with minGap)."""
         if not self.count:
             return
         ls = self.ls
@@ -118,7 +118,7 @@ class VV:
         self.hist.pop(v, None)
 
     def second(self, t: float, lanes: set) -> None:
-        """At the moment plant_sweep counts end_stop/end_stop2: the same rule, per vehicle."""
+        """At the moment evaluate.run_one counts end_stop/end_stop2: the same rule, per vehicle."""
         if not self.log:
             return
         ls = self.ls

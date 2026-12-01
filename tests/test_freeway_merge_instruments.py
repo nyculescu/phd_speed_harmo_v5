@@ -8,12 +8,21 @@ import pytest
 
 from v5b2.freeway import environments as be, network as corridor, vehicles as fl, merge_instruments as vm
 from v5b2.freeway.evaluate import geometry_guard
+from v5b2.sim.paths import NET_CACHE
 
-E30_NET = "r2m3_096c8f0288"     # the cached 300-m net every E30 row ran on
+E30_NET = NET_CACHE / "r2m3_096c8f0288" # the cached 300-m net every E30 row ran on; its key predates the netconvert version
 
 
 def lane_lengths(d):
     return json.loads((d / "spec.json").read_text())["lane_lengths"]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def own_cache(tmp_path_factory):
+    """Builds go to a fresh cache, so the stored one under v5b1_runs is only read."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(corridor, "NET_CACHE", tmp_path_factory.mktemp("netcache"))
+        yield
 
 
 @pytest.fixture(scope="module")
@@ -21,8 +30,9 @@ def nets():
     return corridor.build(fl.LIMIT, corridor.R2M3), corridor.build(fl.LIMIT, corridor.R2M3, 600.0, 600.0)
 
 
+@pytest.mark.skipif(not (E30_NET / "net.xml").exists(), reason="the stored network cache is not on this machine")
 def test_300m_net_is_e30s(nets):
-    assert nets[0].name == E30_NET
+    assert lane_lengths(nets[0]) == lane_lengths(E30_NET)
 
 
 def test_600m_changes_only_the_acceleration_lanes(nets):

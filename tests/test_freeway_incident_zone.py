@@ -3,13 +3,14 @@ import pytest
 
 pytest.importorskip("libsumo")
 
-from v5b2.freeway import vehicles as fl, incident_zone as incident  # noqa: E402
+from v5b2.freeway import vehicles as fl, incident_zone as incident, network # noqa: E402
 
 
 @pytest.fixture
-def short(monkeypatch):
+def short(monkeypatch, tmp_path):
+    monkeypatch.setattr(network, "NET_CACHE", tmp_path / "netcache") # never the stored cache under V5B1_RUNS
     for k in ("SHARES", "HDV_TAU_SCALE", "HDV_ASL_SCALE", "INCIDENT_TAU_FACTOR"):
-        monkeypatch.setattr(fl, k, getattr(fl, k))      # run_one sets plant knobs; restore them afterwards
+        monkeypatch.setattr(fl, k, getattr(fl, k)) # run_one sets plant knobs; restore them afterwards
     monkeypatch.setattr(fl, "CAV_MODELS", dict(fl.CAV_MODELS))
     monkeypatch.setattr(incident, "WARM", 60.0)
     monkeypatch.setattr(incident, "HOLD", 180.0)

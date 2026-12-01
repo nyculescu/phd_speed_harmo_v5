@@ -38,7 +38,7 @@ CMD_SPEED, CMD_FOR, CMD_SETTLE = 20.0, 120.0, 5.0
 
 
 def loop_speed(ids: list) -> float | None:
-    """Vehicle-weighted mean speed over the loops; None when no vehicle passed (p1c's _mean counts an empty lane as 0)."""
+    """Vehicle-weighted mean speed over the loops; None when no vehicle passed (bottleneck.episode._mean counts an empty lane as 0)."""
     n = [ls.inductionloop.getLastIntervalVehicleNumber(i) for i in ids]
     if not sum(n):
         return None
