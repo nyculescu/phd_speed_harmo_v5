@@ -1,0 +1,96 @@
+{
+ "label": "post hoc, audit 2026-11-26, report-only",
+ "tolerance_m_s2": 0.01,
+ "runs_root": "/home/catalin/work/phd/v5b1_runs",
+ "code_sha256": {
+  "analysis/planb/read6.py": "9c8f25c070609528f0903e3e201dc118aef92220c91af49f91b44e9dabef4264",
+  "analysis/c1/read_c1.py": "b4a49b533bc8165bb2ad22293dd261d650e553200a5e412cada2649b711b1d93",
+  "analysis/c1/read_cf.py": "357c2dcb2bc448bbc06e0637839681bbff45665e8b2d5f8c1b4819870b7fce15",
+  "v5b2/freeway/evaluate.py": "b1c9b0da4c8e0aca15411a518248e00340106d0955ae167e30c32334061a827f",
+  "analysis/audit1/metrics.py": "b89f936b513f22a95a1410b7ac3c87ee5a030a013b7901cd24dbe8d727f59c75",
+  "analysis/v505/read_m2.py": "11251a43b930908e47942373b98a199cc2c0ee93a22d9d2b6c8445d73ab9ed6a",
+  "analysis/vv/read_vv.py": "d4430134c3452c346bb6ddea6f9731809689117e576de68602c8a2e30923718b",
+  "analysis/conf3/decide3.py": "dfde1d50b7ae2ef045d0323ba1091c9d0ac5dfd2465138f4196cbce3ece833ae",
+  "analysis/conf3/common.py": "2fb39034d6583fb24925931a4fc3721596fb494bf5a917afead1add55ac1656d"
+ },
+ "S": {
+  "runs": 240,
+  "arm": "no control",
+  "car": {
+   "vehicle_km": 1263456.4679836447,
+   "events": 908460,
+   "reach45": 461893,
+   "beyond45": 942,
+   "events_per_1000_km": 719.0275431094313,
+   "reach45_per_1000_km": 365.5788796088376,
+   "beyond45_per_1000_km": 0.7455737683652383,
+   "at_cap_events": 460951,
+   "at_cap_share_multiple_of_0.5_s": 0.04763413030886146,
+   "all_events_share_multiple_of_0.5_s": 0.047911850824472184
+  },
+  "alks": {
+   "vehicle_km": 1469974.9407177116,
+   "events": 416369,
+   "reach45": 228315,
+   "beyond45": 13423,
+   "events_per_1000_km": 283.24904627061795,
+   "reach45_per_1000_km": 155.31897427348372,
+   "beyond45_per_1000_km": 9.131448181998431,
+   "at_cap_events": 214892,
+   "at_cap_share_multiple_of_0.5_s": 0.9657967723321482,
+   "all_events_share_multiple_of_0.5_s": 0.9505462702554706
+  },
+  "truck": {
+   "vehicle_km": 221639.30011363656,
+   "events": 193687,
+   "reach45": 5,
+   "beyond45": 4,
+   "events_per_1000_km": 873.8838279163255,
+   "reach45_per_1000_km": 0.02255917609122774,
+   "beyond45_per_1000_km": 0.018047340872982192,
+   "at_cap_events": 1,
+   "at_cap_share_multiple_of_0.5_s": 0.0,
+   "all_events_share_multiple_of_0.5_s": 0.019536675151145922
+  }
+ },
+ "TRUCK": {
+  "runs": 240,
+  "arm": "no control",
+  "car": {
+   "vehicle_km": 1259253.5947370746,
+   "events": 863631,
+   "reach45": 456860,
+   "beyond45": 1451,
+   "events_per_1000_km": 685.8277027037764,
+   "reach45_per_1000_km": 362.8022202274435,
+   "beyond45_per_1000_km": 1.152269889134572,
+   "at_cap_events": 455409,
+   "at_cap_share_multiple_of_0.5_s": 0.048020570520125865,
+   "all_events_share_multiple_of_0.5_s": 0.04967862431987736
+  },
+  "alks": {
+   "vehicle_km": 1458806.2682778814,
+   "events": 432576,
+   "reach45": 225456,
+   "beyond45": 16061,
+   "events_per_1000_km": 296.52737954756344,
+   "reach45_per_1000_km": 154.548280263527,
+   "beyond45_per_1000_km": 11.009686720745988,
+   "at_cap_events": 209395,
+   "at_cap_share_multiple_of_0.5_s": 0.9574392893813128,
+   "all_events_share_multiple_of_0.5_s": 0.9433070720520788
+  },
+  "truck": {
+   "vehicle_km": 220094.09224845588,
+   "events": 190797,
+   "reach45": 4,
+   "beyond45": 4,
+   "events_per_1000_km": 866.8883296722771,
+   "reach45_per_1000_km": 0.018174045287342615,
+   "beyond45_per_1000_km": 0.018174045287342615,
+   "at_cap_events": 0,
+   "at_cap_share_multiple_of_0.5_s": null,
+   "all_events_share_multiple_of_0.5_s": 0.016944710870715998
+  }
+ }
+}

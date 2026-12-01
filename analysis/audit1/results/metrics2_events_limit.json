@@ -1,0 +1,362 @@
+{
+ "label": "post hoc, audit 2026-11-26, report-only",
+ "runs_root": "/home/catalin/work/phd/v5b1_runs",
+ "code_sha256": {
+  "analysis/audit1/metrics2.py": "8c71f3b82db22f633553c66d74a4c2cc1fdcbb4f789439ac5e1fbf41694c2304",
+  "analysis/audit1/metrics.py": "b89f936b513f22a95a1410b7ac3c87ee5a030a013b7901cd24dbe8d727f59c75",
+  "analysis/c1/read_c1.py": "b4a49b533bc8165bb2ad22293dd261d650e553200a5e412cada2649b711b1d93",
+  "analysis/planb/read6.py": "9c8f25c070609528f0903e3e201dc118aef92220c91af49f91b44e9dabef4264"
+ },
+ "source": "analysis/audit1/infer.py events_audit and sensitivity (wave 1); read here, not recomputed",
+ "forms": {
+  "registered": "median(d) >= -5 % or median(P - O) <= 5 per run; can fail only if median(P) > 5",
+  "C2a": "the same on means: -mean(P - O) / mean(O) >= -5 % or mean(P - O) <= 5 per run; can fail only if mean(P) > 5, which needs a run with more than 5 events",
+  "C2b": "one-sided 95 % bootstrap upper bound of mean(P - O) at most 0.10 events per run; tolerance borrowed from Plan B, where it was set for 240 seeds, and not registered for conf3, conf3b or rounds 1 and 2"
+ },
+ "studies": {
+  "conf3": {
+   "applications": 60,
+   "could_fail": 0,
+   "reg_fail": 0,
+   "a_fail": 0,
+   "b_fail": 42,
+   "b_fail_with_mean_diff_at_or_under_0": 14,
+   "n_seeds": 20,
+   "share_nonzero_policy": [
+    0.05,
+    0.15,
+    0.2
+   ],
+   "share_nonzero_opponent": [
+    0.05,
+    0.125,
+    0.2
+   ],
+   "applications_with_policy_median_0": 1.0,
+   "largest_mean_excess": 0.15,
+   "largest_ub95": 0.35,
+   "applications_with_mean_excess_above_0": 28,
+   "largest_count_in_a_run": 2.0,
+   "a_could_fail_at_most": 0,
+   "verdict_changes": {
+    "C2a": {
+     "fields": {},
+     "tuned_counts": {}
+    },
+    "C2b": {
+     "fields": {
+      "X2.tuned_won": [
+       true,
+       false
+      ]
+     },
+     "tuned_counts": {
+      "X1.tuned": [
+       3,
+       0
+      ],
+      "X2.tuned": [
+       4,
+       1
+      ]
+     }
+    }
+   },
+   "by_cell": {
+    "X1": {
+     "applications": 25,
+     "b_fail": 15,
+     "b_fail_with_mean_diff_at_or_under_0": 6
+    },
+    "X2": {
+     "applications": 35,
+     "b_fail": 27,
+     "b_fail_with_mean_diff_at_or_under_0": 8
+    }
+   },
+   "sha256": "52445ccdb310e296f125e673db6025dd27c2903f8f38e93bcfae81da476bf2d7"
+  },
+  "conf3b": {
+   "applications": 35,
+   "could_fail": 0,
+   "reg_fail": 0,
+   "a_fail": 0,
+   "b_fail": 20,
+   "b_fail_with_mean_diff_at_or_under_0": 6,
+   "n_seeds": 20,
+   "share_nonzero_policy": [
+    0.0,
+    0.1,
+    0.2
+   ],
+   "share_nonzero_opponent": [
+    0.05,
+    0.1,
+    0.25
+   ],
+   "applications_with_policy_median_0": 1.0,
+   "largest_mean_excess": 0.15,
+   "largest_ub95": 0.35,
+   "applications_with_mean_excess_above_0": 14,
+   "largest_count_in_a_run": 1.0,
+   "a_could_fail_at_most": 0,
+   "verdict_changes": {
+    "C2a": {
+     "fields": {},
+     "tuned_counts": {}
+    },
+    "C2b": {
+     "fields": {},
+     "tuned_counts": {
+      "X2.tuned": [
+       1,
+       0
+      ]
+     }
+    }
+   },
+   "by_cell": {
+    "X2": {
+     "applications": 35,
+     "b_fail": 20,
+     "b_fail_with_mean_diff_at_or_under_0": 6
+    }
+   },
+   "sha256": "589ca63b058fe3c9097067d0ac1edfa501eb90cad55c5f22feb2a2eb2baf28bc"
+  },
+  "round1": {
+   "applications": 90,
+   "could_fail": 0,
+   "reg_fail": 0,
+   "a_fail": 0,
+   "b_fail": 36,
+   "b_fail_with_mean_diff_at_or_under_0": 5,
+   "n_seeds": 40,
+   "share_nonzero_policy": [
+    0.025,
+    0.075,
+    0.225
+   ],
+   "share_nonzero_opponent": [
+    0.025,
+    0.1,
+    0.225
+   ],
+   "applications_with_policy_median_0": 1.0,
+   "largest_mean_excess": 0.175,
+   "largest_ub95": 0.325,
+   "applications_with_mean_excess_above_0": 36,
+   "largest_count_in_a_run": 2.0,
+   "a_could_fail_at_most": 0,
+   "verdict_changes": {
+    "C2a": {
+     "fields": {},
+     "tuned_counts": {}
+    },
+    "C2b": {
+     "fields": {
+      "X2.T2_won": [
+       true,
+       false
+      ]
+     },
+     "tuned_counts": {
+      "X1.T2_tuned": [
+       5,
+       4
+      ],
+      "X2.T2_tuned": [
+       5,
+       2
+      ]
+     }
+    }
+   },
+   "by_cell": {
+    "X1": {
+     "applications": 40,
+     "b_fail": 18,
+     "b_fail_with_mean_diff_at_or_under_0": 1
+    },
+    "X2": {
+     "applications": 50,
+     "b_fail": 18,
+     "b_fail_with_mean_diff_at_or_under_0": 4
+    }
+   },
+   "sha256": "cb8a7085a103f534f6ed0cbad863075d1d12c777bc4570feeba43a39d831fa5b"
+  },
+  "round2": {
+   "applications": 195,
+   "could_fail": 0,
+   "reg_fail": 0,
+   "a_fail": 0,
+   "b_fail": 72,
+   "b_fail_with_mean_diff_at_or_under_0": 28,
+   "n_seeds": 40,
+   "share_nonzero_policy": [
+    0.025,
+    0.1,
+    0.225
+   ],
+   "share_nonzero_opponent": [
+    0.05,
+    0.125,
+    0.2
+   ],
+   "applications_with_policy_median_0": 1.0,
+   "largest_mean_excess": 0.175,
+   "largest_ub95": 0.3,
+   "applications_with_mean_excess_above_0": 44,
+   "largest_count_in_a_run": 2.0,
+   "a_could_fail_at_most": 0,
+   "verdict_changes": {
+    "C2a": {
+     "fields": {},
+     "tuned_counts": {}
+    },
+    "C2b": {
+     "fields": {
+      "X1.closes": [
+       false,
+       true
+      ],
+      "sw.X1.T2_won": [
+       true,
+       false
+      ],
+      "tail.X1.T2_won": [
+       true,
+       false
+      ],
+      "v3w.X1.T2_won": [
+       true,
+       false
+      ]
+     },
+     "tuned_counts": {
+      "tail.X1.T2_tuned": [
+       5,
+       2
+      ],
+      "tail.X2.T2_tuned": [
+       3,
+       0
+      ],
+      "sw.X1.T2_tuned": [
+       5,
+       3
+      ],
+      "v3w.X1.T2_tuned": [
+       5,
+       2
+      ],
+      "v3w.X2.T2_tuned": [
+       2,
+       1
+      ]
+     }
+    }
+   },
+   "by_cell": {
+    "X1": {
+     "applications": 90,
+     "b_fail": 36,
+     "b_fail_with_mean_diff_at_or_under_0": 8
+    },
+    "X2": {
+     "applications": 105,
+     "b_fail": 36,
+     "b_fail_with_mean_diff_at_or_under_0": 20
+    }
+   },
+   "sha256": "74cad592d393f3611a60d9b01b1f93f33d5ae3859185cfcddc85b8b52c0bf9e6"
+  },
+  "s6": {
+   "applications": 115,
+   "could_fail": 0,
+   "reg_fail": 0,
+   "a_fail": 0,
+   "b_fail": 0,
+   "b_fail_with_mean_diff_at_or_under_0": 0,
+   "n_seeds": 240,
+   "share_nonzero_policy": [
+    0.06666666666666667,
+    0.08333333333333333,
+    0.10416666666666667
+   ],
+   "share_nonzero_opponent": [
+    0.0875,
+    0.10416666666666667,
+    0.1375
+   ],
+   "applications_with_policy_median_0": 1.0,
+   "largest_mean_excess": 0.025,
+   "largest_ub95": 0.075,
+   "applications_with_mean_excess_above_0": 16,
+   "largest_count_in_a_run": 2.0,
+   "a_could_fail_at_most": 0,
+   "verdict_changes": "no C2 variant in its sensitivity table",
+   "by_cell": null,
+   "sha256": "0f1545edf2689830232e665fa73acaddb89ac0cc79e35b2a81d2fe422fe4455b"
+  }
+ },
+ "registered_studies": {
+  "studies": [
+   "conf3",
+   "conf3b",
+   "round1",
+   "round2"
+  ],
+  "applications": 380,
+  "could_fail": 0,
+  "reg_fail": 0,
+  "a_could_fail_at_most": 0,
+  "a_fail": 0,
+  "b_fail": 170,
+  "b_fail_with_mean_diff_at_or_under_0": 53,
+  "applications_with_mean_excess_above_0": 122,
+  "largest_count_in_a_run": 2.0,
+  "share_nonzero_policy": [
+   0.0,
+   0.225
+  ],
+  "largest_mean_excess": 0.175,
+  "largest_ub95": 0.35,
+  "verdicts_changed_under": {
+   "C2a": {},
+   "C2b": {
+    "conf3": {
+     "X2.tuned_won": [
+      true,
+      false
+     ]
+    },
+    "round1": {
+     "X2.T2_won": [
+      true,
+      false
+     ]
+    },
+    "round2": {
+     "X1.closes": [
+      false,
+      true
+     ],
+     "sw.X1.T2_won": [
+      true,
+      false
+     ],
+     "tail.X1.T2_won": [
+      true,
+      false
+     ],
+     "v3w.X1.T2_won": [
+      true,
+      false
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,2746 @@
+{
+ "study": "cf",
+ "label": "post hoc, audit 2026-11-26",
+ "seeds": [
+  7489160,
+  7489639
+ ],
+ "n": 480,
+ "not_reproduced": {
+  "drain": "the per-arm drain part of the void check is read from the stored file"
+ },
+ "reproduction": {
+  "differs": {
+   "readings": [],
+   "competitors": [],
+   "chords": [],
+   "decision": [],
+   "p0": [],
+   "nulls": []
+  },
+  "ok": true,
+  "null_checks": 248
+ },
+ "C1_null": {
+  "checks": 248,
+  "bar": 0.019,
+  "per_seed_higher": 200,
+  "per_seed_lower": 42,
+  "mean_per_learner": 0.010823588709677421,
+  "mean_per_seed": 0.013039314516129035,
+  "max_per_learner": 0.016,
+  "max_per_seed": 0.017750000000000002,
+  "max_per_seed_check": "chord 3E-D_TRUCK~grid_a41000_10_2",
+  "mc_se_at_max": 0.0020877582175625607,
+  "above_bar_per_learner": [],
+  "above_bar_per_seed": [],
+  "failed_per_seed": [],
+  "re_estimated_per_seed": {},
+  "rates": {
+   "E 3E-D_TRUCK": [
+    0.01175,
+    0.0135
+   ],
+   "E 3ex2": [
+    0.0115,
+    0.01375
+   ],
+   "E MPC-F": [
+    0.009250000000000001,
+    0.01125
+   ],
+   "E grid_lr400_13_1": [
+    0.01075,
+    0.0115
+   ],
+   "E grid_os1_10_10": [
+    0.009000000000000001,
+    0.011
+   ],
+   "E grid_z31333": [
+    0.00875,
+    0.0115
+   ],
+   "E lr1000_10_1": [
+    0.0105,
+    0.0165
+   ],
+   "E lr1000_16_2": [
+    0.00875,
+    0.0115
+   ],
+   "E lr400_13_2": [
+    0.0125,
+    0.0115
+   ],
+   "E lr400_16_1": [
+    0.013250000000000001,
+    0.012750000000000001
+   ],
+   "E os0_10_10": [
+    0.01025,
+    0.01625
+   ],
+   "E os1_10_0": [
+    0.0115,
+    0.01325
+   ],
+   "E os1_15_10": [
+    0.01025,
+    0.014
+   ],
+   "E p333": [
+    0.00925,
+    0.0165
+   ],
+   "brake 3E-D_TRUCK": [
+    0.010499999999999999,
+    0.016
+   ],
+   "brake 3ex2": [
+    0.009,
+    0.011
+   ],
+   "brake MPC-F": [
+    0.0085,
+    0.013250000000000001
+   ],
+   "brake grid_lr400_13_1": [
+    0.0115,
+    0.01225
+   ],
+   "brake grid_os1_10_10": [
+    0.01175,
+    0.01125
+   ],
+   "brake grid_z31333": [
+    0.0115,
+    0.01225
+   ],
+   "brake lr1000_10_1": [
+    0.011,
+    0.015
+   ],
+   "brake lr1000_16_2": [
+    0.0125,
+    0.014
+   ],
+   "brake lr400_13_2": [
+    0.01075,
+    0.01325
+   ],
+   "brake lr400_16_1": [
+    0.011,
+    0.01175
+   ],
+   "brake os0_10_10": [
+    0.010499999999999999,
+    0.010499999999999999
+   ],
+   "brake os1_10_0": [
+    0.01175,
+    0.013250000000000001
+   ],
+   "brake os1_15_10": [
+    0.014750000000000001,
+    0.0125
+   ],
+   "brake p333": [
+    0.00875,
+    0.01075
+   ],
+   "chord 3E-D_TRUCK~3E-C_TRUCK": [
+    0.00925,
+    0.01125
+   ],
+   "chord 3E-D_TRUCK~3e": [
+    0.0125,
+    0.01125
+   ],
+   "chord 3E-D_TRUCK~3ex1": [
+    0.00975,
+    0.011
+   ],
+   "chord 3E-D_TRUCK~3ex2": [
+    0.0115,
+    0.012750000000000001
+   ],
+   "chord 3E-D_TRUCK~MPC-F": [
+    0.00875,
+    0.012
+   ],
+   "chord 3E-D_TRUCK~a4400_10_1": [
+    0.009500000000000001,
+    0.01725
+   ],
+   "chord 3E-D_TRUCK~copy": [
+    0.011,
+    0.01325
+   ],
+   "chord 3E-D_TRUCK~grid_a41000_10_2": [
+    0.01375,
+    0.017750000000000002
+   ],
+   "chord 3E-D_TRUCK~grid_lr400_13_1": [
+    0.0105,
+    0.014
+   ],
+   "chord 3E-D_TRUCK~grid_os1_10_10": [
+    0.00925,
+    0.014
+   ],
+   "chord 3E-D_TRUCK~grid_r4a2": [
+    0.0115,
+    0.0145
+   ],
+   "chord 3E-D_TRUCK~grid_z31333": [
+    0.0125,
+    0.013500000000000002
+   ],
+   "chord 3E-D_TRUCK~lr1000_10_1": [
+    0.012,
+    0.01075
+   ],
+   "chord 3E-D_TRUCK~lr1000_16_2": [
+    0.01025,
+    0.011
+   ],
+   "chord 3E-D_TRUCK~lr400_13_2": [
+    0.0125,
+    0.014249999999999999
+   ],
+   "chord 3E-D_TRUCK~lr400_16_1": [
+    0.00925,
+    0.01375
+   ],
+   "chord 3E-D_TRUCK~nc": [
+    0.010499999999999999,
+    0.012750000000000001
+   ],
+   "chord 3E-D_TRUCK~os0_10_10": [
+    0.011,
+    0.013500000000000002
+   ],
+   "chord 3E-D_TRUCK~os1_10_0": [
+    0.009500000000000001,
+    0.012750000000000001
+   ],
+   "chord 3E-D_TRUCK~os1_15_10": [
+    0.0115,
+    0.012750000000000001
+   ],
+   "chord 3E-D_TRUCK~p111": [
+    0.009000000000000001,
+    0.01125
+   ],
+   "chord 3E-D_TRUCK~p222": [
+    0.01175,
+    0.014499999999999999
+   ],
+   "chord 3E-D_TRUCK~p333": [
+    0.011,
+    0.01475
+   ],
+   "chord 3E-D_TRUCK~r4a1": [
+    0.010499999999999999,
+    0.015
+   ],
+   "chord 3E-D_TRUCK~z33133": [
+    0.012750000000000001,
+    0.0175
+   ],
+   "chord 3ex2~3E-C_TRUCK": [
+    0.009250000000000001,
+    0.01225
+   ],
+   "chord 3ex2~3e": [
+    0.01175,
+    0.01375
+   ],
+   "chord 3ex2~3ex1": [
+    0.009500000000000001,
+    0.011
+   ],
+   "chord 3ex2~MPC-F": [
+    0.013000000000000001,
+    0.011
+   ],
+   "chord 3ex2~a4400_10_1": [
+    0.009250000000000001,
+    0.0145
+   ],
+   "chord 3ex2~copy": [
+    0.012,
+    0.012
+   ],
+   "chord 3ex2~grid_a41000_10_2": [
+    0.010499999999999999,
+    0.011
+   ],
+   "chord 3ex2~grid_lr400_13_1": [
+    0.01175,
+    0.01325
+   ],
+   "chord 3ex2~grid_os1_10_10": [
+    0.01075,
+    0.00875
+   ],
+   "chord 3ex2~grid_r4a2": [
+    0.01025,
+    0.01175
+   ],
+   "chord 3ex2~grid_z31333": [
+    0.0095,
+    0.0145
+   ],
+   "chord 3ex2~lr1000_10_1": [
+    0.012,
+    0.0135
+   ],
+   "chord 3ex2~lr1000_16_2": [
+    0.00975,
+    0.01225
+   ],
+   "chord 3ex2~lr400_13_2": [
+    0.00975,
+    0.014499999999999999
+   ],
+   "chord 3ex2~lr400_16_1": [
+    0.01,
+    0.012
+   ],
+   "chord 3ex2~nc": [
+    0.011,
+    0.010499999999999999
+   ],
+   "chord 3ex2~os0_10_10": [
+    0.01225,
+    0.014499999999999999
+   ],
+   "chord 3ex2~os1_10_0": [
+    0.00825,
+    0.011
+   ],
+   "chord 3ex2~os1_15_10": [
+    0.009250000000000001,
+    0.0135
+   ],
+   "chord 3ex2~p111": [
+    0.010499999999999999,
+    0.012
+   ],
+   "chord 3ex2~p222": [
+    0.009250000000000001,
+    0.014249999999999999
+   ],
+   "chord 3ex2~p333": [
+    0.01125,
+    0.013250000000000001
+   ],
+   "chord 3ex2~r4a1": [
+    0.0085,
+    0.01125
+   ],
+   "chord 3ex2~z33133": [
+    0.009250000000000001,
+    0.0175
+   ],
+   "chord MPC-F~3E-C_TRUCK": [
+    0.011,
+    0.014249999999999999
+   ],
+   "chord MPC-F~3e": [
+    0.009999999999999998,
+    0.012750000000000001
+   ],
+   "chord MPC-F~3ex1": [
+    0.012750000000000001,
+    0.01525
+   ],
+   "chord MPC-F~a4400_10_1": [
+    0.0095,
+    0.01375
+   ],
+   "chord MPC-F~copy": [
+    0.010499999999999999,
+    0.0155
+   ],
+   "chord MPC-F~grid_a41000_10_2": [
+    0.011,
+    0.01175
+   ],
+   "chord MPC-F~grid_lr400_13_1": [
+    0.0125,
+    0.012
+   ],
+   "chord MPC-F~grid_os1_10_10": [
+    0.01125,
+    0.01125
+   ],
+   "chord MPC-F~grid_r4a2": [
+    0.01375,
+    0.0155
+   ],
+   "chord MPC-F~grid_z31333": [
+    0.0095,
+    0.0125
+   ],
+   "chord MPC-F~lr1000_10_1": [
+    0.01325,
+    0.0125
+   ],
+   "chord MPC-F~lr1000_16_2": [
+    0.0105,
+    0.01375
+   ],
+   "chord MPC-F~lr400_13_2": [
+    0.010249999999999999,
+    0.010249999999999999
+   ],
+   "chord MPC-F~lr400_16_1": [
+    0.01175,
+    0.0145
+   ],
+   "chord MPC-F~nc": [
+    0.01025,
+    0.0115
+   ],
+   "chord MPC-F~os0_10_10": [
+    0.00825,
+    0.015
+   ],
+   "chord MPC-F~os1_10_0": [
+    0.0085,
+    0.013500000000000002
+   ],
+   "chord MPC-F~os1_15_10": [
+    0.010499999999999999,
+    0.014000000000000002
+   ],
+   "chord MPC-F~p111": [
+    0.010499999999999999,
+    0.01525
+   ],
+   "chord MPC-F~p222": [
+    0.01125,
+    0.015000000000000001
+   ],
+   "chord MPC-F~p333": [
+    0.01225,
+    0.0115
+   ],
+   "chord MPC-F~r4a1": [
+    0.00975,
+    0.012
+   ],
+   "chord MPC-F~z33133": [
+    0.0115,
+    0.01025
+   ],
+   "chord grid_os1_10_10~3E-C_TRUCK": [
+    0.009999999999999998,
+    0.01125
+   ],
+   "chord grid_os1_10_10~3e": [
+    0.014,
+    0.012750000000000001
+   ],
+   "chord grid_os1_10_10~3ex1": [
+    0.01225,
+    0.0155
+   ],
+   "chord grid_os1_10_10~a4400_10_1": [
+    0.01125,
+    0.009250000000000001
+   ],
+   "chord grid_os1_10_10~copy": [
+    0.01125,
+    0.01625
+   ],
+   "chord grid_os1_10_10~grid_a41000_10_2": [
+    0.009250000000000001,
+    0.01475
+   ],
+   "chord grid_os1_10_10~grid_lr400_13_1": [
+    0.00875,
+    0.01475
+   ],
+   "chord grid_os1_10_10~grid_r4a2": [
+    0.01,
+    0.0125
+   ],
+   "chord grid_os1_10_10~grid_z31333": [
+    0.01075,
+    0.0115
+   ],
+   "chord grid_os1_10_10~lr1000_10_1": [
+    0.010499999999999999,
+    0.01625
+   ],
+   "chord grid_os1_10_10~lr1000_16_2": [
+    0.010499999999999999,
+    0.01425
+   ],
+   "chord grid_os1_10_10~lr400_13_2": [
+    0.01075,
+    0.013000000000000001
+   ],
+   "chord grid_os1_10_10~lr400_16_1": [
+    0.009000000000000001,
+    0.013999999999999999
+   ],
+   "chord grid_os1_10_10~nc": [
+    0.01175,
+    0.017750000000000002
+   ],
+   "chord grid_os1_10_10~os0_10_10": [
+    0.012,
+    0.01175
+   ],
+   "chord grid_os1_10_10~os1_10_0": [
+    0.011,
+    0.01225
+   ],
+   "chord grid_os1_10_10~os1_15_10": [
+    0.01225,
+    0.0115
+   ],
+   "chord grid_os1_10_10~p111": [
+    0.01125,
+    0.012750000000000001
+   ],
+   "chord grid_os1_10_10~p222": [
+    0.012750000000000001,
+    0.012
+   ],
+   "chord grid_os1_10_10~p333": [
+    0.014,
+    0.013250000000000001
+   ],
+   "chord grid_os1_10_10~r4a1": [
+    0.01175,
+    0.01475
+   ],
+   "chord grid_os1_10_10~z33133": [
+    0.012,
+    0.016
+   ],
+   "chord lr1000_10_1~3E-C_TRUCK": [
+    0.0125,
+    0.012750000000000001
+   ],
+   "chord lr1000_10_1~3e": [
+    0.011,
+    0.01325
+   ],
+   "chord lr1000_10_1~3ex1": [
+    0.01125,
+    0.013500000000000002
+   ],
+   "chord lr1000_10_1~a4400_10_1": [
+    0.0072499999999999995,
+    0.016
+   ],
+   "chord lr1000_10_1~copy": [
+    0.0125,
+    0.013250000000000001
+   ],
+   "chord lr1000_10_1~grid_a41000_10_2": [
+    0.00875,
+    0.0135
+   ],
+   "chord lr1000_10_1~grid_lr400_13_1": [
+    0.01225,
+    0.0125
+   ],
+   "chord lr1000_10_1~grid_r4a2": [
+    0.009999999999999998,
+    0.0155
+   ],
+   "chord lr1000_10_1~grid_z31333": [
+    0.00975,
+    0.014
+   ],
+   "chord lr1000_10_1~lr1000_16_2": [
+    0.0125,
+    0.009999999999999998
+   ],
+   "chord lr1000_10_1~lr400_13_2": [
+    0.00975,
+    0.01425
+   ],
+   "chord lr1000_10_1~lr400_16_1": [
+    0.014,
+    0.015
+   ],
+   "chord lr1000_10_1~nc": [
+    0.0125,
+    0.01075
+   ],
+   "chord lr1000_10_1~os0_10_10": [
+    0.01,
+    0.009999999999999998
+   ],
+   "chord lr1000_10_1~os1_10_0": [
+    0.01225,
+    0.01575
+   ],
+   "chord lr1000_10_1~os1_15_10": [
+    0.01025,
+    0.01325
+   ],
+   "chord lr1000_10_1~p111": [
+    0.01125,
+    0.014249999999999999
+   ],
+   "chord lr1000_10_1~p222": [
+    0.009500000000000001,
+    0.0135
+   ],
+   "chord lr1000_10_1~p333": [
+    0.011,
+    0.0135
+   ],
+   "chord lr1000_10_1~r4a1": [
+    0.01225,
+    0.01175
+   ],
+   "chord lr1000_10_1~z33133": [
+    0.00975,
+    0.014
+   ],
+   "chord lr1000_16_2~3E-C_TRUCK": [
+    0.016,
+    0.01375
+   ],
+   "chord lr1000_16_2~3e": [
+    0.0095,
+    0.01525
+   ],
+   "chord lr1000_16_2~3ex1": [
+    0.01175,
+    0.015
+   ],
+   "chord lr1000_16_2~a4400_10_1": [
+    0.01375,
+    0.01375
+   ],
+   "chord lr1000_16_2~copy": [
+    0.00875,
+    0.0125
+   ],
+   "chord lr1000_16_2~grid_a41000_10_2": [
+    0.0115,
+    0.01125
+   ],
+   "chord lr1000_16_2~grid_lr400_13_1": [
+    0.010249999999999999,
+    0.01025
+   ],
+   "chord lr1000_16_2~grid_r4a2": [
+    0.0135,
+    0.013000000000000001
+   ],
+   "chord lr1000_16_2~grid_z31333": [
+    0.01025,
+    0.01125
+   ],
+   "chord lr1000_16_2~lr400_13_2": [
+    0.0095,
+    0.013000000000000001
+   ],
+   "chord lr1000_16_2~lr400_16_1": [
+    0.01,
+    0.010249999999999999
+   ],
+   "chord lr1000_16_2~nc": [
+    0.0085,
+    0.015
+   ],
+   "chord lr1000_16_2~os0_10_10": [
+    0.011,
+    0.01475
+   ],
+   "chord lr1000_16_2~os1_10_0": [
+    0.012750000000000001,
+    0.00975
+   ],
+   "chord lr1000_16_2~os1_15_10": [
+    0.01225,
+    0.009
+   ],
+   "chord lr1000_16_2~p111": [
+    0.015,
+    0.012750000000000001
+   ],
+   "chord lr1000_16_2~p222": [
+    0.0115,
+    0.016
+   ],
+   "chord lr1000_16_2~p333": [
+    0.00925,
+    0.01175
+   ],
+   "chord lr1000_16_2~r4a1": [
+    0.01,
+    0.013999999999999999
+   ],
+   "chord lr1000_16_2~z33133": [
+    0.01075,
+    0.01125
+   ],
+   "chord lr400_13_2~3E-C_TRUCK": [
+    0.00975,
+    0.01125
+   ],
+   "chord lr400_13_2~3e": [
+    0.014,
+    0.0155
+   ],
+   "chord lr400_13_2~3ex1": [
+    0.011,
+    0.01175
+   ],
+   "chord lr400_13_2~a4400_10_1": [
+    0.01075,
+    0.01475
+   ],
+   "chord lr400_13_2~copy": [
+    0.00975,
+    0.01575
+   ],
+   "chord lr400_13_2~grid_a41000_10_2": [
+    0.014249999999999999,
+    0.012
+   ],
+   "chord lr400_13_2~grid_lr400_13_1": [
+    0.012750000000000001,
+    0.013999999999999999
+   ],
+   "chord lr400_13_2~grid_r4a2": [
+    0.01075,
+    0.01525
+   ],
+   "chord lr400_13_2~grid_z31333": [
+    0.010249999999999999,
+    0.010249999999999999
+   ],
+   "chord lr400_13_2~lr400_16_1": [
+    0.00875,
+    0.017750000000000002
+   ],
+   "chord lr400_13_2~nc": [
+    0.011,
+    0.013500000000000002
+   ],
+   "chord lr400_13_2~os0_10_10": [
+    0.01125,
+    0.0115
+   ],
+   "chord lr400_13_2~os1_10_0": [
+    0.010499999999999999,
+    0.01225
+   ],
+   "chord lr400_13_2~os1_15_10": [
+    0.0115,
+    0.01475
+   ],
+   "chord lr400_13_2~p111": [
+    0.010499999999999999,
+    0.017750000000000002
+   ],
+   "chord lr400_13_2~p222": [
+    0.01075,
+    0.0125
+   ],
+   "chord lr400_13_2~p333": [
+    0.009000000000000001,
+    0.01125
+   ],
+   "chord lr400_13_2~r4a1": [
+    0.01125,
+    0.01175
+   ],
+   "chord lr400_13_2~z33133": [
+    0.00925,
+    0.0115
+   ],
+   "chord lr400_16_1~3E-C_TRUCK": [
+    0.00775,
+    0.01375
+   ],
+   "chord lr400_16_1~3e": [
+    0.013,
+    0.01125
+   ],
+   "chord lr400_16_1~3ex1": [
+    0.012,
+    0.0125
+   ],
+   "chord lr400_16_1~a4400_10_1": [
+    0.011,
+    0.0115
+   ],
+   "chord lr400_16_1~copy": [
+    0.00875,
+    0.01325
+   ],
+   "chord lr400_16_1~grid_a41000_10_2": [
+    0.01375,
+    0.01325
+   ],
+   "chord lr400_16_1~grid_lr400_13_1": [
+    0.01125,
+    0.01375
+   ],
+   "chord lr400_16_1~grid_r4a2": [
+    0.009000000000000001,
+    0.012750000000000001
+   ],
+   "chord lr400_16_1~grid_z31333": [
+    0.00975,
+    0.01175
+   ],
+   "chord lr400_16_1~nc": [
+    0.01225,
+    0.009000000000000001
+   ],
+   "chord lr400_16_1~os0_10_10": [
+    0.0125,
+    0.01475
+   ],
+   "chord lr400_16_1~os1_10_0": [
+    0.012,
+    0.01575
+   ],
+   "chord lr400_16_1~os1_15_10": [
+    0.010249999999999999,
+    0.01125
+   ],
+   "chord lr400_16_1~p111": [
+    0.009250000000000001,
+    0.0125
+   ],
+   "chord lr400_16_1~p222": [
+    0.01175,
+    0.01425
+   ],
+   "chord lr400_16_1~p333": [
+    0.014,
+    0.0125
+   ],
+   "chord lr400_16_1~r4a1": [
+    0.00975,
+    0.014499999999999999
+   ],
+   "chord lr400_16_1~z33133": [
+    0.010499999999999999,
+    0.01225
+   ],
+   "chord os0_10_10~3E-C_TRUCK": [
+    0.01,
+    0.01175
+   ],
+   "chord os0_10_10~3e": [
+    0.010499999999999999,
+    0.01
+   ],
+   "chord os0_10_10~3ex1": [
+    0.00875,
+    0.013000000000000001
+   ],
+   "chord os0_10_10~a4400_10_1": [
+    0.00975,
+    0.013500000000000002
+   ],
+   "chord os0_10_10~copy": [
+    0.014750000000000001,
+    0.014
+   ],
+   "chord os0_10_10~grid_a41000_10_2": [
+    0.00975,
+    0.013
+   ],
+   "chord os0_10_10~grid_lr400_13_1": [
+    0.01125,
+    0.016
+   ],
+   "chord os0_10_10~grid_r4a2": [
+    0.01075,
+    0.00875
+   ],
+   "chord os0_10_10~grid_z31333": [
+    0.01025,
+    0.01225
+   ],
+   "chord os0_10_10~nc": [
+    0.0105,
+    0.01225
+   ],
+   "chord os0_10_10~os1_10_0": [
+    0.0115,
+    0.01225
+   ],
+   "chord os0_10_10~os1_15_10": [
+    0.00825,
+    0.0105
+   ],
+   "chord os0_10_10~p111": [
+    0.0095,
+    0.014499999999999999
+   ],
+   "chord os0_10_10~p222": [
+    0.01025,
+    0.0095
+   ],
+   "chord os0_10_10~p333": [
+    0.012,
+    0.0105
+   ],
+   "chord os0_10_10~r4a1": [
+    0.009000000000000001,
+    0.014
+   ],
+   "chord os0_10_10~z33133": [
+    0.0115,
+    0.014
+   ],
+   "chord os1_15_10~3E-C_TRUCK": [
+    0.00825,
+    0.0115
+   ],
+   "chord os1_15_10~3e": [
+    0.008,
+    0.01625
+   ],
+   "chord os1_15_10~3ex1": [
+    0.015,
+    0.0145
+   ],
+   "chord os1_15_10~a4400_10_1": [
+    0.010499999999999999,
+    0.01175
+   ],
+   "chord os1_15_10~copy": [
+    0.010499999999999999,
+    0.0115
+   ],
+   "chord os1_15_10~grid_a41000_10_2": [
+    0.0115,
+    0.01325
+   ],
+   "chord os1_15_10~grid_lr400_13_1": [
+    0.011,
+    0.00925
+   ],
+   "chord os1_15_10~grid_r4a2": [
+    0.010499999999999999,
+    0.01375
+   ],
+   "chord os1_15_10~grid_z31333": [
+    0.0105,
+    0.01525
+   ],
+   "chord os1_15_10~nc": [
+    0.01075,
+    0.01125
+   ],
+   "chord os1_15_10~os1_10_0": [
+    0.01075,
+    0.01175
+   ],
+   "chord os1_15_10~p111": [
+    0.01125,
+    0.014249999999999999
+   ],
+   "chord os1_15_10~p222": [
+    0.009250000000000001,
+    0.0135
+   ],
+   "chord os1_15_10~p333": [
+    0.00925,
+    0.01225
+   ],
+   "chord os1_15_10~r4a1": [
+    0.010499999999999999,
+    0.01475
+   ],
+   "chord os1_15_10~z33133": [
+    0.01175,
+    0.0125
+   ],
+   "chord p333~3E-C_TRUCK": [
+    0.009999999999999998,
+    0.01125
+   ],
+   "chord p333~3e": [
+    0.010249999999999999,
+    0.01075
+   ],
+   "chord p333~3ex1": [
+    0.011,
+    0.014249999999999999
+   ],
+   "chord p333~a4400_10_1": [
+    0.0075,
+    0.0135
+   ],
+   "chord p333~copy": [
+    0.00975,
+    0.011
+   ],
+   "chord p333~grid_a41000_10_2": [
+    0.0115,
+    0.013500000000000002
+   ],
+   "chord p333~grid_lr400_13_1": [
+    0.010499999999999999,
+    0.01425
+   ],
+   "chord p333~grid_r4a2": [
+    0.00975,
+    0.01175
+   ],
+   "chord p333~grid_z31333": [
+    0.011,
+    0.013000000000000001
+   ],
+   "chord p333~nc": [
+    0.0095,
+    0.012750000000000001
+   ],
+   "chord p333~os1_10_0": [
+    0.010499999999999999,
+    0.013
+   ],
+   "chord p333~p111": [
+    0.010499999999999999,
+    0.014249999999999999
+   ],
+   "chord p333~p222": [
+    0.01025,
+    0.014249999999999999
+   ],
+   "chord p333~r4a1": [
+    0.014499999999999999,
+    0.01375
+   ],
+   "chord p333~z33133": [
+    0.01075,
+    0.01225
+   ]
+  },
+  "verdict_per_seed": {
+   "outcome": "PASS",
+   "braking_shown": false
+  }
+ },
+ "C5_null_resamples_20000": {
+  "subset_rule": "the 28 competitor checks, the 8 highest registered rates and the 16 highest one-sign-per-seed rates at 1,000 resamples",
+  "checks": 47,
+  "not_recomputed": 201,
+  "rates": {
+   "E 3E-D_TRUCK": {
+    "per_learner_1000": 0.01175,
+    "per_seed_1000": 0.0135,
+    "per_learner_20000": 0.01075,
+    "per_seed_20000": 0.0125,
+    "ok_per_seed_20000": true
+   },
+   "E 3ex2": {
+    "per_learner_1000": 0.0115,
+    "per_seed_1000": 0.01375,
+    "per_learner_20000": 0.01075,
+    "per_seed_20000": 0.012,
+    "ok_per_seed_20000": true
+   },
+   "E MPC-F": {
+    "per_learner_1000": 0.009250000000000001,
+    "per_seed_1000": 0.01125,
+    "per_learner_20000": 0.009250000000000001,
+    "per_seed_20000": 0.010499999999999999,
+    "ok_per_seed_20000": true
+   },
+   "E grid_lr400_13_1": {
+    "per_learner_1000": 0.01075,
+    "per_seed_1000": 0.0115,
+    "per_learner_20000": 0.00975,
+    "per_seed_20000": 0.012750000000000001,
+    "ok_per_seed_20000": true
+   },
+   "E grid_os1_10_10": {
+    "per_learner_1000": 0.009000000000000001,
+    "per_seed_1000": 0.011,
+    "per_learner_20000": 0.008,
+    "per_seed_20000": 0.009000000000000001,
+    "ok_per_seed_20000": true
+   },
+   "E grid_z31333": {
+    "per_learner_1000": 0.00875,
+    "per_seed_1000": 0.0115,
+    "per_learner_20000": 0.0085,
+    "per_seed_20000": 0.01125,
+    "ok_per_seed_20000": true
+   },
+   "E lr1000_10_1": {
+    "per_learner_1000": 0.0105,
+    "per_seed_1000": 0.0165,
+    "per_learner_20000": 0.0105,
+    "per_seed_20000": 0.0155,
+    "ok_per_seed_20000": true
+   },
+   "E lr1000_16_2": {
+    "per_learner_1000": 0.00875,
+    "per_seed_1000": 0.0115,
+    "per_learner_20000": 0.009000000000000001,
+    "per_seed_20000": 0.01175,
+    "ok_per_seed_20000": true
+   },
+   "E lr400_13_2": {
+    "per_learner_1000": 0.0125,
+    "per_seed_1000": 0.0115,
+    "per_learner_20000": 0.012,
+    "per_seed_20000": 0.01025,
+    "ok_per_seed_20000": true
+   },
+   "E lr400_16_1": {
+    "per_learner_1000": 0.013250000000000001,
+    "per_seed_1000": 0.012750000000000001,
+    "per_learner_20000": 0.013250000000000001,
+    "per_seed_20000": 0.012,
+    "ok_per_seed_20000": true
+   },
+   "E os0_10_10": {
+    "per_learner_1000": 0.01025,
+    "per_seed_1000": 0.01625,
+    "per_learner_20000": 0.00975,
+    "per_seed_20000": 0.01525,
+    "ok_per_seed_20000": true
+   },
+   "E os1_10_0": {
+    "per_learner_1000": 0.0115,
+    "per_seed_1000": 0.01325,
+    "per_learner_20000": 0.01175,
+    "per_seed_20000": 0.012750000000000001,
+    "ok_per_seed_20000": true
+   },
+   "E os1_15_10": {
+    "per_learner_1000": 0.01025,
+    "per_seed_1000": 0.014,
+    "per_learner_20000": 0.01,
+    "per_seed_20000": 0.0125,
+    "ok_per_seed_20000": true
+   },
+   "E p333": {
+    "per_learner_1000": 0.00925,
+    "per_seed_1000": 0.0165,
+    "per_learner_20000": 0.009,
+    "per_seed_20000": 0.0155,
+    "ok_per_seed_20000": true
+   },
+   "brake 3E-D_TRUCK": {
+    "per_learner_1000": 0.010499999999999999,
+    "per_seed_1000": 0.016,
+    "per_learner_20000": 0.009500000000000001,
+    "per_seed_20000": 0.01525,
+    "ok_per_seed_20000": true
+   },
+   "brake 3ex2": {
+    "per_learner_1000": 0.009,
+    "per_seed_1000": 0.011,
+    "per_learner_20000": 0.0085,
+    "per_seed_20000": 0.01075,
+    "ok_per_seed_20000": true
+   },
+   "brake MPC-F": {
+    "per_learner_1000": 0.0085,
+    "per_seed_1000": 0.013250000000000001,
+    "per_learner_20000": 0.008,
+    "per_seed_20000": 0.013250000000000001,
+    "ok_per_seed_20000": true
+   },
+   "brake grid_lr400_13_1": {
+    "per_learner_1000": 0.0115,
+    "per_seed_1000": 0.01225,
+    "per_learner_20000": 0.011,
+    "per_seed_20000": 0.011,
+    "ok_per_seed_20000": true
+   },
+   "brake grid_os1_10_10": {
+    "per_learner_1000": 0.01175,
+    "per_seed_1000": 0.01125,
+    "per_learner_20000": 0.011,
+    "per_seed_20000": 0.00975,
+    "ok_per_seed_20000": true
+   },
+   "brake grid_z31333": {
+    "per_learner_1000": 0.0115,
+    "per_seed_1000": 0.01225,
+    "per_learner_20000": 0.01075,
+    "per_seed_20000": 0.01175,
+    "ok_per_seed_20000": true
+   },
+   "brake lr1000_10_1": {
+    "per_learner_1000": 0.011,
+    "per_seed_1000": 0.015,
+    "per_learner_20000": 0.00975,
+    "per_seed_20000": 0.012750000000000001,
+    "ok_per_seed_20000": true
+   },
+   "brake lr1000_16_2": {
+    "per_learner_1000": 0.0125,
+    "per_seed_1000": 0.014,
+    "per_learner_20000": 0.0115,
+    "per_seed_20000": 0.013000000000000001,
+    "ok_per_seed_20000": true
+   },
+   "brake lr400_13_2": {
+    "per_learner_1000": 0.01075,
+    "per_seed_1000": 0.01325,
+    "per_learner_20000": 0.00975,
+    "per_seed_20000": 0.0125,
+    "ok_per_seed_20000": true
+   },
+   "brake lr400_16_1": {
+    "per_learner_1000": 0.011,
+    "per_seed_1000": 0.01175,
+    "per_learner_20000": 0.0105,
+    "per_seed_20000": 0.0105,
+    "ok_per_seed_20000": true
+   },
+   "brake os0_10_10": {
+    "per_learner_1000": 0.010499999999999999,
+    "per_seed_1000": 0.010499999999999999,
+    "per_learner_20000": 0.00825,
+    "per_seed_20000": 0.01,
+    "ok_per_seed_20000": true
+   },
+   "brake os1_10_0": {
+    "per_learner_1000": 0.01175,
+    "per_seed_1000": 0.013250000000000001,
+    "per_learner_20000": 0.011,
+    "per_seed_20000": 0.013,
+    "ok_per_seed_20000": true
+   },
+   "brake os1_15_10": {
+    "per_learner_1000": 0.014750000000000001,
+    "per_seed_1000": 0.0125,
+    "per_learner_20000": 0.0135,
+    "per_seed_20000": 0.01175,
+    "ok_per_seed_20000": true
+   },
+   "brake p333": {
+    "per_learner_1000": 0.00875,
+    "per_seed_1000": 0.01075,
+    "per_learner_20000": 0.0075,
+    "per_seed_20000": 0.01125,
+    "ok_per_seed_20000": true
+   },
+   "chord 3E-D_TRUCK~a4400_10_1": {
+    "per_learner_1000": 0.009500000000000001,
+    "per_seed_1000": 0.01725,
+    "per_learner_20000": 0.008,
+    "per_seed_20000": 0.017,
+    "ok_per_seed_20000": true
+   },
+   "chord 3E-D_TRUCK~grid_a41000_10_2": {
+    "per_learner_1000": 0.01375,
+    "per_seed_1000": 0.017750000000000002,
+    "per_learner_20000": 0.0135,
+    "per_seed_20000": 0.0145,
+    "ok_per_seed_20000": true
+   },
+   "chord 3E-D_TRUCK~z33133": {
+    "per_learner_1000": 0.012750000000000001,
+    "per_seed_1000": 0.0175,
+    "per_learner_20000": 0.01125,
+    "per_seed_20000": 0.01575,
+    "ok_per_seed_20000": true
+   },
+   "chord 3ex2~z33133": {
+    "per_learner_1000": 0.009250000000000001,
+    "per_seed_1000": 0.0175,
+    "per_learner_20000": 0.00875,
+    "per_seed_20000": 0.015,
+    "ok_per_seed_20000": true
+   },
+   "chord grid_os1_10_10~3e": {
+    "per_learner_1000": 0.014,
+    "per_seed_1000": 0.012750000000000001,
+    "per_learner_20000": 0.013999999999999999,
+    "per_seed_20000": 0.01175,
+    "ok_per_seed_20000": true
+   },
+   "chord grid_os1_10_10~copy": {
+    "per_learner_1000": 0.01125,
+    "per_seed_1000": 0.01625,
+    "per_learner_20000": 0.01075,
+    "per_seed_20000": 0.01575,
+    "ok_per_seed_20000": true
+   },
+   "chord grid_os1_10_10~lr1000_10_1": {
+    "per_learner_1000": 0.010499999999999999,
+    "per_seed_1000": 0.01625,
+    "per_learner_20000": 0.00975,
+    "per_seed_20000": 0.015,
+    "ok_per_seed_20000": true
+   },
+   "chord grid_os1_10_10~nc": {
+    "per_learner_1000": 0.01175,
+    "per_seed_1000": 0.017750000000000002,
+    "per_learner_20000": 0.00975,
+    "per_seed_20000": 0.016,
+    "ok_per_seed_20000": true
+   },
+   "chord grid_os1_10_10~z33133": {
+    "per_learner_1000": 0.012,
+    "per_seed_1000": 0.016,
+    "per_learner_20000": 0.010249999999999999,
+    "per_seed_20000": 0.0135,
+    "ok_per_seed_20000": true
+   },
+   "chord lr1000_10_1~a4400_10_1": {
+    "per_learner_1000": 0.0072499999999999995,
+    "per_seed_1000": 0.016,
+    "per_learner_20000": 0.006500000000000001,
+    "per_seed_20000": 0.013999999999999999,
+    "ok_per_seed_20000": true
+   },
+   "chord lr1000_16_2~3E-C_TRUCK": {
+    "per_learner_1000": 0.016,
+    "per_seed_1000": 0.01375,
+    "per_learner_20000": 0.0145,
+    "per_seed_20000": 0.01125,
+    "ok_per_seed_20000": true
+   },
+   "chord lr1000_16_2~p111": {
+    "per_learner_1000": 0.015,
+    "per_seed_1000": 0.012750000000000001,
+    "per_learner_20000": 0.01375,
+    "per_seed_20000": 0.01175,
+    "ok_per_seed_20000": true
+   },
+   "chord lr400_13_2~grid_a41000_10_2": {
+    "per_learner_1000": 0.014249999999999999,
+    "per_seed_1000": 0.012,
+    "per_learner_20000": 0.012750000000000001,
+    "per_seed_20000": 0.01075,
+    "ok_per_seed_20000": true
+   },
+   "chord lr400_13_2~lr400_16_1": {
+    "per_learner_1000": 0.00875,
+    "per_seed_1000": 0.017750000000000002,
+    "per_learner_20000": 0.0075,
+    "per_seed_20000": 0.01625,
+    "ok_per_seed_20000": true
+   },
+   "chord lr400_13_2~p111": {
+    "per_learner_1000": 0.010499999999999999,
+    "per_seed_1000": 0.017750000000000002,
+    "per_learner_20000": 0.0095,
+    "per_seed_20000": 0.0165,
+    "ok_per_seed_20000": true
+   },
+   "chord os0_10_10~copy": {
+    "per_learner_1000": 0.014750000000000001,
+    "per_seed_1000": 0.014,
+    "per_learner_20000": 0.0125,
+    "per_seed_20000": 0.013000000000000001,
+    "ok_per_seed_20000": true
+   },
+   "chord os1_15_10~3e": {
+    "per_learner_1000": 0.008,
+    "per_seed_1000": 0.01625,
+    "per_learner_20000": 0.006,
+    "per_seed_20000": 0.014499999999999999,
+    "ok_per_seed_20000": true
+   },
+   "chord os1_15_10~3ex1": {
+    "per_learner_1000": 0.015,
+    "per_seed_1000": 0.0145,
+    "per_learner_20000": 0.013000000000000001,
+    "per_seed_20000": 0.015,
+    "ok_per_seed_20000": true
+   },
+   "chord p333~r4a1": {
+    "per_learner_1000": 0.014499999999999999,
+    "per_seed_1000": 0.01375,
+    "per_learner_20000": 0.012750000000000001,
+    "per_seed_20000": 0.01325,
+    "ok_per_seed_20000": true
+   }
+  },
+  "max_per_learner_20000": 0.0145,
+  "max_per_seed_20000": 0.017,
+  "failed": []
+ },
+ "sensitivity": {
+  "registered": {
+   "verdict": {
+    "outcome": "PASS",
+    "braking_shown": false
+   },
+   "numbers": {
+    "tests": 234,
+    "smallest_lower_bound": 6.16078753076292,
+    "smallest_upper_bound": 14.971493027071382,
+    "tests_with_upper_bound_under_5": 0,
+    "competitors": 14,
+    "chords": 220,
+    "tests_without_null": 0,
+    "not_beaten": {},
+    "matched": []
+   }
+  },
+  "variants": {
+   "C4 mean": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "numbers": {
+     "tests": 217,
+     "smallest_lower_bound": 8.098378537735849,
+     "smallest_upper_bound": 16.167010613207548,
+     "tests_with_upper_bound_under_5": 0,
+     "competitors": 12,
+     "chords": 205,
+     "tests_without_null": 116,
+     "not_beaten": {},
+     "matched": []
+    },
+    "provisional": {
+     "tests_without_null": 116,
+     "chords_moved": 113,
+     "tests": [
+      "chord 3E-D_TRUCK~3E-C_TRUCK",
+      "chord 3E-D_TRUCK~3e",
+      "chord 3E-D_TRUCK~3ex1",
+      "chord 3E-D_TRUCK~3ex2",
+      "chord 3E-D_TRUCK~MPC-F",
+      "chord 3E-D_TRUCK~a4400_10_1",
+      "chord 3E-D_TRUCK~copy",
+      "chord 3E-D_TRUCK~grid_a41000_10_2",
+      "chord 3E-D_TRUCK~grid_lr400_13_1",
+      "chord 3E-D_TRUCK~grid_os1_10_10",
+      "chord 3E-D_TRUCK~grid_r4a2",
+      "chord 3E-D_TRUCK~grid_z31333",
+      "chord 3E-D_TRUCK~lr1000_16_2",
+      "chord 3E-D_TRUCK~lr400_13_2",
+      "chord 3E-D_TRUCK~lr400_16_1",
+      "chord 3E-D_TRUCK~nc",
+      "chord 3E-D_TRUCK~os1_10_0",
+      "chord 3E-D_TRUCK~os1_15_10",
+      "chord 3E-D_TRUCK~p111",
+      "chord 3E-D_TRUCK~p222",
+      "chord 3E-D_TRUCK~r4a1",
+      "chord 3E-D_TRUCK~z33133",
+      "chord 3ex2~grid_os1_10_10",
+      "chord 3ex2~lr1000_10_1",
+      "chord 3ex2~lr1000_16_2",
+      "chord 3ex2~lr400_16_1",
+      "chord 3ex2~os0_10_10",
+      "chord 3ex2~p333",
+      "chord MPC-F~grid_os1_10_10",
+      "chord MPC-F~lr1000_10_1",
+      "chord MPC-F~lr1000_16_2",
+      "chord MPC-F~lr400_13_2",
+      "chord MPC-F~os0_10_10",
+      "chord MPC-F~p333",
+      "chord grid_os1_10_10~3E-C_TRUCK",
+      "chord grid_os1_10_10~3e",
+      "chord grid_os1_10_10~3ex1",
+      "chord grid_os1_10_10~a4400_10_1",
+      "chord grid_os1_10_10~copy",
+      "chord grid_os1_10_10~grid_a41000_10_2",
+      "chord grid_os1_10_10~grid_lr400_13_1",
+      "chord grid_os1_10_10~grid_r4a2",
+      "chord grid_os1_10_10~grid_z31333",
+      "chord grid_os1_10_10~lr1000_10_1",
+      "chord grid_os1_10_10~lr1000_16_2",
+      "chord grid_os1_10_10~lr400_13_2",
+      "chord grid_os1_10_10~lr400_16_1",
+      "chord grid_os1_10_10~nc",
+      "chord grid_os1_10_10~os0_10_10",
+      "chord grid_os1_10_10~os1_10_0",
+      "chord grid_os1_10_10~os1_15_10",
+      "chord grid_os1_10_10~p111",
+      "chord grid_os1_10_10~p222",
+      "chord grid_os1_10_10~p333",
+      "chord grid_os1_10_10~r4a1",
+      "chord grid_os1_10_10~z33133",
+      "chord lr1000_10_1~3E-C_TRUCK",
+      "chord lr1000_10_1~3e",
+      "chord lr1000_10_1~3ex1",
+      "chord lr1000_10_1~a4400_10_1",
+      "chord lr1000_10_1~copy",
+      "chord lr1000_10_1~grid_a41000_10_2",
+      "chord lr1000_10_1~grid_lr400_13_1",
+      "chord lr1000_10_1~grid_r4a2",
+      "chord lr1000_10_1~grid_z31333",
+      "chord lr1000_10_1~lr1000_16_2",
+      "chord lr1000_10_1~lr400_13_2",
+      "chord lr1000_10_1~lr400_16_1",
+      "chord lr1000_10_1~nc",
+      "chord lr1000_10_1~os0_10_10",
+      "chord lr1000_10_1~os1_10_0",
+      "chord lr1000_10_1~os1_15_10",
+      "chord lr1000_10_1~p111",
+      "chord lr1000_10_1~p222",
+      "chord lr1000_10_1~r4a1",
+      "chord lr1000_10_1~z33133",
+      "chord lr1000_16_2~lr400_13_2",
+      "chord lr1000_16_2~os0_10_10",
+      "chord lr1000_16_2~p333",
+      "chord lr400_13_2~os0_10_10",
+      "chord lr400_13_2~p333",
+      "chord os0_10_10~3E-C_TRUCK",
+      "chord os0_10_10~3e",
+      "chord os0_10_10~3ex1",
+      "chord os0_10_10~a4400_10_1",
+      "chord os0_10_10~copy",
+      "chord os0_10_10~grid_a41000_10_2",
+      "chord os0_10_10~grid_lr400_13_1",
+      "chord os0_10_10~grid_r4a2",
+      "chord os0_10_10~grid_z31333",
+      "chord os0_10_10~lr400_16_1",
+      "chord os0_10_10~nc",
+      "chord os0_10_10~os1_10_0",
+      "chord os0_10_10~os1_15_10",
+      "chord os0_10_10~p111",
+      "chord os0_10_10~p222",
+      "chord os0_10_10~r4a1",
+      "chord os0_10_10~z33133",
+      "chord os1_15_10~lr400_16_1",
+      "chord os1_15_10~p333",
+      "chord p333~3E-C_TRUCK",
+      "chord p333~3e",
+      "chord p333~3ex1",
+      "chord p333~a4400_10_1",
+      "chord p333~copy",
+      "chord p333~grid_a41000_10_2",
+      "chord p333~grid_lr400_13_1",
+      "chord p333~grid_r4a2",
+      "chord p333~grid_z31333",
+      "chord p333~lr400_16_1",
+      "chord p333~nc",
+      "chord p333~os1_10_0",
+      "chord p333~p111",
+      "chord p333~p222",
+      "chord p333~r4a1",
+      "chord p333~z33133"
+     ],
+     "why": "these tests have no null computed on their own paired differences (a name the registered list lacks, or a chord whose fixed weight moved) and were read as passing it; infer_cf_nulls.json, same variant label, reads every test with its own null"
+    },
+    "changed": []
+   },
+   "C4 dom": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "numbers": {
+     "tests": 234,
+     "smallest_lower_bound": 7.063166529942576,
+     "smallest_upper_bound": 19.36013125512715,
+     "tests_with_upper_bound_under_5": 0,
+     "competitors": 14,
+     "chords": 220,
+     "tests_without_null": 138,
+     "not_beaten": {},
+     "matched": []
+    },
+    "provisional": {
+     "tests_without_null": 138,
+     "chords_moved": 116,
+     "tests": [
+      "chord 3E-D_TRUCK~3E-C_TRUCK",
+      "chord 3E-D_TRUCK~3e",
+      "chord 3E-D_TRUCK~3ex1",
+      "chord 3E-D_TRUCK~3ex2",
+      "chord 3E-D_TRUCK~MPC-F",
+      "chord 3E-D_TRUCK~a4400_10_1",
+      "chord 3E-D_TRUCK~copy",
+      "chord 3E-D_TRUCK~grid_a41000_10_2",
+      "chord 3E-D_TRUCK~grid_lr400_13_1",
+      "chord 3E-D_TRUCK~grid_os1_10_10",
+      "chord 3E-D_TRUCK~grid_r4a2",
+      "chord 3E-D_TRUCK~grid_z31333",
+      "chord 3E-D_TRUCK~lr1000_16_2",
+      "chord 3E-D_TRUCK~lr400_13_2",
+      "chord 3E-D_TRUCK~lr400_16_1",
+      "chord 3E-D_TRUCK~nc",
+      "chord 3E-D_TRUCK~os0_10_10",
+      "chord 3E-D_TRUCK~os1_10_0",
+      "chord 3E-D_TRUCK~os1_15_10",
+      "chord 3E-D_TRUCK~p111",
+      "chord 3E-D_TRUCK~p222",
+      "chord 3E-D_TRUCK~p333",
+      "chord 3E-D_TRUCK~r4a1",
+      "chord 3E-D_TRUCK~z33133",
+      "chord 3ex2~grid_os1_10_10",
+      "chord 3ex2~grid_z31333",
+      "chord 3ex2~lr1000_10_1",
+      "chord 3ex2~os0_10_10",
+      "chord 3ex2~os1_15_10",
+      "chord 3ex2~p333",
+      "chord MPC-F~grid_os1_10_10",
+      "chord MPC-F~grid_z31333",
+      "chord MPC-F~lr1000_10_1",
+      "chord MPC-F~lr1000_16_2",
+      "chord MPC-F~os0_10_10",
+      "chord MPC-F~os1_15_10",
+      "chord MPC-F~p333",
+      "chord grid_os1_10_10~3E-C_TRUCK",
+      "chord grid_os1_10_10~3e",
+      "chord grid_os1_10_10~3ex1",
+      "chord grid_os1_10_10~a4400_10_1",
+      "chord grid_os1_10_10~copy",
+      "chord grid_os1_10_10~grid_a41000_10_2",
+      "chord grid_os1_10_10~grid_lr400_13_1",
+      "chord grid_os1_10_10~grid_r4a2",
+      "chord grid_os1_10_10~grid_z31333",
+      "chord grid_os1_10_10~lr1000_10_1",
+      "chord grid_os1_10_10~lr1000_16_2",
+      "chord grid_os1_10_10~lr400_13_2",
+      "chord grid_os1_10_10~lr400_16_1",
+      "chord grid_os1_10_10~nc",
+      "chord grid_os1_10_10~os1_10_0",
+      "chord grid_os1_10_10~os1_15_10",
+      "chord grid_os1_10_10~p111",
+      "chord grid_os1_10_10~p222",
+      "chord grid_os1_10_10~r4a1",
+      "chord grid_os1_10_10~z33133",
+      "chord grid_z31333~3E-C_TRUCK",
+      "chord grid_z31333~3e",
+      "chord grid_z31333~3ex1",
+      "chord grid_z31333~a4400_10_1",
+      "chord grid_z31333~copy",
+      "chord grid_z31333~grid_a41000_10_2",
+      "chord grid_z31333~grid_lr400_13_1",
+      "chord grid_z31333~grid_r4a2",
+      "chord grid_z31333~lr1000_10_1",
+      "chord grid_z31333~lr1000_16_2",
+      "chord grid_z31333~lr400_13_2",
+      "chord grid_z31333~lr400_16_1",
+      "chord grid_z31333~nc",
+      "chord grid_z31333~os0_10_10",
+      "chord grid_z31333~os1_10_0",
+      "chord grid_z31333~os1_15_10",
+      "chord grid_z31333~p111",
+      "chord grid_z31333~p222",
+      "chord grid_z31333~p333",
+      "chord grid_z31333~r4a1",
+      "chord grid_z31333~z33133",
+      "chord lr1000_10_1~3E-C_TRUCK",
+      "chord lr1000_10_1~3e",
+      "chord lr1000_10_1~3ex1",
+      "chord lr1000_10_1~a4400_10_1",
+      "chord lr1000_10_1~copy",
+      "chord lr1000_10_1~grid_a41000_10_2",
+      "chord lr1000_10_1~grid_lr400_13_1",
+      "chord lr1000_10_1~grid_r4a2",
+      "chord lr1000_10_1~lr1000_16_2",
+      "chord lr1000_10_1~lr400_13_2",
+      "chord lr1000_10_1~lr400_16_1",
+      "chord lr1000_10_1~nc",
+      "chord lr1000_10_1~os0_10_10",
+      "chord lr1000_10_1~os1_10_0",
+      "chord lr1000_10_1~os1_15_10",
+      "chord lr1000_10_1~p111",
+      "chord lr1000_10_1~p222",
+      "chord lr1000_10_1~p333",
+      "chord lr1000_10_1~r4a1",
+      "chord lr1000_10_1~z33133",
+      "chord lr1000_16_2~lr400_13_2",
+      "chord lr1000_16_2~os0_10_10",
+      "chord lr1000_16_2~os1_15_10",
+      "chord lr1000_16_2~p333",
+      "chord lr400_13_2~os0_10_10",
+      "chord lr400_13_2~os1_15_10",
+      "chord lr400_13_2~p333",
+      "chord lr400_16_1~os0_10_10",
+      "chord lr400_16_1~os1_15_10",
+      "chord lr400_16_1~p333",
+      "chord os0_10_10~3E-C_TRUCK",
+      "chord os0_10_10~3e",
+      "chord os0_10_10~3ex1",
+      "chord os0_10_10~a4400_10_1",
+      "chord os0_10_10~copy",
+      "chord os0_10_10~grid_a41000_10_2",
+      "chord os0_10_10~grid_lr400_13_1",
+      "chord os0_10_10~grid_r4a2",
+      "chord os0_10_10~nc",
+      "chord os0_10_10~os1_10_0",
+      "chord os0_10_10~os1_15_10",
+      "chord os0_10_10~p111",
+      "chord os0_10_10~p222",
+      "chord os0_10_10~r4a1",
+      "chord os0_10_10~z33133",
+      "chord p333~3E-C_TRUCK",
+      "chord p333~3e",
+      "chord p333~3ex1",
+      "chord p333~a4400_10_1",
+      "chord p333~copy",
+      "chord p333~grid_a41000_10_2",
+      "chord p333~grid_lr400_13_1",
+      "chord p333~grid_r4a2",
+      "chord p333~nc",
+      "chord p333~os1_10_0",
+      "chord p333~os1_15_10",
+      "chord p333~p111",
+      "chord p333~p222",
+      "chord p333~r4a1",
+      "chord p333~z33133"
+     ],
+     "why": "these tests have no null computed on their own paired differences (a name the registered list lacks, or a chord whose fixed weight moved) and were read as passing it; infer_cf_nulls.json, same variant label, reads every test with its own null"
+    },
+    "changed": []
+   },
+   "C3 two-way": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "numbers": {
+     "tests": 248,
+     "smallest_lower_bound": 5.348646431501231,
+     "smallest_upper_bound": 15.767124692370803,
+     "tests_with_upper_bound_under_5": 0,
+     "competitors": 14,
+     "chords": 234,
+     "tests_without_null": 21,
+     "not_beaten": {},
+     "matched": []
+    },
+    "provisional": {
+     "tests_without_null": 21,
+     "chords_moved": 0,
+     "tests": [
+      "chord grid_z31333~3E-C_TRUCK",
+      "chord grid_z31333~3e",
+      "chord grid_z31333~3ex1",
+      "chord grid_z31333~a4400_10_1",
+      "chord grid_z31333~copy",
+      "chord grid_z31333~grid_a41000_10_2",
+      "chord grid_z31333~grid_lr400_13_1",
+      "chord grid_z31333~grid_r4a2",
+      "chord grid_z31333~lr1000_10_1",
+      "chord grid_z31333~lr1000_16_2",
+      "chord grid_z31333~lr400_13_2",
+      "chord grid_z31333~lr400_16_1",
+      "chord grid_z31333~nc",
+      "chord grid_z31333~os0_10_10",
+      "chord grid_z31333~os1_10_0",
+      "chord grid_z31333~os1_15_10",
+      "chord grid_z31333~p111",
+      "chord grid_z31333~p222",
+      "chord grid_z31333~p333",
+      "chord grid_z31333~r4a1",
+      "chord grid_z31333~z33133"
+     ],
+     "why": "these tests have no null computed on their own paired differences (a name the registered list lacks, or a chord whose fixed weight moved) and were read as passing it; infer_cf_nulls.json, same variant label, reads every test with its own null"
+    },
+    "changed": []
+   },
+   "C5 seed 20270101": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270102": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270103": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270104": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270105": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270106": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270107": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270108": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270109": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 seed 20270110": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 B 5000": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 B 80000": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "changed": []
+   },
+   "C5 KILL Bonferroni 234": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "numbers": {
+     "tests": 261,
+     "smallest_lower_bound": 3.7665024224704293,
+     "smallest_upper_bound": 18.772387693430343,
+     "tests_with_upper_bound_under_5": 0,
+     "competitors": 14,
+     "chords": 247,
+     "tests_without_null": 42,
+     "not_beaten": {},
+     "matched": []
+    },
+    "provisional": {
+     "tests_without_null": 42,
+     "chords_moved": 0,
+     "tests": [
+      "chord grid_lr400_13_1~3E-C_TRUCK",
+      "chord grid_lr400_13_1~3e",
+      "chord grid_lr400_13_1~3ex1",
+      "chord grid_lr400_13_1~a4400_10_1",
+      "chord grid_lr400_13_1~copy",
+      "chord grid_lr400_13_1~grid_a41000_10_2",
+      "chord grid_lr400_13_1~grid_os1_10_10",
+      "chord grid_lr400_13_1~grid_r4a2",
+      "chord grid_lr400_13_1~grid_z31333",
+      "chord grid_lr400_13_1~lr1000_10_1",
+      "chord grid_lr400_13_1~lr1000_16_2",
+      "chord grid_lr400_13_1~lr400_13_2",
+      "chord grid_lr400_13_1~lr400_16_1",
+      "chord grid_lr400_13_1~nc",
+      "chord grid_lr400_13_1~os0_10_10",
+      "chord grid_lr400_13_1~os1_10_0",
+      "chord grid_lr400_13_1~os1_15_10",
+      "chord grid_lr400_13_1~p111",
+      "chord grid_lr400_13_1~p222",
+      "chord grid_lr400_13_1~p333",
+      "chord grid_lr400_13_1~r4a1",
+      "chord grid_lr400_13_1~z33133",
+      "chord grid_z31333~3E-C_TRUCK",
+      "chord grid_z31333~3e",
+      "chord grid_z31333~3ex1",
+      "chord grid_z31333~a4400_10_1",
+      "chord grid_z31333~copy",
+      "chord grid_z31333~grid_a41000_10_2",
+      "chord grid_z31333~grid_r4a2",
+      "chord grid_z31333~lr1000_10_1",
+      "chord grid_z31333~lr1000_16_2",
+      "chord grid_z31333~lr400_13_2",
+      "chord grid_z31333~lr400_16_1",
+      "chord grid_z31333~nc",
+      "chord grid_z31333~os0_10_10",
+      "chord grid_z31333~os1_10_0",
+      "chord grid_z31333~os1_15_10",
+      "chord grid_z31333~p111",
+      "chord grid_z31333~p222",
+      "chord grid_z31333~p333",
+      "chord grid_z31333~r4a1",
+      "chord grid_z31333~z33133"
+     ],
+     "why": "these tests have no null computed on their own paired differences (a name the registered list lacks, or a chord whose fixed weight moved) and were read as passing it; infer_cf_nulls.json, same variant label, reads every test with its own null"
+    },
+    "changed": []
+   },
+   "C1 one sign per seed": {
+    "verdict": {
+     "outcome": "PASS",
+     "braking_shown": false
+    },
+    "numbers": {
+     "tests": 234,
+     "smallest_lower_bound": 6.16078753076292,
+     "smallest_upper_bound": 14.971493027071382,
+     "tests_with_upper_bound_under_5": 0,
+     "competitors": 14,
+     "chords": 220,
+     "tests_without_null": 0,
+     "not_beaten": {},
+     "matched": []
+    },
+    "changed": []
+   }
+  },
+  "changed_under": {},
+  "C5_bounds_over_seeds": {
+   "smallest lower bound": {
+    "registered": 6.16078753076292,
+    "min": 6.08695652173913,
+    "max": 6.226312551271534
+   },
+   "smallest upper bound": {
+    "registered": 14.971493027071382,
+    "min": 14.872846595570138,
+    "max": 15.053322395406074
+   },
+   "E 3E-D_TRUCK lo": {
+    "registered": 21.3855187563366,
+    "min": 21.236819871578238,
+    "max": 21.33828996282528
+   },
+   "E 3ex2 lo": {
+    "registered": 17.957206405693952,
+    "min": 17.814946619217086,
+    "max": 17.978647686832737
+   },
+   "E MPC-F lo": {
+    "registered": 22.39834534731324,
+    "min": 22.14941022280472,
+    "max": 22.41808650065531
+   },
+   "E grid_lr400_13_1 lo": {
+    "registered": 17.519972212573812,
+    "min": 17.415769364362625,
+    "max": 17.575460229246264
+   },
+   "E grid_os1_10_10 lo": {
+    "registered": 21.316844030595274,
+    "min": 21.26371799135351,
+    "max": 21.46982041902228
+   },
+   "E grid_z31333 lo": {
+    "registered": 21.52173913043478,
+    "min": 21.39266304347826,
+    "max": 21.576086956521742
+   },
+   "E lr1000_10_1 lo": {
+    "registered": 27.196092503987238,
+    "min": 27.11953748006379,
+    "max": 27.23444976076555
+   },
+   "E lr1000_16_2 lo": {
+    "registered": 23.249686323713927,
+    "min": 23.074027603513176,
+    "max": 23.243334378920956
+   },
+   "E lr400_13_2 lo": {
+    "registered": 20.17611835153223,
+    "min": 19.915287072912996,
+    "max": 20.07749207467418
+   },
+   "E lr400_16_1 lo": {
+    "registered": 6.16078753076292,
+    "min": 6.08695652173913,
+    "max": 6.226312551271534
+   },
+   "E os0_10_10 lo": {
+    "registered": 20.228050466643623,
+    "min": 20.041479433114414,
+    "max": 20.23505012098168
+   },
+   "E os1_10_0 lo": {
+    "registered": 26.81455142231947,
+    "min": 26.82713347921225,
+    "max": 26.96459831197249
+   },
+   "E os1_15_10 lo": {
+    "registered": 21.633615188257817,
+    "min": 21.627313337587747,
+    "max": 21.742102744097004
+   },
+   "E p333 lo": {
+    "registered": 25.092720191731576,
+    "min": 24.907055122828037,
+    "max": 25.092869982025167
+   },
+   "brake 3E-D_TRUCK lo": {
+    "registered": 9.35062273791909,
+    "min": 9.295241643603234,
+    "max": 9.386816052800489
+   },
+   "brake 3ex2 lo": {
+    "registered": -2.0529880004754486,
+    "min": -2.1100451467272032,
+    "max": -2.031602708803942
+   },
+   "brake MPC-F lo": {
+    "registered": 7.069206759230278,
+    "min": 7.017463136369499,
+    "max": 7.2284737918426325
+   },
+   "brake grid_lr400_13_1 lo": {
+    "registered": 4.295122223463078,
+    "min": 4.2035941511334824,
+    "max": 4.319650630651403
+   },
+   "brake grid_os1_10_10 lo": {
+    "registered": 6.280025968405908,
+    "min": 6.228035057347716,
+    "max": 6.355740099546114
+   },
+   "brake grid_z31333 lo": {
+    "registered": 7.918685485570825,
+    "min": 7.811249210028514,
+    "max": 7.901832736465956
+   },
+   "brake lr1000_10_1 lo": {
+    "registered": 12.187373173702893,
+    "min": 12.114448051949662,
+    "max": 12.197646103897792
+   },
+   "brake lr1000_16_2 lo": {
+    "registered": 7.810208203854431,
+    "min": 7.729438574684907,
+    "max": 7.822638284649958
+   },
+   "brake lr400_13_2 lo": {
+    "registered": 5.27616725120608,
+    "min": 5.133685883385198,
+    "max": 5.216982683034536
+   },
+   "brake lr400_16_1 lo": {
+    "registered": -0.7105463712042414,
+    "min": -0.7222417633955918,
+    "max": -0.6261578145151684
+   },
+   "brake os0_10_10 lo": {
+    "registered": 2.539831642323922,
+    "min": 2.4974356115511473,
+    "max": 2.5733080610997323
+   },
+   "brake os1_10_0 lo": {
+    "registered": 7.680976430977536,
+    "min": 7.668323863637467,
+    "max": 7.742003367004483
+   },
+   "brake os1_15_10 lo": {
+    "registered": 7.886938276851972,
+    "min": 7.857192181026859,
+    "max": 7.927254860300325
+   },
+   "brake p333 lo": {
+    "registered": 10.677159367397952,
+    "min": 10.569723236011201,
+    "max": 10.658936536903344
+   }
+  },
+  "C5_bounds_by_resamples": {
+   "smallest lower bound": {
+    "registered": 6.16078753076292,
+    "5000": 6.238617719442166,
+    "80000": 6.177091878589008
+   },
+   "smallest upper bound": {
+    "registered": 14.971493027071382,
+    "5000": 14.893457752255946,
+    "80000": 14.93847415914684
+   },
+   "E 3E-D_TRUCK lo": {
+    "registered": 21.3855187563366,
+    "5000": 21.524079080770534,
+    "80000": 21.30441027374113
+   },
+   "E 3ex2 lo": {
+    "registered": 17.957206405693952,
+    "5000": 18.03193950177936,
+    "80000": 17.92170818505338
+   },
+   "E MPC-F lo": {
+    "registered": 22.39834534731324,
+    "5000": 22.293414154652687,
+    "80000": 22.293577981651378
+   },
+   "E grid_lr400_13_1 lo": {
+    "registered": 17.519972212573812,
+    "5000": 17.4745571378951,
+    "80000": 17.457450503647102
+   },
+   "E grid_os1_10_10 lo": {
+    "registered": 21.316844030595274,
+    "5000": 21.353425340871297,
+    "80000": 21.37013634852012
+   },
+   "E grid_z31333 lo": {
+    "registered": 21.52173913043478,
+    "5000": 21.36115828804348,
+    "80000": 21.467391304347824
+   },
+   "E lr1000_10_1 lo": {
+    "registered": 27.196092503987238,
+    "5000": 27.26634768740032,
+    "80000": 27.17065390749601
+   },
+   "E lr1000_16_2 lo": {
+    "registered": 23.249686323713927,
+    "5000": 23.284112296110415,
+    "80000": 23.168052070263485
+   },
+   "E lr400_13_2 lo": {
+    "registered": 20.17611835153223,
+    "5000": 20.260479041916167,
+    "80000": 20.08453680873547
+   },
+   "E lr400_16_1 lo": {
+    "registered": 6.16078753076292,
+    "5000": 6.238617719442166,
+    "80000": 6.177091878589008
+   },
+   "E os0_10_10 lo": {
+    "registered": 20.228050466643623,
+    "5000": 20.23487729001037,
+    "80000": 20.248876598686486
+   },
+   "E os1_10_0 lo": {
+    "registered": 26.81455142231947,
+    "5000": 26.833229134104403,
+    "80000": 26.870897155361046
+   },
+   "E os1_15_10 lo": {
+    "registered": 21.633615188257817,
+    "5000": 21.723037651563498,
+    "80000": 21.6464582003829
+   },
+   "E p333 lo": {
+    "registered": 25.092720191731576,
+    "5000": 25.218544038346312,
+    "80000": 25.038945476333133
+   },
+   "brake 3E-D_TRUCK lo": {
+    "registered": 9.35062273791909,
+    "5000": 9.31762295082061,
+    "80000": 9.35490738769563
+   },
+   "brake 3ex2 lo": {
+    "registered": -2.0529880004754486,
+    "5000": -2.05681953189995,
+    "80000": -2.0862540097425266
+   },
+   "brake MPC-F lo": {
+    "registered": 7.069206759230278,
+    "5000": 6.958266063933785,
+    "80000": 7.067054138414558
+   },
+   "brake grid_lr400_13_1 lo": {
+    "registered": 4.295122223463078,
+    "5000": 4.283960263422787,
+    "80000": 4.268333519366653
+   },
+   "brake grid_os1_10_10 lo": {
+    "registered": 6.280025968405908,
+    "5000": 6.2616046310330535,
+    "80000": 6.295174204718223
+   },
+   "brake grid_z31333 lo": {
+    "registered": 7.918685485570825,
+    "5000": 7.876500947967983,
+    "80000": 7.878660206447159
+   },
+   "brake lr1000_10_1 lo": {
+    "registered": 12.187373173702893,
+    "5000": 12.215909090910483,
+    "80000": 12.157061688313377
+   },
+   "brake lr1000_16_2 lo": {
+    "registered": 7.810208203854431,
+    "5000": 7.843380981977126,
+    "80000": 7.775015537602096
+   },
+   "brake lr400_13_2 lo": {
+    "registered": 5.27616725120608,
+    "5000": 5.263042525208742,
+    "80000": 5.219202104340881
+   },
+   "brake lr400_16_1 lo": {
+    "registered": -0.7105463712042414,
+    "5000": -0.5852092859655875,
+    "80000": -0.68006214093129
+   },
+   "brake os0_10_10 lo": {
+    "registered": 2.539831642323922,
+    "5000": 2.505212398260954,
+    "80000": 2.5643884491028524
+   },
+   "brake os1_10_0 lo": {
+    "registered": 7.680976430977536,
+    "5000": 7.708175505051607,
+    "80000": 7.697811447812555
+   },
+   "brake os1_15_10 lo": {
+    "registered": 7.886938276851972,
+    "5000": 7.866753426113788,
+    "80000": 7.880590672475384
+   },
+   "brake p333 lo": {
+    "registered": 10.677159367397952,
+    "5000": 10.675131792377737,
+    "80000": 10.636658556368063
+   }
+  },
+  "provisional_variants": [
+   "C3 two-way",
+   "C4 dom",
+   "C4 mean",
+   "C5 KILL Bonferroni 234"
+  ]
+ },
+ "C4_points": {
+  "3E-D_TRUCK": {
+   "D": {
+    "mpd": -0.7883966359478807,
+    "mean": -0.7751369318972076,
+    "dom": -1.0809328984117552
+   },
+   "E": {
+    "mpd": 27.110510307536327,
+    "mean": 29.029458150275993,
+    "dom": 28.604258195336257
+   }
+  },
+  "3ex2": {
+   "D": {
+    "mpd": 0.47701066129298175,
+    "mean": 0.7802451184821979,
+    "dom": 1.6342709815188443
+   },
+   "E": {
+    "mpd": 21.245551601423486,
+    "mean": 22.305990510083035,
+    "dom": 24.81850533807829
+   }
+  },
+  "MPC-F": {
+   "D": {
+    "mpd": 0.37691687128107026,
+    "mean": 0.6333397390794757,
+    "dom": 1.132965427557321
+   },
+   "E": {
+    "mpd": 28.342070773263437,
+    "mean": 28.18569790301442,
+    "dom": 30.779816513761467
+   }
+  },
+  "grid_lr400_13_1": {
+   "D": {
+    "mpd": 1.1839338643753172,
+    "mean": 2.0657218848140166,
+    "dom": 2.583560503570379
+   },
+   "E": {
+    "mpd": 22.75790204932268,
+    "mean": 23.66440893828876,
+    "dom": 26.620354289683917
+   }
+  },
+  "grid_os1_10_10": {
+   "D": {
+    "mpd": -0.3297779063738938,
+    "mean": 0.07717636254400773,
+    "dom": 0.40810360502425674
+   },
+   "E": {
+    "mpd": 26.684403059527767,
+    "mean": 27.70419022281344,
+    "dom": 29.743930828067846
+   }
+  },
+  "grid_z31333": {
+   "D": {
+    "mpd": 0.8111460840962448,
+    "mean": 0.8868921613671088,
+    "dom": 0.4688341616606979
+   },
+   "E": {
+    "mpd": 28.335597826086957,
+    "mean": 32.174139492753625,
+    "dom": 28.24048913043479
+   }
+  },
+  "lr1000_10_1": {
+   "D": {
+    "mpd": -0.16463309670994103,
+    "mean": -0.13016100541995113,
+    "dom": -0.8917416086401928
+   },
+   "E": {
+    "mpd": 33.199362041467296,
+    "mean": 35.11398192450824,
+    "dom": 32.61244019138756
+   }
+  },
+  "lr1000_16_2": {
+   "D": {
+    "mpd": 0.17490612448423432,
+    "mean": 0.8117257946463547,
+    "dom": 1.1495706094257236
+   },
+   "E": {
+    "mpd": 28.136762860727732,
+    "mean": 29.71698557089084,
+    "dom": 33.732747804266
+   }
+  },
+  "lr400_13_2": {
+   "D": {
+    "mpd": 0.20218833354944601,
+    "mean": 0.6705999076307946,
+    "dom": 0.7467014563978573
+   },
+   "E": {
+    "mpd": 25.297640014089467,
+    "mean": 27.417899495127394,
+    "dom": 25.586474110602325
+   }
+  },
+  "lr400_16_1": {
+   "D": {
+    "mpd": 0.4373416679576384,
+    "mean": 1.2603281938438666,
+    "dom": 1.2363276357936799
+   },
+   "E": {
+    "mpd": 9.934372436423299,
+    "mean": 12.099842767295597,
+    "dom": 13.347005742411813
+   }
+  },
+  "os0_10_10": {
+   "D": {
+    "mpd": -0.22860433280517017,
+    "mean": -0.052345120386697065,
+    "dom": 0.09059038614381573
+   },
+   "E": {
+    "mpd": 25.122709989630142,
+    "mean": 25.32716902868994,
+    "dom": 26.975458002073974
+   }
+  },
+  "os1_10_0": {
+   "D": {
+    "mpd": 1.6196221749172206,
+    "mean": 2.1799919627394253,
+    "dom": 2.466111735846191
+   },
+   "E": {
+    "mpd": 30.73460456392623,
+    "mean": 31.271959987496093,
+    "dom": 33.96061269146608
+   }
+  },
+  "os1_15_10": {
+   "D": {
+    "mpd": 0.16735768524930603,
+    "mean": 0.579868721513541,
+    "dom": 1.6812799787600858
+   },
+   "E": {
+    "mpd": 26.407147415443525,
+    "mean": 26.77031482663263,
+    "dom": 32.590938098276965
+   }
+  },
+  "p333": {
+   "D": {
+    "mpd": -0.3077756504181321,
+    "mean": -0.16442540540423725,
+    "dom": 0.17702508640970024
+   },
+   "E": {
+    "mpd": 30.80287597363691,
+    "mean": 32.79403834631516,
+    "dom": 36.7106051527861
+   }
+  }
+ },
+ "C3_intervals": {
+  "3E-D_TRUCK": {
+   "D": {
+    "seed_only": [
+     -1.5418771435257506,
+     -0.04624676577353717
+    ],
+    "two_way": [
+     -1.7674699044562374,
+     0.1483401992726318
+    ],
+    "se_ratio": 1.2709327676835318
+   },
+   "E": {
+    "seed_only": [
+     21.3855187563366,
+     33.369381547820204
+    ],
+    "two_way": [
+     20.97330179114566,
+     33.815478202095306
+    ],
+    "se_ratio": 1.0717704886174257
+   }
+  },
+  "3ex2": {
+   "D": {
+    "seed_only": [
+     -0.23117849318013828,
+     1.2501295911155317
+    ],
+    "two_way": [
+     -0.3358300282444718,
+     1.4048843676698142
+    ],
+    "se_ratio": 1.182954193491885
+   },
+   "E": {
+    "seed_only": [
+     17.957206405693952,
+     24.576512455516013
+    ],
+    "two_way": [
+     17.508807829181496,
+     24.81147686832741
+    ],
+    "se_ratio": 1.1009489664981935
+   }
+  },
+  "MPC-F": {
+   "D": {
+    "seed_only": [
+     -0.5286810878097151,
+     1.4469898922759417
+    ],
+    "two_way": [
+     -0.7971430324638985,
+     1.7027033861033332
+    ],
+    "se_ratio": 1.2349887066923617
+   },
+   "E": {
+    "seed_only": [
+     22.39834534731324,
+     34.14154652686763
+    ],
+    "two_way": [
+     22.077326343381394,
+     34.53473132372215
+    ],
+    "se_ratio": 1.0550952051011995
+   }
+  },
+  "grid_lr400_13_1": {
+   "D": {
+    "seed_only": [
+     0.24651744272356194,
+     2.252294463255692
+    ],
+    "two_way": [
+     0.04439143520769967,
+     2.474118815629053
+    ],
+    "se_ratio": 1.213235171402106
+   },
+   "E": {
+    "seed_only": [
+     17.519972212573812,
+     27.14145536644669
+    ],
+    "two_way": [
+     16.853073984022227,
+     28.31538728725252
+    ],
+    "se_ratio": 1.1977834716615665
+   }
+  },
+  "grid_os1_10_10": {
+   "D": {
+    "seed_only": [
+     -1.135861044998668,
+     0.429080263303048
+    ],
+    "two_way": [
+     -1.3228685149086903,
+     0.5463121718491681
+    ],
+    "se_ratio": 1.175323194449463
+   },
+   "E": {
+    "seed_only": [
+     21.316844030595274,
+     31.706102427668775
+    ],
+    "two_way": [
+     21.08413701363485,
+     32.07856667775192
+    ],
+    "se_ratio": 1.0623504346078507
+   }
+  },
+  "grid_z31333": {
+   "D": {
+    "seed_only": [
+     0.1173546247838182,
+     1.5219656058706355
+    ],
+    "two_way": [
+     -0.0892812938334536,
+     1.7888358590730178
+    ],
+    "se_ratio": 1.3628706431520454
+   },
+   "E": {
+    "seed_only": [
+     21.52173913043478,
+     35.85606317934783
+    ],
+    "two_way": [
+     20.72002377717391,
+     36.44701086956522
+    ],
+    "se_ratio": 1.0902487458440873
+   }
+  },
+  "lr1000_10_1": {
+   "D": {
+    "seed_only": [
+     -0.9824807597811057,
+     0.6711660265959442
+    ],
+    "two_way": [
+     -1.2066814146262865,
+     0.8984902188252046
+    ],
+    "se_ratio": 1.2549745406499464
+   },
+   "E": {
+    "seed_only": [
+     27.196092503987238,
+     38.29673046251993
+    ],
+    "two_way": [
+     26.896331738437002,
+     38.90909090909091
+    ],
+    "se_ratio": 1.0599500094098953
+   }
+  },
+  "lr1000_16_2": {
+   "D": {
+    "seed_only": [
+     -0.5551560596771993,
+     1.041985234939552
+    ],
+    "two_way": [
+     -0.8335871268571503,
+     1.1947751681363488
+    ],
+    "se_ratio": 1.300181549443648
+   },
+   "E": {
+    "seed_only": [
+     23.249686323713927,
+     33.38150878293602
+    ],
+    "two_way": [
+     22.992471769134255,
+     33.71392722710163
+    ],
+    "se_ratio": 1.0530761210336839
+   }
+  },
+  "lr400_13_2": {
+   "D": {
+    "seed_only": [
+     -0.66892982402683,
+     1.215267038815286
+    ],
+    "two_way": [
+     -0.8781755637121945,
+     1.3499694564637947
+    ],
+    "se_ratio": 1.1382377194183908
+   },
+   "E": {
+    "seed_only": [
+     20.17611835153223,
+     31.384290243043324
+    ],
+    "two_way": [
+     19.499823881648467,
+     32.039538569918996
+    ],
+    "se_ratio": 1.1180712874056888
+   }
+  },
+  "lr400_16_1": {
+   "D": {
+    "seed_only": [
+     -0.34422568601842957,
+     1.2812527526032573
+    ],
+    "two_way": [
+     -0.7809701598665303,
+     1.593467144334643
+    ],
+    "se_ratio": 1.4539182610813297
+   },
+   "E": {
+    "seed_only": [
+     6.16078753076292,
+     14.971493027071382
+    ],
+    "two_way": [
+     5.348646431501231,
+     15.767124692370803
+    ],
+    "se_ratio": 1.16760986042339
+   }
+  },
+  "os0_10_10": {
+   "D": {
+    "seed_only": [
+     -1.0032146256012595,
+     0.6259504685267868
+    ],
+    "two_way": [
+     -1.202547232598264,
+     0.7571266474411438
+    ],
+    "se_ratio": 1.1753447675890412
+   },
+   "E": {
+    "seed_only": [
+     20.228050466643623,
+     29.872105081230558
+    ],
+    "two_way": [
+     19.79260283442793,
+     30.342291738679577
+    ],
+    "se_ratio": 1.09283381475648
+   }
+  },
+  "os1_10_0": {
+   "D": {
+    "seed_only": [
+     0.623114817360718,
+     2.6672829460520924
+    ],
+    "two_way": [
+     0.47275479002333043,
+     2.911911174849255
+    ],
+    "se_ratio": 1.1931455211010378
+   },
+   "E": {
+    "seed_only": [
+     26.81455142231947,
+     34.592060018755866
+    ],
+    "two_way": [
+     26.420756486402002,
+     35.023522975929986
+    ],
+    "se_ratio": 1.1332349721011743
+   }
+  },
+  "os1_15_10": {
+   "D": {
+    "seed_only": [
+     -0.6323170061675931,
+     0.9183023230198522
+    ],
+    "two_way": [
+     -0.8733858232990726,
+     1.2487429662490774
+    ],
+    "se_ratio": 1.3512286734297632
+   },
+   "E": {
+    "seed_only": [
+     21.633615188257817,
+     31.94639438417358
+    ],
+    "two_way": [
+     21.027440970006385,
+     32.64207083599234
+    ],
+    "se_ratio": 1.1238359972098009
+   }
+  },
+  "p333": {
+   "D": {
+    "seed_only": [
+     -1.0740366575715146,
+     0.523393488777766
+    ],
+    "two_way": [
+     -1.299207250993987,
+     0.6776488989900464
+    ],
+    "se_ratio": 1.1848321934151298
+   },
+   "E": {
+    "seed_only": [
+     25.092720191731576,
+     36.86646195326543
+    ],
+    "two_way": [
+     24.685365488316357,
+     37.255991611743575
+    ],
+    "se_ratio": 1.0464780149086286
+   }
+  }
+ },
+ "C5_family_KILL": {
+  "m": 234,
+  "alpha": 0.0125,
+  "union_bound": 1.0,
+  "independent": 0.9473155554273471,
+  "bonferroni_alpha": 5.341880341880342e-05,
+  "note": "KILL reads any test with its upper bound under 5 %; PASS needs every test beaten, so PASS needs no correction",
+  "smallest_upper_bound": 14.971493027071382,
+  "tests_with_upper_bound_under_5": 0
+ }
+}

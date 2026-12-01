@@ -1,0 +1,1102 @@
+{
+ "study": "s2",
+ "label": "post hoc, audit 2026-11-26",
+ "seeds": [
+  7480010,
+  7480049
+ ],
+ "reproduction": {
+  "differs": {
+   "s2.json": [],
+   "s2_v486.json": []
+  },
+  "ok": true
+ },
+ "not_recomputed": "G4's drain test (V486), the 1-Hz braking ratio, stuck rows and the trace gate are read from the stored file",
+ "stored": {
+  "s2.json": {
+   "SURGE": {
+    "passes": false,
+    "passes_registered": null
+   },
+   "TRUCK": {
+    "passes": false,
+    "passes_registered": null
+   }
+  },
+  "s2_v486.json": {
+   "SURGE": {
+    "passes": false,
+    "passes_registered": false
+   },
+   "TRUCK": {
+    "passes": true,
+    "passes_registered": false
+   }
+  }
+ },
+ "sensitivity": {
+  "registered": {
+   "verdict": {
+    "null_broken": false,
+    "SURGE.G1_pass": true,
+    "SURGE.G2_pass": true,
+    "SURGE.collisions_pass": true,
+    "TRUCK.G1_pass": true,
+    "TRUCK.G2_pass": true,
+    "TRUCK.collisions_pass": true
+   },
+   "numbers": {
+    "SURGE": {
+     "G2": {
+      "p333": [
+       30.923682000980918,
+       25.94488716950446,
+       37.756142491609495
+      ],
+      "3e": [
+       28.13459765492541,
+       24.609457356168825,
+       31.506842511669483
+      ]
+     },
+     "G1a": {
+      "nc": [
+       26.49258628197522,
+       20.74343331348266,
+       29.180597433035096
+      ],
+      "p333": [
+       32.209040143212356,
+       25.710626362079786,
+       37.5514658290329
+      ]
+     },
+     "G1b": {
+      "nc": [
+       60.32642706131078,
+       49.618040873854824,
+       76.0845665961945
+      ],
+      "p333": [
+       97.15143386344766,
+       80.0664239637223,
+       127.54199399629559
+      ]
+     }
+    },
+    "TRUCK": {
+     "G2": {
+      "p333": [
+       29.635279193544044,
+       27.847785788119243,
+       32.19239603206744
+      ],
+      "3e": [
+       27.69591943309632,
+       24.97227034082057,
+       29.28124668278805
+      ]
+     },
+     "G1a": {
+      "nc": [
+       17.201947867524332,
+       14.005101636300704,
+       22.98658761797042
+      ],
+      "p333": [
+       23.85516541061441,
+       19.80181244913877,
+       27.704189277471094
+      ]
+     },
+     "G1b": {
+      "nc": [
+       105.30119802677943,
+       100.9877378435518,
+       118.28386187455955
+      ],
+      "p333": [
+       148.19569521619724,
+       125.95005428881652,
+       175.3097656000511
+      ]
+     }
+    }
+   }
+  },
+  "variants": {
+   "C4 mean": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "numbers": {
+     "SURGE": {
+      "G2": {
+       "p333": [
+        31.600250134637225,
+        28.195018394149574,
+        34.980926230283295
+       ],
+       "3e": [
+        28.1293115098165,
+        25.343228182334563,
+        31.054189209396487
+       ]
+      },
+      "G1a": {
+       "nc": [
+        26.996992325776194,
+        23.733161407933917,
+        30.51575897503836
+       ],
+       "p333": [
+        33.052170642729,
+        28.00087118055819,
+        38.27818110916111
+       ]
+      },
+      "G1b": {
+       "nc": [
+        63.623565891472865,
+        55.191131078224096,
+        72.32176321353063
+       ],
+       "p333": [
+        106.19211854122757,
+        83.52864134253049,
+        129.6710417065849
+       ]
+      }
+     },
+     "TRUCK": {
+      "G2": {
+       "p333": [
+        30.34923978595781,
+        28.35958085572158,
+        32.401446898054616
+       ],
+       "3e": [
+        28.19189187671106,
+        25.93982706632266,
+        30.495506782940435
+       ]
+      },
+      "G1a": {
+       "nc": [
+        17.498818081214885,
+        14.676010592218937,
+        20.273894207736348
+       ],
+       "p333": [
+        24.121389140318268,
+        20.560005890340083,
+        27.699574585319592
+       ]
+      },
+      "G1b": {
+       "nc": [
+        106.14325581395346,
+        97.4790281888654,
+        114.73936222692036
+       ],
+       "p333": [
+        157.77846969406656,
+        136.89181755764193,
+        179.6011129207383
+       ]
+      }
+     }
+    },
+    "changed": []
+   },
+   "C4 dom": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "numbers": {
+     "SURGE": {
+      "G2": {
+       "p333": [
+        29.6275046923566,
+        24.749848883761942,
+        37.96906746860296
+       ],
+       "3e": [
+        22.591918842775925,
+        18.940580865870682,
+        30.164168630024662
+       ]
+      },
+      "G1a": {
+       "nc": [
+        23.341244619201824,
+        17.521004762941896,
+        30.02943279563407
+       ],
+       "p333": [
+        35.53815369109377,
+        23.910564130474384,
+        43.463191307074894
+       ]
+      },
+      "G1b": {
+       "nc": [
+        60.30443974630021,
+        39.4446793516561,
+        78.184637068358
+       ],
+       "p333": [
+        139.9597624065913,
+        69.31404483617551,
+        171.31071565433984
+       ]
+      }
+     },
+     "TRUCK": {
+      "G2": {
+       "p333": [
+        30.856434112549604,
+        27.198882220485583,
+        34.70497987568496
+       ],
+       "3e": [
+        26.64969087791489,
+        23.350662987713733,
+        31.002710300842775
+       ]
+      },
+      "G1a": {
+       "nc": [
+        15.973971924562516,
+        10.931930191396017,
+        20.99607474269459
+       ],
+       "p333": [
+        25.216797638844106,
+        18.003687401533977,
+        32.76611207906046
+       ]
+      },
+      "G1b": {
+       "nc": [
+        104.7661733615222,
+        89.5046088794926,
+        122.89725158562368
+       ],
+       "p333": [
+        166.2403397841221,
+        121.19658938493964,
+        196.26684550041514
+       ]
+      }
+     }
+    },
+    "changed": []
+   },
+   "C5 seed 20270101": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270102": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270103": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270104": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270105": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270106": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270107": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270108": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270109": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 seed 20270110": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 B 5000": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C5 B 80000": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "changed": []
+   },
+   "C2a means": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "numbers": {
+     "SURGE": {
+      "G2": {
+       "p333": [
+        30.923682000980918,
+        25.94488716950446,
+        37.756142491609495
+       ],
+       "3e": [
+        28.13459765492541,
+        24.609457356168825,
+        31.506842511669483
+       ]
+      },
+      "G1a": {
+       "nc": [
+        26.49258628197522,
+        20.74343331348266,
+        29.180597433035096
+       ],
+       "p333": [
+        32.209040143212356,
+        25.710626362079786,
+        37.5514658290329
+       ]
+      },
+      "G1b": {
+       "nc": [
+        60.32642706131078,
+        49.618040873854824,
+        76.0845665961945
+       ],
+       "p333": [
+        97.15143386344766,
+        80.0664239637223,
+        127.54199399629559
+       ]
+      }
+     },
+     "TRUCK": {
+      "G2": {
+       "p333": [
+        29.635279193544044,
+        27.847785788119243,
+        32.19239603206744
+       ],
+       "3e": [
+        27.69591943309632,
+        24.97227034082057,
+        29.28124668278805
+       ]
+      },
+      "G1a": {
+       "nc": [
+        17.201947867524332,
+        14.005101636300704,
+        22.98658761797042
+       ],
+       "p333": [
+        23.85516541061441,
+        19.80181244913877,
+        27.704189277471094
+       ]
+      },
+      "G1b": {
+       "nc": [
+        105.30119802677943,
+        100.9877378435518,
+        118.28386187455955
+       ],
+       "p333": [
+        148.19569521619724,
+        125.95005428881652,
+        175.3097656000511
+       ]
+      }
+     }
+    },
+    "changed": []
+   },
+   "C2b upper bound": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "numbers": {
+     "SURGE": {
+      "G2": {
+       "p333": [
+        30.923682000980918,
+        25.94488716950446,
+        37.756142491609495
+       ],
+       "3e": [
+        28.13459765492541,
+        24.609457356168825,
+        31.506842511669483
+       ]
+      },
+      "G1a": {
+       "nc": [
+        26.49258628197522,
+        20.74343331348266,
+        29.180597433035096
+       ],
+       "p333": [
+        32.209040143212356,
+        25.710626362079786,
+        37.5514658290329
+       ]
+      },
+      "G1b": {
+       "nc": [
+        60.32642706131078,
+        49.618040873854824,
+        76.0845665961945
+       ],
+       "p333": [
+        97.15143386344766,
+        80.0664239637223,
+        127.54199399629559
+       ]
+      }
+     },
+     "TRUCK": {
+      "G2": {
+       "p333": [
+        29.635279193544044,
+        27.847785788119243,
+        32.19239603206744
+       ],
+       "3e": [
+        27.69591943309632,
+        24.97227034082057,
+        29.28124668278805
+       ]
+      },
+      "G1a": {
+       "nc": [
+        17.201947867524332,
+        14.005101636300704,
+        22.98658761797042
+       ],
+       "p333": [
+        23.85516541061441,
+        19.80181244913877,
+        27.704189277471094
+       ]
+      },
+      "G1b": {
+       "nc": [
+        105.30119802677943,
+        100.9877378435518,
+        118.28386187455955
+       ],
+       "p333": [
+        148.19569521619724,
+        125.95005428881652,
+        175.3097656000511
+       ]
+      }
+     }
+    },
+    "changed": []
+   },
+   "C5 G2 Bonferroni 2": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "numbers": {
+     "SURGE": {
+      "G2": {
+       "p333": [
+        30.923682000980918,
+        25.477264257952402,
+        38.05008935982038
+       ],
+       "3e": [
+        28.13459765492541,
+        24.235826197017317,
+        32.0262225530505
+       ]
+      },
+      "G1a": {
+       "nc": [
+        26.49258628197522,
+        20.306683827719027,
+        29.517840422907692
+       ],
+       "p333": [
+        32.209040143212356,
+        24.374812506814326,
+        39.54292500574844
+       ]
+      },
+      "G1b": {
+       "nc": [
+        60.32642706131078,
+        47.44749823819591,
+        77.53178294573644
+       ],
+       "p333": [
+        97.15143386344766,
+        75.94526409912498,
+        132.47109918886122
+       ]
+      }
+     },
+     "TRUCK": {
+      "G2": {
+       "p333": [
+        29.635279193544044,
+        27.414484574911377,
+        32.392253323371435
+       ],
+       "3e": [
+        27.69591943309632,
+        24.24659514616186,
+        29.4066715785314
+       ]
+      },
+      "G1a": {
+       "nc": [
+        17.201947867524332,
+        13.373912281677686,
+        23.563382944798484
+       ],
+       "p333": [
+        23.85516541061441,
+        19.233530330174194,
+        28.414609913022844
+       ]
+      },
+      "G1b": {
+       "nc": [
+        105.30119802677943,
+        100.14150810429881,
+        118.84989429175475
+       ],
+       "p333": [
+        148.19569521619724,
+        123.82480679568243,
+        177.16516574056334
+       ]
+      }
+     }
+    },
+    "changed": []
+   },
+   "C5 G2 Bonferroni 15": {
+    "verdict": {
+     "null_broken": false,
+     "SURGE.G1_pass": true,
+     "SURGE.G2_pass": true,
+     "SURGE.collisions_pass": true,
+     "TRUCK.G1_pass": true,
+     "TRUCK.G2_pass": true,
+     "TRUCK.collisions_pass": true
+    },
+    "numbers": {
+     "SURGE": {
+      "G2": {
+       "p333": [
+        30.923682000980918,
+        24.169404904342578,
+        38.72504713727204
+       ],
+       "3e": [
+        28.13459765492541,
+        22.490874583572452,
+        33.17240337059391
+       ]
+      },
+      "G1a": {
+       "nc": [
+        26.49258628197522,
+        19.40821155006703,
+        31.39246839162078
+       ],
+       "p333": [
+        32.209040143212356,
+        19.467587611289606,
+        42.75211549130747
+       ]
+      },
+      "G1b": {
+       "nc": [
+        60.32642706131078,
+        45.58195912614518,
+        80.0209809725157
+       ],
+       "p333": [
+        97.15143386344766,
+        68.5060995082072,
+        152.94916012007408
+       ]
+      }
+     },
+     "TRUCK": {
+      "G2": {
+       "p333": [
+        29.635279193544044,
+        27.092424591404445,
+        32.72279869621496
+       ],
+       "3e": [
+        27.69591943309632,
+        23.196204804641305,
+        32.506744034074636
+       ]
+      },
+      "G1a": {
+       "nc": [
+        17.201947867524332,
+        12.48064245813179,
+        24.634282157219424
+       ],
+       "p333": [
+        23.85516541061441,
+        18.180577957350394,
+        30.51376504773254
+       ]
+      },
+      "G1b": {
+       "nc": [
+        105.30119802677943,
+        95.48328682170542,
+        125.20591966173362
+       ],
+       "p333": [
+        148.19569521619724,
+        117.26703710800281,
+        187.8840135402695
+       ]
+      }
+     }
+    },
+    "changed": []
+   }
+  },
+  "changed_under": {},
+  "C5_bounds_over_seeds": {
+   "SURGE G2 p333 lo": {
+    "registered": 25.94488716950446,
+    "min": 25.94488716950446,
+    "max": 26.04891053449222
+   },
+   "SURGE G2 3e lo": {
+    "registered": 24.609457356168825,
+    "min": 24.609457356168825,
+    "max": 24.609457356168825
+   },
+   "TRUCK G2 p333 lo": {
+    "registered": 27.847785788119243,
+    "min": 27.847785788119243,
+    "max": 27.847785788119243
+   },
+   "TRUCK G2 3e lo": {
+    "registered": 24.97227034082057,
+    "min": 24.97227034082057,
+    "max": 24.97227034082057
+   },
+   "SURGE G1a nc lo": {
+    "registered": 20.74343331348266,
+    "min": 20.74343331348266,
+    "max": 21.180182799246293
+   },
+   "SURGE G1b nc lo": {
+    "registered": 49.618040873854824,
+    "min": 49.618040873854824,
+    "max": 49.618040873854824
+   },
+   "SURGE G1a p333 lo": {
+    "registered": 25.710626362079786,
+    "min": 25.710626362079786,
+    "max": 25.710626362079786
+   },
+   "SURGE G1b p333 lo": {
+    "registered": 80.0664239637223,
+    "min": 80.0664239637223,
+    "max": 80.0664239637223
+   },
+   "TRUCK G1a nc lo": {
+    "registered": 14.005101636300704,
+    "min": 14.005101636300704,
+    "max": 14.005101636300704
+   },
+   "TRUCK G1b nc lo": {
+    "registered": 100.9877378435518,
+    "min": 100.9877378435518,
+    "max": 100.9877378435518
+   },
+   "TRUCK G1a p333 lo": {
+    "registered": 19.80181244913877,
+    "min": 19.80181244913877,
+    "max": 19.80181244913877
+   },
+   "TRUCK G1b p333 lo": {
+    "registered": 125.95005428881652,
+    "min": 125.95005428881652,
+    "max": 127.24220795810184
+   }
+  },
+  "C5_bounds_by_resamples": {
+   "SURGE G2 p333 lo": {
+    "registered": 25.94488716950446,
+    "5000": 25.94488716950446,
+    "80000": 25.94488716950446
+   },
+   "SURGE G2 3e lo": {
+    "registered": 24.609457356168825,
+    "5000": 24.609457356168825,
+    "80000": 24.609457356168825
+   },
+   "TRUCK G2 p333 lo": {
+    "registered": 27.847785788119243,
+    "5000": 27.847785788119243,
+    "80000": 27.847785788119243
+   },
+   "TRUCK G2 3e lo": {
+    "registered": 24.97227034082057,
+    "5000": 24.97227034082057,
+    "80000": 24.97227034082057
+   },
+   "SURGE G1a nc lo": {
+    "registered": 20.74343331348266,
+    "5000": 20.74343331348266,
+    "80000": 20.74343331348266
+   },
+   "SURGE G1b nc lo": {
+    "registered": 49.618040873854824,
+    "5000": 49.618040873854824,
+    "80000": 49.618040873854824
+   },
+   "SURGE G1a p333 lo": {
+    "registered": 25.710626362079786,
+    "5000": 25.710626362079786,
+    "80000": 25.710626362079786
+   },
+   "SURGE G1b p333 lo": {
+    "registered": 80.0664239637223,
+    "5000": 80.0664239637223,
+    "80000": 80.0664239637223
+   },
+   "TRUCK G1a nc lo": {
+    "registered": 14.005101636300704,
+    "5000": 14.005101636300704,
+    "80000": 14.005101636300704
+   },
+   "TRUCK G1b nc lo": {
+    "registered": 100.9877378435518,
+    "5000": 100.9877378435518,
+    "80000": 100.9877378435518
+   },
+   "TRUCK G1a p333 lo": {
+    "registered": 19.80181244913877,
+    "5000": 19.80181244913877,
+    "80000": 19.80181244913877
+   },
+   "TRUCK G1b p333 lo": {
+    "registered": 125.95005428881652,
+    "5000": 125.95005428881652,
+    "80000": 125.95005428881652
+   }
+  }
+ },
+ "C2_collision_gate": {
+  "SURGE": {
+   "collisions": {
+    "median_cell": 0.0,
+    "median_S": 0.0,
+    "mean_cell": 0.0,
+    "mean_S": 0.0,
+    "runs_nonzero_cell": 0,
+    "runs_nonzero_S": 0,
+    "runs_2_or_more_cell": 0,
+    "max_cell": 0.0,
+    "mean_diff": 0.0,
+    "mean_diff_ub95": 0.0,
+    "could_fail": false
+   },
+   "contact_steps": {
+    "median_cell": 0.0,
+    "median_S": 0.0,
+    "mean_cell": 0.0,
+    "mean_S": 0.0,
+    "runs_nonzero_cell": 0,
+    "runs_nonzero_S": 0,
+    "runs_2_or_more_cell": 0,
+    "max_cell": 0.0,
+    "mean_diff": 0.0,
+    "mean_diff_ub95": 0.0,
+    "could_fail": false
+   },
+   "reg": true,
+   "a": true,
+   "b": true
+  },
+  "TRUCK": {
+   "collisions": {
+    "median_cell": 0.0,
+    "median_S": 0.0,
+    "mean_cell": 0.0,
+    "mean_S": 0.0,
+    "runs_nonzero_cell": 0,
+    "runs_nonzero_S": 0,
+    "runs_2_or_more_cell": 0,
+    "max_cell": 0.0,
+    "mean_diff": 0.0,
+    "mean_diff_ub95": 0.0,
+    "could_fail": false
+   },
+   "contact_steps": {
+    "median_cell": 0.0,
+    "median_S": 0.0,
+    "mean_cell": 0.0,
+    "mean_S": 0.0,
+    "runs_nonzero_cell": 0,
+    "runs_nonzero_S": 0,
+    "runs_2_or_more_cell": 0,
+    "max_cell": 0.0,
+    "mean_diff": 0.0,
+    "mean_diff_ub95": 0.0,
+    "could_fail": false
+   },
+   "reg": true,
+   "a": true,
+   "b": true
+  }
+ },
+ "C5_family_G2": {
+  "two_arms": {
+   "m": 2,
+   "alpha": 0.025,
+   "union_bound": 0.05,
+   "independent": 0.04937500000000006,
+   "bonferroni_alpha": 0.0125
+  },
+  "with_fallback": {
+   "m": 15,
+   "alpha": 0.025,
+   "union_bound": 0.375,
+   "independent": 0.3159793144360765,
+   "bonferroni_alpha": 0.0016666666666666668
+  }
+ },
+ "C4_points": [
+  {
+   "pair": "SURGE G2 p333 vs nc",
+   "mpd": 30.923682000980918,
+   "mean": 31.600250134637225,
+   "dom": 29.6275046923566,
+   "gap_mean": 0.676568133656307,
+   "gap_dom": -1.2961773086243191,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  },
+  {
+   "pair": "SURGE G2 3e vs nc",
+   "mpd": 28.13459765492541,
+   "mean": 28.1293115098165,
+   "dom": 22.591918842775925,
+   "gap_mean": -0.005286145108911455,
+   "gap_dom": -5.542678812149486,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  },
+  {
+   "pair": "TRUCK G2 p333 vs nc",
+   "mpd": 29.635279193544044,
+   "mean": 30.34923978595781,
+   "dom": 30.856434112549604,
+   "gap_mean": 0.7139605924137662,
+   "gap_dom": 1.22115491900556,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  },
+  {
+   "pair": "TRUCK G2 3e vs nc",
+   "mpd": 27.69591943309632,
+   "mean": 28.19189187671106,
+   "dom": 26.64969087791489,
+   "gap_mean": 0.4959724436147397,
+   "gap_dom": -1.0462285551814325,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  },
+  {
+   "pair": "SURGE G1a nc",
+   "mpd": 26.49258628197522,
+   "mean": 26.996992325776194,
+   "dom": 23.341244619201824,
+   "gap_mean": 0.504406043800973,
+   "gap_dom": -3.1513416627733974,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  },
+  {
+   "pair": "SURGE G1a p333",
+   "mpd": 32.209040143212356,
+   "mean": 33.052170642729,
+   "dom": 35.53815369109377,
+   "gap_mean": 0.8431304995166471,
+   "gap_dom": 3.3291135478814127,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  },
+  {
+   "pair": "TRUCK G1a nc",
+   "mpd": 17.201947867524332,
+   "mean": 17.498818081214885,
+   "dom": 15.973971924562516,
+   "gap_mean": 0.29687021369055344,
+   "gap_dom": -1.227975942961816,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  },
+  {
+   "pair": "TRUCK G1a p333",
+   "mpd": 23.85516541061441,
+   "mean": 24.121389140318268,
+   "dom": 25.216797638844106,
+   "gap_mean": 0.26622372970385655,
+   "gap_dom": 1.3616322282296949,
+   "sign_differs_mean": false,
+   "sign_differs_dom": false
+  }
+ ]
+}
