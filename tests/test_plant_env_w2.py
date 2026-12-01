@@ -621,12 +621,13 @@ REPLAY = ROOT / "analysis/vv/data/cf_replay_rows.jsonl"
 def test_sim_a_stored_rule_row_repeats_and_carries_the_wide_fields(tmp_path):
     """E30 p333 at seed 7489160 (stored at 4dfefca): every stored traffic value again, and the new fields nest around the old ones."""
     stored = next(r for r in map(json.loads, REPLAY.open()) if r["name"] == "E30|p333" and r["seed"] == 7_489_160)
-    cfg = {**stored["cfg"], "measure": str(tmp_path / "st")} if "measure" in stored["cfg"] else stored["cfg"]
+    cfg = {**stored["cfg"], "measure": str(tmp_path / "st")} # the stored row holds the pack's fields; its cfg does not keep the pack's folder
     row = ps.run_one((stored["name"], cfg, stored["q"], stored["seed"], str(tmp_path / "rd")))
+    fresh = json.loads(json.dumps(row)) # a stored row went through JSON, which turns tuples into lists
     skip = {"cfg", "name", "commit", "ctrl_sha256", "files", "m_st_file", "wall_s", "cell", "cell_spec", "arm", "learner", "tau_on_n", "tau_on_match", "tau_mismatch"}
     for k, v in stored.items():
         if k not in skip and not k.startswith(("m_dec_", "lv_sum_", "lv_n_")):
-            assert row[k] == v, k
+            assert fresh[k] == v, k
     assert row["b445"] >= row["b45"] >= row["b455"] and row["b445_step"] >= row["b45_step"] >= row["b455_step"]
     assert row["alks_b445_step"] >= row["alks_b45_step"] >= row["alks_b455_step"] and row["alks_b445"] <= row["b445"]
     assert not ps.health_fatal(row)
