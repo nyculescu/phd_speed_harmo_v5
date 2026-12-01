@@ -1,0 +1,54 @@
+11 model files; ALL PASS
+7500 picked, 7200 runs to do, 60 workers
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+runs that raised: 0 []
+replay on AMD EPYC 7B13 64-Core Processor: 7500 fresh rows of 7500 picked; no fresh row for 0 []
+rows that repeat exactly (every stored key, type and value; no key added but health, m_* and cfg.measure, over_trace and cfg.trace_over): 7499 of 7500
+DIFFERS nominal|7526361|M5c1 (policy; stored on laptop, 13th Gen Intel(R) Core(TM) i9-13980HX): 1 keys
+  lv_sum_1: stored 221770.0, fresh 221760.0
+health (listed apart, not compared): 7500 of 7500 fresh rows carry it; rows with a fatal code: 0
+health codes, rows per code: {'H-E1': 7500, 'H-R2': 130, 'H-R4': 6, 'H-R4b': 7178, 'H-R4e': 7072, 'H-R5': 68}; SUMO errors 0; most stuck vehicles at a checkpoint 2; time-to-teleport {'-1': 7500}; rows with an end identity not 0: 0
+pack: 7500 of 7500 fresh rows name a side file; 7500 side files load from /home/catalin/work/phd/v5b1_runs/audit_v5b2_2026-11-26/replay_t1116_pack/st
+trace: 7500 of 7500 fresh rows carry it
+scenarios left out of the readings (a row differs, is missing, or lacks its pack or trace): 1 ['7526361']
+FAILED: the identity verdict only (stored values, health, pack and trace present); it judges no reading

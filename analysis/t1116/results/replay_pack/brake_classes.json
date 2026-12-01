@@ -1,0 +1,5276 @@
+{
+ "label": "post hoc, report-only",
+ "mode": "every reading",
+ "code_sha256": {
+  "brake_classes.py": "60ff023220a19ee298ddc6fea117655ee1cfe91d8f21cf16f62f182596b39eeb",
+  "read16.py": "825417dd1bb8c5ad343adf18f6b84f33c42276e856597843f7b8530dd62242c7",
+  "read8.py": "86b7d5c6f33da68ac65fc2b16f6ae00d205d2c80cb04ab70c8bac06d0118530b"
+ },
+ "inputs": {
+  "stored": "/home/catalin/work/phd/v5b1_runs/baseline_v6/eval_all",
+  "stored_sha256": {
+   "files": 28,
+   "sha256": "b79d1c73267c88ea767af724b51b1da2ec860ecfcd12c2d7677c9f268e8ff842"
+  },
+  "reading": "/home/catalin/work/phd/v5b1_runs/baseline_v6/reading/reading.json",
+  "reading_sha256": "08751e2cd79abb4c0700d9092883b47d679b49f8c197782b7feb597bbb3bf895",
+  "run": "/home/catalin/work/phd/v5b1_runs/audit_v5b2_2026-11-26/replay_t1116_pack_remote",
+  "fresh_sha256": "de212164208ebbf7972acbb5ac768bf79d50e7a450a8c96b5c93c9192497801a",
+  "replay_health_sha256": "dfdf90404c046f5684a1b7c95a17d6d9c2920fe0c06be64a4bb724c79109afd6",
+  "pack_sha256": "a7f313044248e9c72ad951ab18051e3e9b52703bb11fe677c0d6a4cf0b27bc39",
+  "side_files_sha256": {
+   "files": 7485,
+   "sha256": "dd82f1dc5528491b201c6b4f8922848ddbae6190862d6379671c3562f217117b"
+  },
+  "cpu": "AMD EPYC 7B13 64-Core Processor"
+ },
+ "scenarios": {
+  "read": 499,
+  "left_out": [
+   7526361
+  ],
+  "sets": {
+   "All scenarios": 499,
+   "with a slowdown": 341,
+   "no slowdown": 158
+  },
+  "runs": 7485,
+  "label": "n = 500 - 1; resampling indices are not the registered ones"
+ },
+ "R1": {
+  "share": {
+   "All scenarios": {
+    "nc": {
+     "car": {
+      "num": 1307,
+      "den": 4321,
+      "share": 0.3024762786392039
+     },
+     "alks": {
+      "num": 8972,
+      "den": 32209,
+      "share": 0.27855568319413826
+     },
+     "truck": {
+      "num": 0,
+      "den": 5,
+      "share": 0.0
+     },
+     "all": {
+      "num": 10279,
+      "den": 36535,
+      "share": 0.28134665389352675
+     }
+    },
+    "lr400_16_1": {
+     "car": {
+      "num": 1520,
+      "den": 4759,
+      "share": 0.3193948308468166
+     },
+     "alks": {
+      "num": 9786,
+      "den": 51598,
+      "share": 0.18965851389588745
+     },
+     "truck": {
+      "num": 0,
+      "den": 5,
+      "share": 0.0
+     },
+     "all": {
+      "num": 11306,
+      "den": 56362,
+      "share": 0.20059614633973244
+     }
+    },
+    "3ex1": {
+     "car": {
+      "num": 1497,
+      "den": 4692,
+      "share": 0.3190537084398977
+     },
+     "alks": {
+      "num": 11408,
+      "den": 57751,
+      "share": 0.19753770497480563
+     },
+     "truck": {
+      "num": 0,
+      "den": 7,
+      "share": 0.0
+     },
+     "all": {
+      "num": 12905,
+      "den": 62450,
+      "share": 0.2066453162530024
+     }
+    },
+    "3ex2": {
+     "car": {
+      "num": 1483,
+      "den": 4814,
+      "share": 0.3080598255089323
+     },
+     "alks": {
+      "num": 11520,
+      "den": 56224,
+      "share": 0.20489470688673875
+     },
+     "truck": {
+      "num": 0,
+      "den": 5,
+      "share": 0.0
+     },
+     "all": {
+      "num": 13003,
+      "den": 61043,
+      "share": 0.2130137771734679
+     }
+    },
+    "MPC-F2": {
+     "car": {
+      "num": 1539,
+      "den": 4843,
+      "share": 0.3177782366301879
+     },
+     "alks": {
+      "num": 10197,
+      "den": 54378,
+      "share": 0.18752068851373718
+     },
+     "truck": {
+      "num": 0,
+      "den": 7,
+      "share": 0.0
+     },
+     "all": {
+      "num": 11736,
+      "den": 59228,
+      "share": 0.19814952387384346
+     }
+    },
+    "V0": {
+     "car": {
+      "num": 7565,
+      "den": 23769,
+      "share": 0.3182716984307291,
+      "range": [
+       0.30862646566164154,
+       0.32230366492146595
+      ]
+     },
+     "alks": {
+      "num": 55361,
+      "den": 253568,
+      "share": 0.21832802246340233,
+      "range": [
+       0.21219203800911912,
+       0.22382459129447083
+      ]
+     },
+     "truck": {
+      "num": 0,
+      "den": 28,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "all": {
+      "num": 62926,
+      "den": 277365,
+      "share": 0.2268707299046383,
+      "range": [
+       0.2202604514022956,
+       0.23249449919568071
+      ]
+     }
+    },
+    "M5": {
+     "car": {
+      "num": 7587,
+      "den": 23759,
+      "share": 0.31933162170125007,
+      "range": [
+       0.3081527347781218,
+       0.3275643731532292
+      ]
+     },
+     "alks": {
+      "num": 55684,
+      "den": 251439,
+      "share": 0.22146126893600435,
+      "range": [
+       0.21890842839036756,
+       0.2255104103497069
+      ]
+     },
+     "truck": {
+      "num": 0,
+      "den": 34,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "all": {
+      "num": 63271,
+      "den": 275232,
+      "share": 0.2298824264620393,
+      "range": [
+       0.22668063810951924,
+       0.23431193675015205
+      ]
+     }
+    }
+   },
+   "with a slowdown": {
+    "nc": {
+     "car": {
+      "num": 1307,
+      "den": 3349,
+      "share": 0.3902657509704389
+     },
+     "alks": {
+      "num": 8972,
+      "den": 24956,
+      "share": 0.3595127424266709
+     },
+     "truck": {
+      "num": 0,
+      "den": 3,
+      "share": 0.0
+     },
+     "all": {
+      "num": 10279,
+      "den": 28308,
+      "share": 0.3631129009467288
+     }
+    },
+    "lr400_16_1": {
+     "car": {
+      "num": 1520,
+      "den": 3743,
+      "share": 0.40609137055837563
+     },
+     "alks": {
+      "num": 9786,
+      "den": 38244,
+      "share": 0.2558832758079699
+     },
+     "truck": {
+      "num": 0,
+      "den": 3,
+      "share": 0.0
+     },
+     "all": {
+      "num": 11306,
+      "den": 41990,
+      "share": 0.26925458442486305
+     }
+    },
+    "3ex1": {
+     "car": {
+      "num": 1497,
+      "den": 3698,
+      "share": 0.4048134126554895
+     },
+     "alks": {
+      "num": 11408,
+      "den": 43452,
+      "share": 0.2625425757157323
+     },
+     "truck": {
+      "num": 0,
+      "den": 3,
+      "share": 0.0
+     },
+     "all": {
+      "num": 12905,
+      "den": 47153,
+      "share": 0.2736835408139461
+     }
+    },
+    "3ex2": {
+     "car": {
+      "num": 1483,
+      "den": 3761,
+      "share": 0.3943100239298059
+     },
+     "alks": {
+      "num": 11520,
+      "den": 42323,
+      "share": 0.2721924249226189
+     },
+     "truck": {
+      "num": 0,
+      "den": 5,
+      "share": 0.0
+     },
+     "all": {
+      "num": 13003,
+      "den": 46089,
+      "share": 0.28212805658617024
+     }
+    },
+    "MPC-F2": {
+     "car": {
+      "num": 1539,
+      "den": 3790,
+      "share": 0.4060686015831135
+     },
+     "alks": {
+      "num": 10197,
+      "den": 40551,
+      "share": 0.2514611230302582
+     },
+     "truck": {
+      "num": 0,
+      "den": 4,
+      "share": 0.0
+     },
+     "all": {
+      "num": 11736,
+      "den": 44345,
+      "share": 0.2646521592062239
+     }
+    },
+    "V0": {
+     "car": {
+      "num": 7565,
+      "den": 18623,
+      "share": 0.40621811738173225,
+      "range": [
+       0.39264784230154504,
+       0.41304347826086957
+      ]
+     },
+     "alks": {
+      "num": 55361,
+      "den": 191699,
+      "share": 0.28879128216631283,
+      "range": [
+       0.2818320610687023,
+       0.295836572746039
+      ]
+     },
+     "truck": {
+      "num": 0,
+      "den": 20,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "all": {
+      "num": 62926,
+      "den": 210342,
+      "share": 0.2991604149432828,
+      "range": [
+       0.29146732314552465,
+       0.3064512198094124
+      ]
+     }
+    },
+    "M5": {
+     "car": {
+      "num": 7587,
+      "den": 18633,
+      "share": 0.40718080824343905,
+      "range": [
+       0.3977091102823655,
+       0.4152915291529153
+      ]
+     },
+     "alks": {
+      "num": 55684,
+      "den": 190621,
+      "share": 0.2921189165936597,
+      "range": [
+       0.29029123663961764,
+       0.2960879027549233
+      ]
+     },
+     "truck": {
+      "num": 0,
+      "den": 20,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "all": {
+      "num": 63271,
+      "den": 209274,
+      "share": 0.3023356938750155,
+      "range": [
+       0.29989483244896986,
+       0.3067976158876475
+      ]
+     }
+    }
+   },
+   "no slowdown": {
+    "nc": {
+     "car": {
+      "num": 0,
+      "den": 972,
+      "share": 0.0
+     },
+     "alks": {
+      "num": 0,
+      "den": 7253,
+      "share": 0.0
+     },
+     "truck": {
+      "num": 0,
+      "den": 2,
+      "share": 0.0
+     },
+     "all": {
+      "num": 0,
+      "den": 8227,
+      "share": 0.0
+     }
+    },
+    "lr400_16_1": {
+     "car": {
+      "num": 0,
+      "den": 1016,
+      "share": 0.0
+     },
+     "alks": {
+      "num": 0,
+      "den": 13354,
+      "share": 0.0
+     },
+     "truck": {
+      "num": 0,
+      "den": 2,
+      "share": 0.0
+     },
+     "all": {
+      "num": 0,
+      "den": 14372,
+      "share": 0.0
+     }
+    },
+    "3ex1": {
+     "car": {
+      "num": 0,
+      "den": 994,
+      "share": 0.0
+     },
+     "alks": {
+      "num": 0,
+      "den": 14299,
+      "share": 0.0
+     },
+     "truck": {
+      "num": 0,
+      "den": 4,
+      "share": 0.0
+     },
+     "all": {
+      "num": 0,
+      "den": 15297,
+      "share": 0.0
+     }
+    },
+    "3ex2": {
+     "car": {
+      "num": 0,
+      "den": 1053,
+      "share": 0.0
+     },
+     "alks": {
+      "num": 0,
+      "den": 13901,
+      "share": 0.0
+     },
+     "truck": {
+      "num": 0,
+      "den": 0,
+      "share": null
+     },
+     "all": {
+      "num": 0,
+      "den": 14954,
+      "share": 0.0
+     }
+    },
+    "MPC-F2": {
+     "car": {
+      "num": 0,
+      "den": 1053,
+      "share": 0.0
+     },
+     "alks": {
+      "num": 0,
+      "den": 13827,
+      "share": 0.0
+     },
+     "truck": {
+      "num": 0,
+      "den": 3,
+      "share": 0.0
+     },
+     "all": {
+      "num": 0,
+      "den": 14883,
+      "share": 0.0
+     }
+    },
+    "V0": {
+     "car": {
+      "num": 0,
+      "den": 5146,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "alks": {
+      "num": 0,
+      "den": 61869,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "truck": {
+      "num": 0,
+      "den": 8,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "all": {
+      "num": 0,
+      "den": 67023,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "M5": {
+     "car": {
+      "num": 0,
+      "den": 5126,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "alks": {
+      "num": 0,
+      "den": 60818,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "truck": {
+      "num": 0,
+      "den": 14,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     },
+     "all": {
+      "num": 0,
+      "den": 65958,
+      "share": 0.0,
+      "range": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "control": {
+   "nc": {
+    "at451_per_run_with": 30.143695014662757,
+    "at451_per_run_without": 0.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step"
+   },
+   "lr400_16_1": {
+    "at451_per_run_with": 33.15542521994135,
+    "at451_per_run_without": 0.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step"
+   },
+   "3ex1": {
+    "at451_per_run_with": 37.84457478005865,
+    "at451_per_run_without": 0.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step"
+   },
+   "3ex2": {
+    "at451_per_run_with": 38.131964809384165,
+    "at451_per_run_without": 0.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step"
+   },
+   "MPC-F2": {
+    "at451_per_run_with": 34.41642228739003,
+    "at451_per_run_without": 0.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step"
+   },
+   "V0": {
+    "at451_per_run_with": 36.90674486803519,
+    "at451_per_run_without": 0.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step"
+   },
+   "M5": {
+    "at451_per_run_with": 37.10909090909091,
+    "at451_per_run_without": 0.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step"
+   }
+  },
+  "trace": {
+   "nc": {
+    "at451": 10279,
+    "in_window": 10272,
+    "share_in_window": 0.9993189999027142,
+    "by_class_and_road": {
+     "alks|3": 41,
+     "alks|3a": 3538,
+     "alks|4": 3862,
+     "alks|4a": 1188,
+     "alks|5": 33,
+     "alks|junction": 310,
+     "car|3": 14,
+     "car|3a": 274,
+     "car|4": 436,
+     "car|4a": 121,
+     "car|5": 7,
+     "car|junction": 455
+    }
+   },
+   "lr400_16_1": {
+    "at451": 11306,
+    "in_window": 11301,
+    "share_in_window": 0.999557756943216,
+    "by_class_and_road": {
+     "alks|3": 60,
+     "alks|3a": 3827,
+     "alks|4": 4034,
+     "alks|4a": 1436,
+     "alks|5": 48,
+     "alks|junction": 381,
+     "car|3": 4,
+     "car|3a": 343,
+     "car|4": 536,
+     "car|4a": 153,
+     "car|5": 5,
+     "car|junction": 479
+    }
+   },
+   "3ex1": {
+    "at451": 12905,
+    "in_window": 12895,
+    "share_in_window": 0.9992251065478497,
+    "by_class_and_road": {
+     "alks|3": 64,
+     "alks|3a": 4199,
+     "alks|4": 4872,
+     "alks|4a": 1733,
+     "alks|5": 69,
+     "alks|junction": 471,
+     "car|3": 6,
+     "car|3a": 322,
+     "car|4": 516,
+     "car|4a": 150,
+     "car|5": 7,
+     "car|junction": 496
+    }
+   },
+   "3ex2": {
+    "at451": 13003,
+    "in_window": 13001,
+    "share_in_window": 0.9998461893409213,
+    "by_class_and_road": {
+     "alks|3": 67,
+     "alks|3a": 4239,
+     "alks|4": 4952,
+     "alks|4a": 1716,
+     "alks|5": 75,
+     "alks|junction": 471,
+     "car|3": 3,
+     "car|3a": 350,
+     "car|4": 538,
+     "car|4a": 120,
+     "car|5": 4,
+     "car|junction": 468
+    }
+   },
+   "MPC-F2": {
+    "at451": 11736,
+    "in_window": 11725,
+    "share_in_window": 0.9990627130197682,
+    "by_class_and_road": {
+     "alks|3": 67,
+     "alks|3a": 3974,
+     "alks|4": 4271,
+     "alks|4a": 1459,
+     "alks|5": 39,
+     "alks|junction": 387,
+     "car|3": 5,
+     "car|3a": 340,
+     "car|4": 545,
+     "car|4a": 140,
+     "car|5": 15,
+     "car|junction": 494
+    }
+   },
+   "V0": {
+    "at451": 62926,
+    "in_window": 62888,
+    "share_in_window": 0.9993961160728475,
+    "by_class_and_road": {
+     "alks|3": 295,
+     "alks|3a": 20541,
+     "alks|4": 23965,
+     "alks|4a": 8125,
+     "alks|5": 293,
+     "alks|junction": 2142,
+     "car|3": 29,
+     "car|3a": 1640,
+     "car|4": 2727,
+     "car|4a": 718,
+     "car|5": 47,
+     "car|junction": 2404
+    }
+   },
+   "M5": {
+    "at451": 63271,
+    "in_window": 63236,
+    "share_in_window": 0.9994468239793902,
+    "by_class_and_road": {
+     "alks|3": 331,
+     "alks|3a": 20665,
+     "alks|4": 24268,
+     "alks|4a": 7767,
+     "alks|5": 306,
+     "alks|junction": 2347,
+     "car|3": 37,
+     "car|3a": 1637,
+     "car|4": 2755,
+     "car|4a": 746,
+     "car|5": 51,
+     "car|junction": 2361
+    }
+   }
+  }
+ },
+ "R1b": {
+  "share": {
+   "All scenarios": {
+    "nc": {
+     "num": 8300,
+     "den": 88976,
+     "share": 0.09328358208955224,
+     "at_by_period": {
+      "after": 7,
+      "before": 40,
+      "hold": 4079,
+      "rest": 120,
+      "taper": 4054
+     },
+     "at_within_1s_of_cap_drop": 1377
+    },
+    "lr400_16_1": {
+     "num": 10790,
+     "den": 200644,
+     "share": 0.05377683857977313,
+     "at_by_period": {
+      "after": 18,
+      "before": 95,
+      "hold": 4973,
+      "rest": 165,
+      "taper": 5539
+     },
+     "at_within_1s_of_cap_drop": 2049
+    },
+    "3ex1": {
+     "num": 11721,
+     "den": 246930,
+     "share": 0.047466893451585467,
+     "at_by_period": {
+      "after": 46,
+      "before": 56,
+      "hold": 6014,
+      "rest": 185,
+      "taper": 5420
+     },
+     "at_within_1s_of_cap_drop": 2171
+    },
+    "3ex2": {
+     "num": 11875,
+     "den": 240174,
+     "share": 0.04944332025947854,
+     "at_by_period": {
+      "after": 21,
+      "before": 50,
+      "hold": 6035,
+      "rest": 195,
+      "taper": 5574
+     },
+     "at_within_1s_of_cap_drop": 2320
+    },
+    "MPC-F2": {
+     "num": 10930,
+     "den": 230602,
+     "share": 0.04739768085272461,
+     "at_by_period": {
+      "after": 36,
+      "before": 60,
+      "hold": 5519,
+      "rest": 120,
+      "taper": 5195
+     },
+     "at_within_1s_of_cap_drop": 1973
+    },
+    "V0": {
+     "num": 56070,
+     "den": 944430,
+     "share": 0.05936914329277977,
+     "range": [
+      0.056329571243931974,
+      0.06104769186153806
+     ],
+     "at_by_period": {
+      "after": 139,
+      "before": 231,
+      "hold": 29209,
+      "rest": 644,
+      "taper": 25847
+     },
+     "at_within_1s_of_cap_drop": 10494
+    },
+    "M5": {
+     "num": 56169,
+     "den": 930503,
+     "share": 0.060364125639573434,
+     "range": [
+      0.058541847554397876,
+      0.06224467796947468
+     ],
+     "at_by_period": {
+      "after": 141,
+      "before": 250,
+      "hold": 28957,
+      "rest": 744,
+      "taper": 26077
+     },
+     "at_within_1s_of_cap_drop": 10364
+    }
+   },
+   "with a slowdown": {
+    "nc": {
+     "num": 8245,
+     "den": 63862,
+     "share": 0.12910651091415865,
+     "at_by_period": {
+      "after": 7,
+      "before": 40,
+      "hold": 4079,
+      "rest": 65,
+      "taper": 4054
+     },
+     "at_within_1s_of_cap_drop": 1349
+    },
+    "lr400_16_1": {
+     "num": 10720,
+     "den": 139469,
+     "share": 0.07686295879371043,
+     "at_by_period": {
+      "after": 18,
+      "before": 95,
+      "hold": 4973,
+      "rest": 95,
+      "taper": 5539
+     },
+     "at_within_1s_of_cap_drop": 2024
+    },
+    "3ex1": {
+     "num": 11636,
+     "den": 173707,
+     "share": 0.06698636209248908,
+     "at_by_period": {
+      "after": 46,
+      "before": 56,
+      "hold": 6014,
+      "rest": 100,
+      "taper": 5420
+     },
+     "at_within_1s_of_cap_drop": 2152
+    },
+    "3ex2": {
+     "num": 11765,
+     "den": 168406,
+     "share": 0.06986093132073679,
+     "at_by_period": {
+      "after": 21,
+      "before": 50,
+      "hold": 6035,
+      "rest": 85,
+      "taper": 5574
+     },
+     "at_within_1s_of_cap_drop": 2301
+    },
+    "MPC-F2": {
+     "num": 10855,
+     "den": 160049,
+     "share": 0.06782297921261614,
+     "at_by_period": {
+      "after": 36,
+      "before": 60,
+      "hold": 5519,
+      "rest": 45,
+      "taper": 5195
+     },
+     "at_within_1s_of_cap_drop": 1948
+    },
+    "V0": {
+     "num": 55735,
+     "den": 663422,
+     "share": 0.08401138340302251,
+     "range": [
+      0.08009826938312703,
+      0.08658588931645493
+     ],
+     "at_by_period": {
+      "after": 139,
+      "before": 231,
+      "hold": 29209,
+      "rest": 309,
+      "taper": 25847
+     },
+     "at_within_1s_of_cap_drop": 10357
+    },
+    "M5": {
+     "num": 55805,
+     "den": 653071,
+     "share": 0.08545012716840895,
+     "range": [
+      0.08330006853803107,
+      0.08801212768631393
+     ],
+     "at_by_period": {
+      "after": 141,
+      "before": 250,
+      "hold": 28957,
+      "rest": 380,
+      "taper": 26077
+     },
+     "at_within_1s_of_cap_drop": 10228
+    }
+   },
+   "no slowdown": {
+    "nc": {
+     "num": 55,
+     "den": 25114,
+     "share": 0.002190013538265509,
+     "at_by_period": {
+      "rest": 55
+     },
+     "at_within_1s_of_cap_drop": 28
+    },
+    "lr400_16_1": {
+     "num": 70,
+     "den": 61175,
+     "share": 0.0011442582754393135,
+     "at_by_period": {
+      "rest": 70
+     },
+     "at_within_1s_of_cap_drop": 25
+    },
+    "3ex1": {
+     "num": 85,
+     "den": 73223,
+     "share": 0.0011608374417874166,
+     "at_by_period": {
+      "rest": 85
+     },
+     "at_within_1s_of_cap_drop": 19
+    },
+    "3ex2": {
+     "num": 110,
+     "den": 71768,
+     "share": 0.0015327165310444766,
+     "at_by_period": {
+      "rest": 110
+     },
+     "at_within_1s_of_cap_drop": 19
+    },
+    "MPC-F2": {
+     "num": 75,
+     "den": 70553,
+     "share": 0.00106303062945587,
+     "at_by_period": {
+      "rest": 75
+     },
+     "at_within_1s_of_cap_drop": 25
+    },
+    "V0": {
+     "num": 335,
+     "den": 281008,
+     "share": 0.001192136878665376,
+     "range": [
+      0.0008483059330516957,
+      0.0015691342071257153
+     ],
+     "at_by_period": {
+      "rest": 335
+     },
+     "at_within_1s_of_cap_drop": 137
+    },
+    "M5": {
+     "num": 364,
+     "den": 277432,
+     "share": 0.0013120332189509502,
+     "range": [
+      0.0010263683356037845,
+      0.001589825119236884
+     ],
+     "at_by_period": {
+      "rest": 364
+     },
+     "at_within_1s_of_cap_drop": 136
+    }
+   }
+  },
+  "control": {
+   "nc": {
+    "N0": 55,
+    "B0": 63.0,
+    "supported": true,
+    "reads": "the share that is the -4.51 step",
+    "N1": 8245,
+    "B1": 128.35,
+    "steps_with": 63862,
+    "share_with_raw": 0.12910651091415865,
+    "share_with_net": 0.12709670852776297
+   },
+   "lr400_16_1": {
+    "N0": 70,
+    "B0": 70.1,
+    "supported": true,
+    "reads": "the share that is the -4.51 step",
+    "N1": 10720,
+    "B1": 148.95,
+    "steps_with": 139469,
+    "share_with_raw": 0.07686295879371043,
+    "share_with_net": 0.07579497952950118
+   },
+   "3ex1": {
+    "N0": 85,
+    "B0": 91.1,
+    "supported": true,
+    "reads": "the share that is the -4.51 step",
+    "N1": 11636,
+    "B1": 193.05,
+    "steps_with": 173707,
+    "share_with_raw": 0.06698636209248908,
+    "share_with_net": 0.06587500791562804
+   },
+   "3ex2": {
+    "N0": 110,
+    "B0": 72.25,
+    "supported": true,
+    "reads": "the share that is the -4.51 step",
+    "N1": 11765,
+    "B1": 166.85,
+    "steps_with": 168406,
+    "share_with_raw": 0.06986093132073679,
+    "share_with_net": 0.06887017089652388
+   },
+   "MPC-F2": {
+    "N0": 75,
+    "B0": 85.2,
+    "supported": true,
+    "reads": "the share that is the -4.51 step",
+    "N1": 10855,
+    "B1": 185.15,
+    "steps_with": 160049,
+    "share_with_raw": 0.06782297921261614,
+    "share_with_net": 0.06666614599278971
+   },
+   "V0": {
+    "N0": 335,
+    "B0": 345.3,
+    "supported": true,
+    "reads": "the share that is the -4.51 step",
+    "N1": 55735,
+    "B1": 709.55,
+    "steps_with": 663422,
+    "share_with_raw": 0.08401138340302251,
+    "share_with_net": 0.08294185299854391
+   },
+   "M5": {
+    "N0": 364,
+    "B0": 355.9,
+    "supported": true,
+    "reads": "the share that is the -4.51 step",
+    "N1": 55805,
+    "B1": 691.35,
+    "steps_with": 653071,
+    "share_with_raw": 0.08545012716840895,
+    "share_with_net": 0.08439151332703489
+   }
+  }
+ },
+ "R2": {
+  "All scenarios": {
+   "nc": {
+    "runs": 499,
+    "reach449_all": {
+     "median": 3362.0,
+     "mean": 3487.392785571142
+    },
+    "reach449_alks": {
+     "median": 727.0,
+     "mean": 723.5390781563126
+    },
+    "reach445_all": {
+     "median": 3418.0,
+     "mean": 3546.1563126252504
+    },
+    "reach445_alks": {
+     "median": 733.0,
+     "mean": 731.5851703406813
+    },
+    "beyond451_all": {
+     "median": 71.0,
+     "mean": 73.21643286573146
+    },
+    "beyond451_alks": {
+     "median": 63.0,
+     "mean": 64.54709418837675
+    },
+    "beyond455_all": {
+     "median": 45.0,
+     "mean": 46.963927855711425
+    },
+    "beyond455_alks": {
+     "median": 40.0,
+     "mean": 41.06613226452906
+    },
+    "s_below5_all": {
+     "median": 3.7,
+     "mean": 3.968136272545091
+    },
+    "s_below5_alks": {
+     "median": 2.6,
+     "mean": 2.885571142284569
+    },
+    "stored_median": {
+     "b449": 1242.0,
+     "b451": 19.0,
+     "alks_b451_step": 17.49999999999998
+    }
+   },
+   "lr400_16_1": {
+    "runs": 499,
+    "reach449_all": {
+     "median": 3272.0,
+     "mean": 3416.3687374749497
+    },
+    "reach449_alks": {
+     "median": 629.0,
+     "mean": 693.8296593186373
+    },
+    "reach445_all": {
+     "median": 3328.0,
+     "mean": 3470.224448897796
+    },
+    "reach445_alks": {
+     "median": 636.0,
+     "mean": 702.058116232465
+    },
+    "beyond451_all": {
+     "median": 113.0,
+     "mean": 112.9498997995992
+    },
+    "beyond451_alks": {
+     "median": 102.0,
+     "mean": 103.40280561122245
+    },
+    "beyond455_all": {
+     "median": 80.0,
+     "mean": 84.00400801603206
+    },
+    "beyond455_alks": {
+     "median": 73.0,
+     "mean": 77.72545090180361
+    },
+    "s_below5_all": {
+     "median": 19.0,
+     "mean": 19.35290581162325
+    },
+    "s_below5_alks": {
+     "median": 17.900000000000002,
+     "mean": 18.134468937875752
+    },
+    "stored_median": {
+     "b449": 1208.0,
+     "b451": 26.0,
+     "alks_b451_step": 39.40000000000029
+    }
+   },
+   "3ex1": {
+    "runs": 499,
+    "reach449_all": {
+     "median": 3206.0,
+     "mean": 3382.168336673347
+    },
+    "reach449_alks": {
+     "median": 627.0,
+     "mean": 664.2304609218437
+    },
+    "reach445_all": {
+     "median": 3256.0,
+     "mean": 3436.8216432865734
+    },
+    "reach445_alks": {
+     "median": 635.0,
+     "mean": 673.3326653306614
+    },
+    "beyond451_all": {
+     "median": 122.0,
+     "mean": 125.1503006012024
+    },
+    "beyond451_alks": {
+     "median": 112.0,
+     "mean": 115.73346693386773
+    },
+    "beyond455_all": {
+     "median": 86.0,
+     "mean": 92.20240480961924
+    },
+    "beyond455_alks": {
+     "median": 80.0,
+     "mean": 86.02404809619239
+    },
+    "s_below5_all": {
+     "median": 20.400000000000002,
+     "mean": 21.506212424849696
+    },
+    "s_below5_alks": {
+     "median": 19.3,
+     "mean": 20.370741482965933
+    },
+    "stored_median": {
+     "b449": 1189.0,
+     "b451": 34.0,
+     "alks_b451_step": 44.600000000000364
+    }
+   },
+   "3ex2": {
+    "runs": 499,
+    "reach449_all": {
+     "median": 3198.0,
+     "mean": 3372.460921843687
+    },
+    "reach449_alks": {
+     "median": 629.0,
+     "mean": 659.1703406813627
+    },
+    "reach445_all": {
+     "median": 3254.0,
+     "mean": 3426.4849699398796
+    },
+    "reach445_alks": {
+     "median": 637.0,
+     "mean": 667.5130260521042
+    },
+    "beyond451_all": {
+     "median": 119.0,
+     "mean": 122.33066132264528
+    },
+    "beyond451_alks": {
+     "median": 108.0,
+     "mean": 112.67334669338678
+    },
+    "beyond455_all": {
+     "median": 82.0,
+     "mean": 89.44889779559118
+    },
+    "beyond455_alks": {
+     "median": 77.0,
+     "mean": 83.00200400801603
+    },
+    "s_below5_all": {
+     "median": 20.0,
+     "mean": 21.1248496993988
+    },
+    "s_below5_alks": {
+     "median": 18.6,
+     "mean": 19.906212424849702
+    },
+    "stored_median": {
+     "b449": 1165.0,
+     "b451": 32.0,
+     "alks_b451_step": 43.50000000000035
+    }
+   },
+   "MPC-F2": {
+    "runs": 499,
+    "reach449_all": {
+     "median": 3268.0,
+     "mean": 3413.6492985971945
+    },
+    "reach449_alks": {
+     "median": 619.0,
+     "mean": 670.1122244488978
+    },
+    "reach445_all": {
+     "median": 3322.0,
+     "mean": 3467.304609218437
+    },
+    "reach445_alks": {
+     "median": 627.0,
+     "mean": 678.6112224448898
+    },
+    "beyond451_all": {
+     "median": 113.0,
+     "mean": 118.69338677354709
+    },
+    "beyond451_alks": {
+     "median": 102.0,
+     "mean": 108.97394789579158
+    },
+    "beyond455_all": {
+     "median": 80.0,
+     "mean": 88.36673346693387
+    },
+    "beyond455_alks": {
+     "median": 73.0,
+     "mean": 81.95991983967936
+    },
+    "s_below5_all": {
+     "median": 19.200000000000003,
+     "mean": 20.37114228456914
+    },
+    "s_below5_alks": {
+     "median": 17.8,
+     "mean": 19.148096192384774
+    },
+    "stored_median": {
+     "b449": 1204.0,
+     "b451": 29.0,
+     "alks_b451_step": 41.40000000000032
+    }
+   },
+   "V0": {
+    "runs": 2495,
+    "reach449_all": {
+     "median": 3293.0,
+     "mean": 3474.363126252505
+    },
+    "reach449_alks": {
+     "median": 641.0,
+     "mean": 686.5386773547094
+    },
+    "reach445_all": {
+     "median": 3341.0,
+     "mean": 3528.15751503006
+    },
+    "reach445_alks": {
+     "median": 649.0,
+     "mean": 694.4561122244489
+    },
+    "beyond451_all": {
+     "median": 109.0,
+     "mean": 111.16833667334669
+    },
+    "beyond451_alks": {
+     "median": 99.0,
+     "mean": 101.63046092184369
+    },
+    "beyond455_all": {
+     "median": 76.0,
+     "mean": 79.825250501002
+    },
+    "beyond455_alks": {
+     "median": 70.0,
+     "mean": 73.53627254509018
+    },
+    "s_below5_all": {
+     "median": 17.8,
+     "mean": 18.069659318637274
+    },
+    "s_below5_alks": {
+     "median": 16.6,
+     "mean": 16.89058116232465
+    },
+    "stored_median": {
+     "b449": 1196.0,
+     "b451": 24.0,
+     "alks_b451_step": 37.20000000000026
+    }
+   },
+   "M5": {
+    "runs": 2495,
+    "reach449_all": {
+     "median": 3281.0,
+     "mean": 3471.9454909819638
+    },
+    "reach449_alks": {
+     "median": 635.0,
+     "mean": 686.9507014028056
+    },
+    "reach445_all": {
+     "median": 3331.0,
+     "mean": 3525.9987975951904
+    },
+    "reach445_alks": {
+     "median": 643.0,
+     "mean": 694.8793587174349
+    },
+    "beyond451_all": {
+     "median": 109.0,
+     "mean": 110.31342685370741
+    },
+    "beyond451_alks": {
+     "median": 98.0,
+     "mean": 100.77715430861724
+    },
+    "beyond455_all": {
+     "median": 75.0,
+     "mean": 78.85130260521042
+    },
+    "beyond455_alks": {
+     "median": 69.0,
+     "mean": 72.57354709418837
+    },
+    "s_below5_all": {
+     "median": 17.5,
+     "mean": 17.842004008016033
+    },
+    "s_below5_alks": {
+     "median": 16.3,
+     "mean": 16.66961923847695
+    },
+    "stored_median": {
+     "b449": 1195.0,
+     "b451": 24.0,
+     "alks_b451_step": 36.50000000000025
+    }
+   }
+  },
+  "with a slowdown": {
+   "nc": {
+    "runs": 341,
+    "reach449_all": {
+     "median": 3501.0,
+     "mean": 3589.674486803519
+    },
+    "reach449_alks": {
+     "median": 715.0,
+     "mean": 725.3870967741935
+    },
+    "reach445_all": {
+     "median": 3569.0,
+     "mean": 3648.941348973607
+    },
+    "reach445_alks": {
+     "median": 720.0,
+     "mean": 733.4926686217009
+    },
+    "beyond451_all": {
+     "median": 81.0,
+     "mean": 83.01466275659824
+    },
+    "beyond451_alks": {
+     "median": 71.0,
+     "mean": 73.18475073313783
+    },
+    "beyond455_all": {
+     "median": 45.0,
+     "mean": 47.12316715542522
+    },
+    "beyond455_alks": {
+     "median": 39.0,
+     "mean": 41.287390029325515
+    },
+    "s_below5_all": {
+     "median": 3.6,
+     "mean": 3.964222873900294
+    },
+    "s_below5_alks": {
+     "median": 2.5,
+     "mean": 2.8859237536656894
+    },
+    "stored_median": {
+     "b449": 1274.0,
+     "b451": 21.0,
+     "alks_b451_step": 18.29999999999999
+    }
+   },
+   "lr400_16_1": {
+    "runs": 341,
+    "reach449_all": {
+     "median": 3326.0,
+     "mean": 3498.401759530792
+    },
+    "reach449_alks": {
+     "median": 631.0,
+     "mean": 698.2346041055719
+    },
+    "reach445_all": {
+     "median": 3381.0,
+     "mean": 3552.366568914956
+    },
+    "reach445_alks": {
+     "median": 640.0,
+     "mean": 706.5483870967741
+    },
+    "beyond451_all": {
+     "median": 121.0,
+     "mean": 123.13782991202346
+    },
+    "beyond451_alks": {
+     "median": 108.0,
+     "mean": 112.1524926686217
+    },
+    "beyond455_all": {
+     "median": 81.0,
+     "mean": 83.75953079178886
+    },
+    "beyond455_alks": {
+     "median": 73.0,
+     "mean": 77.43401759530792
+    },
+    "s_below5_all": {
+     "median": 18.5,
+     "mean": 19.053958944281526
+    },
+    "s_below5_alks": {
+     "median": 17.2,
+     "mean": 17.85659824046921
+    },
+    "stored_median": {
+     "b449": 1225.0,
+     "b451": 28.0,
+     "alks_b451_step": 40.0000000000003
+    }
+   },
+   "3ex1": {
+    "runs": 341,
+    "reach449_all": {
+     "median": 3361.0,
+     "mean": 3511.448680351906
+    },
+    "reach449_alks": {
+     "median": 652.0,
+     "mean": 676.58357771261
+    },
+    "reach445_all": {
+     "median": 3406.0,
+     "mean": 3567.1055718475072
+    },
+    "reach445_alks": {
+     "median": 658.0,
+     "mean": 685.6304985337243
+    },
+    "beyond451_all": {
+     "median": 134.0,
+     "mean": 138.27859237536657
+    },
+    "beyond451_alks": {
+     "median": 123.0,
+     "mean": 127.42521994134897
+    },
+    "beyond455_all": {
+     "median": 89.0,
+     "mean": 93.34017595307918
+    },
+    "beyond455_alks": {
+     "median": 82.0,
+     "mean": 87.12903225806451
+    },
+    "s_below5_all": {
+     "median": 20.700000000000003,
+     "mean": 21.66803519061584
+    },
+    "s_below5_alks": {
+     "median": 19.6,
+     "mean": 20.474780058651028
+    },
+    "stored_median": {
+     "b449": 1212.0,
+     "b451": 37.0,
+     "alks_b451_step": 47.500000000000405
+    }
+   },
+   "3ex2": {
+    "runs": 341,
+    "reach449_all": {
+     "median": 3310.0,
+     "mean": 3476.1055718475072
+    },
+    "reach449_alks": {
+     "median": 640.0,
+     "mean": 670.6803519061583
+    },
+    "reach445_all": {
+     "median": 3358.0,
+     "mean": 3530.589442815249
+    },
+    "reach445_alks": {
+     "median": 647.0,
+     "mean": 679.208211143695
+    },
+    "beyond451_all": {
+     "median": 130.0,
+     "mean": 135.158357771261
+    },
+    "beyond451_alks": {
+     "median": 120.0,
+     "mean": 124.11436950146627
+    },
+    "beyond455_all": {
+     "median": 84.0,
+     "mean": 90.2258064516129
+    },
+    "beyond455_alks": {
+     "median": 77.0,
+     "mean": 83.7741935483871
+    },
+    "s_below5_all": {
+     "median": 20.200000000000003,
+     "mean": 21.221114369501468
+    },
+    "s_below5_alks": {
+     "median": 18.900000000000002,
+     "mean": 19.996480938416422
+    },
+    "stored_median": {
+     "b449": 1194.0,
+     "b451": 34.0,
+     "alks_b451_step": 44.700000000000365
+    }
+   },
+   "MPC-F2": {
+    "runs": 341,
+    "reach449_all": {
+     "median": 3388.0,
+     "mean": 3526.33431085044
+    },
+    "reach449_alks": {
+     "median": 637.0,
+     "mean": 678.841642228739
+    },
+    "reach445_all": {
+     "median": 3441.0,
+     "mean": 3580.6715542521993
+    },
+    "reach445_alks": {
+     "median": 645.0,
+     "mean": 687.2316715542522
+    },
+    "beyond451_all": {
+     "median": 124.0,
+     "mean": 130.0439882697947
+    },
+    "beyond451_alks": {
+     "median": 112.0,
+     "mean": 118.91788856304986
+    },
+    "beyond455_all": {
+     "median": 81.0,
+     "mean": 88.75073313782991
+    },
+    "beyond455_alks": {
+     "median": 75.0,
+     "mean": 82.36363636363636
+    },
+    "s_below5_all": {
+     "median": 19.200000000000003,
+     "mean": 20.224633431085046
+    },
+    "s_below5_alks": {
+     "median": 18.1,
+     "mean": 19.01319648093842
+    },
+    "stored_median": {
+     "b449": 1220.0,
+     "b451": 31.0,
+     "alks_b451_step": 42.40000000000033
+    }
+   },
+   "V0": {
+    "runs": 1705,
+    "reach449_all": {
+     "median": 3413.0,
+     "mean": 3590.9284457478007
+    },
+    "reach449_alks": {
+     "median": 646.0,
+     "mean": 695.2592375366569
+    },
+    "reach445_all": {
+     "median": 3468.0,
+     "mean": 3645.582991202346
+    },
+    "reach445_alks": {
+     "median": 652.0,
+     "mean": 703.2434017595308
+    },
+    "beyond451_all": {
+     "median": 120.0,
+     "mean": 123.36774193548388
+    },
+    "beyond451_alks": {
+     "median": 109.0,
+     "mean": 112.43343108504399
+    },
+    "beyond455_all": {
+     "median": 76.0,
+     "mean": 80.35483870967742
+    },
+    "beyond455_alks": {
+     "median": 70.0,
+     "mean": 74.07448680351906
+    },
+    "s_below5_all": {
+     "median": 17.700000000000003,
+     "mean": 18.019472140762467
+    },
+    "s_below5_alks": {
+     "median": 16.6,
+     "mean": 16.837947214076248
+    },
+    "stored_median": {
+     "b449": 1227.0,
+     "b451": 26.0,
+     "alks_b451_step": 38.10000000000027
+    }
+   },
+   "M5": {
+    "runs": 1705,
+    "reach449_all": {
+     "median": 3448.0,
+     "mean": 3597.916715542522
+    },
+    "reach449_alks": {
+     "median": 653.0,
+     "mean": 697.916715542522
+    },
+    "reach445_all": {
+     "median": 3499.0,
+     "mean": 3652.8129032258066
+    },
+    "reach445_alks": {
+     "median": 660.0,
+     "mean": 705.907917888563
+    },
+    "beyond451_all": {
+     "median": 120.0,
+     "mean": 122.74134897360703
+    },
+    "beyond451_alks": {
+     "median": 108.0,
+     "mean": 111.80117302052786
+    },
+    "beyond455_all": {
+     "median": 76.0,
+     "mean": 79.5782991202346
+    },
+    "beyond455_alks": {
+     "median": 70.0,
+     "mean": 73.30557184750734
+    },
+    "s_below5_all": {
+     "median": 17.6,
+     "mean": 17.83565982404692
+    },
+    "s_below5_alks": {
+     "median": 16.3,
+     "mean": 16.65554252199414
+    },
+    "stored_median": {
+     "b449": 1236.0,
+     "b451": 26.0,
+     "alks_b451_step": 37.50000000000026
+    }
+   }
+  },
+  "no slowdown": {
+   "nc": {
+    "runs": 158,
+    "reach449_all": {
+     "median": 3173.0,
+     "mean": 3266.6455696202534
+    },
+    "reach449_alks": {
+     "median": 742.5,
+     "mean": 719.5506329113924
+    },
+    "reach445_all": {
+     "median": 3228.0,
+     "mean": 3324.3227848101264
+    },
+    "reach445_alks": {
+     "median": 752.0,
+     "mean": 727.4683544303797
+    },
+    "beyond451_all": {
+     "median": 51.0,
+     "mean": 52.06962025316456
+    },
+    "beyond451_alks": {
+     "median": 45.5,
+     "mean": 45.90506329113924
+    },
+    "beyond455_all": {
+     "median": 46.0,
+     "mean": 46.620253164556964
+    },
+    "beyond455_alks": {
+     "median": 40.0,
+     "mean": 40.58860759493671
+    },
+    "s_below5_all": {
+     "median": 3.9000000000000004,
+     "mean": 3.976582278481013
+    },
+    "s_below5_alks": {
+     "median": 2.8000000000000003,
+     "mean": 2.8848101265822783
+    },
+    "stored_median": {
+     "b449": 1199.0,
+     "b451": 16.0,
+     "alks_b451_step": 15.79999999999996
+    }
+   },
+   "lr400_16_1": {
+    "runs": 158,
+    "reach449_all": {
+     "median": 3089.5,
+     "mean": 3239.3227848101264
+    },
+    "reach449_alks": {
+     "median": 614.5,
+     "mean": 684.3227848101266
+    },
+    "reach445_all": {
+     "median": 3132.0,
+     "mean": 3292.9430379746836
+    },
+    "reach445_alks": {
+     "median": 621.0,
+     "mean": 692.367088607595
+    },
+    "beyond451_all": {
+     "median": 84.0,
+     "mean": 90.9620253164557
+    },
+    "beyond451_alks": {
+     "median": 79.0,
+     "mean": 84.51898734177215
+    },
+    "beyond455_all": {
+     "median": 77.5,
+     "mean": 84.53164556962025
+    },
+    "beyond455_alks": {
+     "median": 72.0,
+     "mean": 78.35443037974683
+    },
+    "s_below5_all": {
+     "median": 20.150000000000002,
+     "mean": 19.998101265822783
+    },
+    "s_below5_alks": {
+     "median": 18.75,
+     "mean": 18.734177215189874
+    },
+    "stored_median": {
+     "b449": 1140.5,
+     "b451": 24.0,
+     "alks_b451_step": 38.55000000000028
+    }
+   },
+   "3ex1": {
+    "runs": 158,
+    "reach449_all": {
+     "median": 2832.5,
+     "mean": 3103.1518987341774
+    },
+    "reach449_alks": {
+     "median": 577.0,
+     "mean": 637.5696202531645
+    },
+    "reach445_all": {
+     "median": 2887.5,
+     "mean": 3155.6392405063293
+    },
+    "reach445_alks": {
+     "median": 586.0,
+     "mean": 646.7911392405064
+    },
+    "beyond451_all": {
+     "median": 86.5,
+     "mean": 96.81645569620254
+    },
+    "beyond451_alks": {
+     "median": 79.0,
+     "mean": 90.5
+    },
+    "beyond455_all": {
+     "median": 79.0,
+     "mean": 89.74683544303798
+    },
+    "beyond455_alks": {
+     "median": 73.0,
+     "mean": 83.63924050632912
+    },
+    "s_below5_all": {
+     "median": 19.6,
+     "mean": 21.156962025316457
+    },
+    "s_below5_alks": {
+     "median": 18.700000000000003,
+     "mean": 20.14620253164557
+    },
+    "stored_median": {
+     "b449": 1082.0,
+     "b451": 25.0,
+     "alks_b451_step": 39.35000000000029
+    }
+   },
+   "3ex2": {
+    "runs": 158,
+    "reach449_all": {
+     "median": 2957.5,
+     "mean": 3148.772151898734
+    },
+    "reach449_alks": {
+     "median": 580.5,
+     "mean": 634.3291139240506
+    },
+    "reach445_all": {
+     "median": 3006.0,
+     "mean": 3201.8037974683543
+    },
+    "reach445_alks": {
+     "median": 590.0,
+     "mean": 642.2721518987341
+    },
+    "beyond451_all": {
+     "median": 84.0,
+     "mean": 94.64556962025317
+    },
+    "beyond451_alks": {
+     "median": 80.5,
+     "mean": 87.98101265822785
+    },
+    "beyond455_all": {
+     "median": 78.0,
+     "mean": 87.77215189873418
+    },
+    "beyond455_alks": {
+     "median": 74.0,
+     "mean": 81.33544303797468
+    },
+    "s_below5_all": {
+     "median": 19.4,
+     "mean": 20.91708860759494
+    },
+    "s_below5_alks": {
+     "median": 18.15,
+     "mean": 19.711392405063293
+    },
+    "stored_median": {
+     "b449": 1095.0,
+     "b451": 26.0,
+     "alks_b451_step": 39.05000000000028
+    }
+   },
+   "MPC-F2": {
+    "runs": 158,
+    "reach449_all": {
+     "median": 3117.0,
+     "mean": 3170.4493670886077
+    },
+    "reach449_alks": {
+     "median": 589.5,
+     "mean": 651.2721518987341
+    },
+    "reach445_all": {
+     "median": 3163.5,
+     "mean": 3222.6329113924053
+    },
+    "reach445_alks": {
+     "median": 598.0,
+     "mean": 660.006329113924
+    },
+    "beyond451_all": {
+     "median": 81.5,
+     "mean": 94.19620253164557
+    },
+    "beyond451_alks": {
+     "median": 75.0,
+     "mean": 87.5126582278481
+    },
+    "beyond455_all": {
+     "median": 76.0,
+     "mean": 87.5379746835443
+    },
+    "beyond455_alks": {
+     "median": 70.0,
+     "mean": 81.0886075949367
+    },
+    "s_below5_all": {
+     "median": 19.200000000000003,
+     "mean": 20.6873417721519
+    },
+    "s_below5_alks": {
+     "median": 17.75,
+     "mean": 19.439240506329114
+    },
+    "stored_median": {
+     "b449": 1145.5,
+     "b451": 25.0,
+     "alks_b451_step": 37.90000000000027
+    }
+   },
+   "V0": {
+    "runs": 790,
+    "reach449_all": {
+     "median": 3028.0,
+     "mean": 3222.788607594937
+    },
+    "reach449_alks": {
+     "median": 621.5,
+     "mean": 667.7177215189873
+    },
+    "reach445_all": {
+     "median": 3070.0,
+     "mean": 3274.726582278481
+    },
+    "reach445_alks": {
+     "median": 629.0,
+     "mean": 675.4911392405063
+    },
+    "beyond451_all": {
+     "median": 81.0,
+     "mean": 84.83924050632912
+    },
+    "beyond451_alks": {
+     "median": 75.0,
+     "mean": 78.31518987341772
+    },
+    "beyond455_all": {
+     "median": 76.0,
+     "mean": 78.68227848101266
+    },
+    "beyond455_alks": {
+     "median": 69.0,
+     "mean": 72.37468354430379
+    },
+    "s_below5_all": {
+     "median": 17.85,
+     "mean": 18.177974683544303
+    },
+    "s_below5_alks": {
+     "median": 16.6,
+     "mean": 17.004177215189873
+    },
+    "stored_median": {
+     "b449": 1139.0,
+     "b451": 20.0,
+     "alks_b451_step": 35.00000000000023
+    }
+   },
+   "M5": {
+    "runs": 790,
+    "reach449_all": {
+     "median": 3003.0,
+     "mean": 3200.070886075949
+    },
+    "reach449_alks": {
+     "median": 607.0,
+     "mean": 663.2835443037975
+    },
+    "reach445_all": {
+     "median": 3053.5,
+     "mean": 3252.305063291139
+    },
+    "reach445_alks": {
+     "median": 615.0,
+     "mean": 671.0772151898734
+    },
+    "beyond451_all": {
+     "median": 79.0,
+     "mean": 83.49113924050633
+    },
+    "beyond451_alks": {
+     "median": 72.0,
+     "mean": 76.98481012658227
+    },
+    "beyond455_all": {
+     "median": 72.0,
+     "mean": 77.28227848101265
+    },
+    "beyond455_alks": {
+     "median": 67.0,
+     "mean": 70.99367088607595
+    },
+    "s_below5_all": {
+     "median": 17.3,
+     "mean": 17.855696202531647
+    },
+    "s_below5_alks": {
+     "median": 16.3,
+     "mean": 16.7
+    },
+    "stored_median": {
+     "b449": 1131.0,
+     "b451": 20.0,
+     "alks_b451_step": 33.90000000000021
+    }
+   }
+  }
+ },
+ "R0": {
+  "ran": false,
+  "why": "1 scenarios are left out; R0 is a test on all 500"
+ },
+ "R3": {
+  "All scenarios": {
+   "scenarios": 499,
+   "events beyond 4.55 (the wide class)": {
+    "V0 vs lr400_16_1": {
+     "e": 3.75,
+     "lo": -0.0,
+     "hi": 7.5,
+     "den": 80.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 10.465116279069768,
+     "lo": 8.13953488372093,
+     "hi": 15.11627906976744,
+     "den": 86.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 8.536585365853659,
+     "lo": 4.878048780487805,
+     "hi": 13.414634146341465,
+     "den": 82.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 6.25,
+     "lo": 2.5,
+     "hi": 11.25,
+     "den": 80.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 24.137931034482758,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": -68.88888888888889,
+     "lo": -75.55555555555556,
+     "hi": -62.22222222222222,
+     "den": 45.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -24.712747761344197,
+      "lo": -29.980903511419662,
+      "hi": -19.611530335043785,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.78361747200646,
+      "lo": -30.053676989811358,
+      "hi": -19.7054171290225,
+      "den": 9913.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -26.31578947368421,
+      "lo": -31.57894736842105,
+      "hi": -21.052631578947366,
+      "den": 19.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 5.0,
+     "lo": 1.25,
+     "hi": 7.5,
+     "den": 80.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 12.790697674418606,
+     "lo": 9.30232558139535,
+     "hi": 16.27906976744186,
+     "den": 86.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 9.75609756097561,
+     "lo": 6.097560975609756,
+     "hi": 13.414634146341465,
+     "den": 82.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 8.75,
+     "lo": 5.0,
+     "hi": 12.5,
+     "den": 80.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": -64.44444444444444,
+     "lo": -71.11111111111111,
+     "hi": -60.0,
+     "den": 45.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -24.137237146594227,
+      "lo": -28.88829862159171,
+      "hi": -19.482835295301342,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.250983556945425,
+      "lo": -29.095157873499446,
+      "hi": -19.487531524261072,
+      "den": 9913.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -26.31578947368421,
+      "lo": -31.57894736842105,
+      "hi": -21.052631578947366,
+      "den": 19.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "events beyond 4.51": {
+    "V0 vs lr400_16_1": {
+     "e": -0.0,
+     "lo": -2.6548672566371683,
+     "hi": 3.5398230088495577,
+     "den": 113.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 9.01639344262295,
+     "lo": 5.737704918032787,
+     "hi": 11.475409836065573,
+     "den": 122.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 7.563025210084033,
+     "lo": 4.201680672268908,
+     "hi": 10.92436974789916,
+     "den": 119.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 3.5398230088495577,
+     "lo": 0.8849557522123894,
+     "hi": 7.079646017699115,
+     "den": 113.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 24.137931034482758,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": -49.29577464788733,
+     "lo": -53.52112676056338,
+     "hi": -45.07042253521127,
+     "den": 71.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -24.712747761344197,
+      "lo": -29.980903511419662,
+      "hi": -19.611530335043785,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.78361747200646,
+      "lo": -30.053676989811358,
+      "hi": -19.7054171290225,
+      "den": 9913.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -26.31578947368421,
+      "lo": -31.57894736842105,
+      "hi": -21.052631578947366,
+      "den": 19.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 1.7699115044247788,
+     "lo": -1.7699115044247788,
+     "hi": 3.5398230088495577,
+     "den": 113.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 9.836065573770492,
+     "lo": 7.377049180327869,
+     "hi": 12.295081967213115,
+     "den": 122.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 7.563025210084033,
+     "lo": 5.042016806722689,
+     "hi": 10.92436974789916,
+     "den": 119.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 4.424778761061947,
+     "lo": 1.7699115044247788,
+     "hi": 7.079646017699115,
+     "den": 113.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": -47.88732394366197,
+     "lo": -53.52112676056338,
+     "hi": -43.66197183098591,
+     "den": 71.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -24.137237146594227,
+      "lo": -28.88829862159171,
+      "hi": -19.482835295301342,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.250983556945425,
+      "lo": -29.095157873499446,
+      "hi": -19.487531524261072,
+      "den": 9913.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -26.31578947368421,
+      "lo": -31.57894736842105,
+      "hi": -21.052631578947366,
+      "den": 19.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "events reaching 4.49": {
+    "V0 vs lr400_16_1": {
+     "e": -1.4058679706601467,
+     "lo": -2.964547677261614,
+     "hi": 0.18337408312958436,
+     "den": 3272.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": -2.526512788521522,
+     "lo": -4.086088583905178,
+     "hi": -1.185121646912065,
+     "den": 3206.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": -2.2201375859912447,
+     "lo": -3.9086929330831772,
+     "hi": -0.7504690431519699,
+     "den": 3198.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": -1.744186046511628,
+     "lo": -3.090575275397797,
+     "hi": -0.06119951040391676,
+     "den": 3268.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 24.137931034482758,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": 1.48720999405116,
+     "lo": -0.02989292088042818,
+     "hi": 3.2123735871505055,
+     "den": 3362.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -24.712747761344197,
+      "lo": -29.980903511419662,
+      "hi": -19.611530335043785,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.78361747200646,
+      "lo": -30.053676989811358,
+      "hi": -19.7054171290225,
+      "den": 9913.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -26.31578947368421,
+      "lo": -31.57894736842105,
+      "hi": -21.052631578947366,
+      "den": 19.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": -1.4364303178484108,
+     "lo": -2.9034229828850853,
+     "hi": 0.1528117359413203,
+     "den": 3272.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": -2.4953212726138494,
+     "lo": -3.961322520274485,
+     "hi": -0.8421709295071741,
+     "den": 3206.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": -2.8455284552845526,
+     "lo": -4.377736085053159,
+     "hi": -1.5634771732332706,
+     "den": 3198.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": -1.346389228886169,
+     "lo": -3.121175030599755,
+     "hi": 0.15299877600979192,
+     "den": 3268.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": 1.338488994646044,
+     "lo": -0.3569303985722784,
+     "hi": 2.7364663890541343,
+     "den": 3362.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -24.137237146594227,
+      "lo": -28.88829862159171,
+      "hi": -19.482835295301342,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.250983556945425,
+      "lo": -29.095157873499446,
+      "hi": -19.487531524261072,
+      "den": 9913.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -26.31578947368421,
+      "lo": -31.57894736842105,
+      "hi": -21.052631578947366,
+      "den": 19.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "step seconds below -5.0": {
+    "V0 vs lr400_16_1": {
+     "e": 6.630769071460375,
+     "lo": 2.8892628221722885,
+     "hi": 10.166456803802376,
+     "den": 9657.1,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 11.538461538461538,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 8.938457008244995,
+      "lo": 4.77756183745583,
+      "hi": 13.152304181389859,
+      "den": 13584.0,
+      "mode": "totals"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 14.215686274509812,
+     "lo": 10.29411764705883,
+     "hi": 18.62745098039216,
+     "den": 20.400000000000002,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 12.999999999999998,
+     "lo": 9.000000000000021,
+     "hi": 16.50249999999962,
+     "den": 20.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 11.297760988470468,
+     "lo": 7.314118758115926,
+     "hi": 15.189324361547229,
+     "den": 10165.2,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 24.137931034482758,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 26.98305885130748,
+      "lo": 21.434336816008496,
+      "hi": 32.88708458768667,
+      "den": 16941.0,
+      "mode": "totals"
+     }
+    },
+    "V0 vs nc": {
+     "e": -355.3689207615776,
+     "lo": -373.6408363213979,
+     "hi": -337.61724660370686,
+     "den": 1980.1000000000004,
+     "mode": "totals",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": -24.712747761344197,
+      "lo": -29.980903511419662,
+      "hi": -19.611530335043785,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.78361747200646,
+      "lo": -30.053676989811358,
+      "hi": -19.7054171290225,
+      "den": 9913.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 7.807105652835738,
+     "lo": 4.285471829016994,
+     "hi": 11.50826542129624,
+     "den": 9657.1,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.6923076923076925,
+      "lo": 3.8461538461538463,
+      "hi": 15.384615384615385,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 9.327149587750295,
+      "lo": 5.396002650176679,
+      "hi": 13.225861307420493,
+      "den": 13584.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 16.666666666666657,
+     "lo": 12.254901960784311,
+     "hi": 21.07843137254902,
+     "den": 20.400000000000002,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 13.499999999999995,
+     "lo": 9.499999999999993,
+     "hi": 17.00000000000001,
+     "den": 20.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 25.0,
+      "lo": 21.875,
+      "hi": 31.25,
+      "den": 32.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 12.41529925628615,
+     "lo": 8.704577381655058,
+     "hi": 16.244156534057357,
+     "den": 10165.2,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.689655172413794,
+      "lo": 13.793103448275861,
+      "hi": 27.586206896551722,
+      "den": 29.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 27.29472876453574,
+      "lo": 21.87940499380202,
+      "hi": 33.046461247860215,
+      "den": 16941.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs nc": {
+     "e": -349.63183677592036,
+     "lo": -367.8674763900813,
+     "hi": -330.53074087167306,
+     "den": 1980.1000000000004,
+     "mode": "totals",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": -24.137237146594227,
+      "lo": -28.88829862159171,
+      "hi": -19.482835295301342,
+      "den": 9939.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -24.250983556945425,
+      "lo": -29.095157873499446,
+      "hi": -19.487531524261072,
+      "den": 9913.0,
+      "mode": "totals"
+     }
+    }
+   }
+  },
+  "with a slowdown": {
+   "scenarios": 341,
+   "events beyond 4.55 (the wide class)": {
+    "V0 vs lr400_16_1": {
+     "e": 2.4691358024691357,
+     "lo": -1.2345679012345678,
+     "hi": 6.172839506172839,
+     "den": 81.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 11.235955056179774,
+     "lo": 7.865168539325842,
+     "hi": 15.730337078651685,
+     "den": 89.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 9.523809523809524,
+     "lo": 4.761904761904762,
+     "hi": 13.095238095238097,
+     "den": 84.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 6.172839506172839,
+     "lo": 2.4691358024691357,
+     "hi": 12.345679012345679,
+     "den": 81.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": -68.88888888888889,
+     "lo": -77.77777777777779,
+     "hi": -62.22222222222222,
+     "den": 45.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 3.7037037037037033,
+     "lo": -0.0,
+     "hi": 7.4074074074074066,
+     "den": 81.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 12.359550561797752,
+     "lo": 10.112359550561797,
+     "hi": 16.853932584269664,
+     "den": 89.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 10.714285714285714,
+     "lo": 5.952380952380952,
+     "hi": 14.285714285714285,
+     "den": 84.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 8.641975308641975,
+     "lo": 4.938271604938271,
+     "hi": 13.580246913580247,
+     "den": 81.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": -66.66666666666666,
+     "lo": -73.33333333333333,
+     "hi": -60.0,
+     "den": 45.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "events beyond 4.51": {
+    "V0 vs lr400_16_1": {
+     "e": -0.8264462809917356,
+     "lo": -3.3057851239669422,
+     "hi": 2.479338842975207,
+     "den": 121.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 8.955223880597014,
+     "lo": 5.970149253731343,
+     "hi": 11.940298507462686,
+     "den": 134.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 7.6923076923076925,
+     "lo": 4.615384615384616,
+     "hi": 10.0,
+     "den": 130.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 3.225806451612903,
+     "lo": -0.0,
+     "hi": 6.451612903225806,
+     "den": 124.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": -46.913580246913575,
+     "lo": -50.623456790123456,
+     "hi": -41.9753086419753,
+     "den": 81.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": -0.0,
+     "lo": -3.3057851239669422,
+     "hi": 2.479338842975207,
+     "den": 121.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 9.701492537313433,
+     "lo": 7.462686567164178,
+     "hi": 12.686567164179104,
+     "den": 134.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 7.6923076923076925,
+     "lo": 5.384615384615385,
+     "hi": 10.76923076923077,
+     "den": 130.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 4.032258064516129,
+     "lo": 0.8064516129032258,
+     "hi": 7.258064516129033,
+     "den": 124.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": -45.67901234567901,
+     "lo": -50.617283950617285,
+     "hi": -40.74074074074074,
+     "den": 81.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "events reaching 4.49": {
+    "V0 vs lr400_16_1": {
+     "e": -2.2248947684906795,
+     "lo": -4.17919422730006,
+     "hi": -0.571256764882742,
+     "den": 3326.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": -1.9934543290687297,
+     "lo": -3.957155608449866,
+     "hi": -0.2677774471883368,
+     "den": 3361.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": -2.2658610271903323,
+     "lo": -3.8670694864048336,
+     "hi": -0.6344410876132931,
+     "den": 3310.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": -1.7119244391971666,
+     "lo": -3.2172373081463994,
+     "hi": 0.05903187721369539,
+     "den": 3388.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": 1.4281633818908883,
+     "lo": -0.742644958583262,
+     "hi": 3.3990288489003144,
+     "den": 3501.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": -2.555622369212267,
+     "lo": -4.419723391461215,
+     "hi": -0.3307276007215875,
+     "den": 3326.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": -2.0232073787563225,
+     "lo": -3.9869086581374593,
+     "hi": 0.05965486462360011,
+     "den": 3361.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": -3.0211480362537766,
+     "lo": -4.8942598187311175,
+     "hi": -1.5105740181268883,
+     "den": 3310.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": -1.6528925619834711,
+     "lo": -3.896103896103896,
+     "hi": 0.1182113341204014,
+     "den": 3388.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": 0.971151099685804,
+     "lo": -1.0568409025992573,
+     "hi": 2.7706369608683232,
+     "den": 3501.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "step seconds below -5.0": {
+    "V0 vs lr400_16_1": {
+     "e": 5.429248622525935,
+     "lo": 1.4296872595191934,
+     "hi": 9.345014929048533,
+     "den": 6497.400000000001,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 10.714285714285714,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 7.512015543511606,
+      "lo": 3.1454136414766336,
+      "hi": 12.189416095715302,
+      "den": 9779.0,
+      "mode": "totals"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 15.458937198067643,
+     "lo": 11.111111111111112,
+     "hi": 20.28985507246375,
+     "den": 20.700000000000003,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 35.13513513513514,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 13.36633663366337,
+     "lo": 9.405940594059416,
+     "hi": 17.82178217821781,
+     "den": 20.200000000000003,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 10.903343676594265,
+     "lo": 6.83753878722849,
+     "hi": 15.030980483136602,
+     "den": 6896.6,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 25.178689609530114,
+      "lo": 19.41429516876241,
+      "hi": 31.37823461283918,
+      "den": 12088.0,
+      "mode": "totals"
+     }
+    },
+    "V0 vs nc": {
+     "e": -354.5524485870689,
+     "lo": -374.6088548601864,
+     "hi": -335.6752330226365,
+     "den": 1351.8000000000002,
+     "mode": "totals",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -19.047619047619047,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": -22.619305856832973,
+      "lo": -28.083202277657268,
+      "hi": -17.101369305856842,
+      "den": 7376.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 6.3939421922615205,
+     "lo": 2.456671899529042,
+     "hi": 10.477157016652807,
+     "den": 6497.400000000001,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 7.142857142857142,
+      "lo": 3.571428571428571,
+      "hi": 14.285714285714285,
+      "den": 28.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 8.090806830964311,
+      "lo": 3.746610082830555,
+      "hi": 12.490142141323226,
+      "den": 9779.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 17.391304347826093,
+     "lo": 12.560386473429974,
+     "hi": 21.739130434782606,
+     "den": 20.700000000000003,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 27.027027027027028,
+      "lo": 21.62162162162162,
+      "hi": 32.432432432432435,
+      "den": 37.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 13.36633663366337,
+     "lo": 9.405940594059398,
+     "hi": 18.811881188118797,
+     "den": 20.200000000000003,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 26.08695652173913,
+      "lo": 20.28985507246377,
+      "hi": 31.88405797101449,
+      "den": 34.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.47058823529412,
+      "lo": 20.588235294117645,
+      "hi": 32.35294117647059,
+      "den": 34.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 11.812197314618798,
+     "lo": 7.623153437925935,
+     "hi": 16.059678682249196,
+     "den": 6896.6,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 19.672131147540984,
+      "lo": 13.114754098360656,
+      "hi": 26.229508196721312,
+      "den": 30.5,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 19.35483870967742,
+      "lo": 12.903225806451612,
+      "hi": 25.806451612903224,
+      "den": 31.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 25.646922567835865,
+      "lo": 19.925521178027797,
+      "hi": 31.829955327597613,
+      "den": 12088.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs nc": {
+     "e": -349.91566799822465,
+     "lo": -370.0225551117029,
+     "hi": -329.98368101790203,
+     "den": 1351.8000000000002,
+     "mode": "totals",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": -23.809523809523807,
+      "lo": -28.57142857142857,
+      "hi": -14.285714285714285,
+      "den": 21.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": -21.851952277657265,
+      "lo": -27.079731561822122,
+      "hi": -16.727101409978328,
+      "den": 7376.0,
+      "mode": "totals"
+     }
+    }
+   }
+  },
+  "no slowdown": {
+   "scenarios": 158,
+   "events beyond 4.55 (the wide class)": {
+    "V0 vs lr400_16_1": {
+     "e": 6.451612903225806,
+     "lo": -1.2903225806451613,
+     "hi": 12.903225806451612,
+     "den": 77.5,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 16.666666666666664,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 18.75,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 10.126582278481013,
+     "lo": 3.79746835443038,
+     "hi": 16.455696202531644,
+     "den": 79.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 8.974358974358974,
+     "lo": 2.564102564102564,
+     "hi": 16.666666666666664,
+     "den": 78.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 40.38461538461539,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 6.578947368421052,
+     "lo": 1.3157894736842104,
+     "hi": 13.157894736842104,
+     "den": 76.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": -66.30434782608695,
+     "lo": -76.08695652173914,
+     "hi": -56.52173913043478,
+     "den": 46.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -31.07607410327158,
+      "lo": -40.953921955065034,
+      "hi": -22.104256996452595,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.07607410327158,
+      "lo": -40.57556168703193,
+      "hi": -21.757981868348445,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -31.25,
+      "lo": -37.5,
+      "hi": -18.75,
+      "den": 16.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 5.161290322580645,
+     "lo": -0.0,
+     "hi": 12.903225806451612,
+     "den": 77.5,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 10.126582278481013,
+     "lo": 3.79746835443038,
+     "hi": 17.72151898734177,
+     "den": 79.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 16.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 7.6923076923076925,
+     "lo": 1.282051282051282,
+     "hi": 14.746794871794359,
+     "den": 78.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 7.894736842105263,
+     "lo": 1.3157894736842104,
+     "hi": 14.473684210526317,
+     "den": 76.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": -60.86956521739131,
+     "lo": -71.73913043478261,
+     "hi": -54.347826086956516,
+     "den": 46.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -31.225857311785575,
+      "lo": -40.70957824201813,
+      "hi": -22.475167520693766,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.225857311785575,
+      "lo": -40.74103271580607,
+      "hi": -22.696018919984244,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -31.25,
+      "lo": -43.75,
+      "hi": -18.75,
+      "den": 16.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "events beyond 4.51": {
+    "V0 vs lr400_16_1": {
+     "e": 5.357142857142857,
+     "lo": -1.1904761904761905,
+     "hi": 11.904761904761903,
+     "den": 84.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 16.666666666666664,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 18.75,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 9.248554913294797,
+     "lo": 4.624277456647398,
+     "hi": 15.028901734104046,
+     "den": 86.5,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 8.928571428571429,
+     "lo": 2.380952380952381,
+     "hi": 16.666666666666664,
+     "den": 84.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 40.38461538461539,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 6.134969325153374,
+     "lo": 1.2269938650306749,
+     "hi": 13.496932515337424,
+     "den": 81.5,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": -60.78431372549019,
+     "lo": -68.62745098039215,
+     "hi": -50.975490196079214,
+     "den": 51.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -31.07607410327158,
+      "lo": -40.953921955065034,
+      "hi": -22.104256996452595,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.07607410327158,
+      "lo": -40.57556168703193,
+      "hi": -21.757981868348445,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -31.25,
+      "lo": -37.5,
+      "hi": -18.75,
+      "den": 16.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 5.952380952380952,
+     "lo": -0.0,
+     "hi": 11.904761904761903,
+     "den": 84.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 9.826589595375722,
+     "lo": 4.621387283236996,
+     "hi": 17.341040462427745,
+     "den": 86.5,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 16.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 8.333333333333332,
+     "lo": 1.7857142857142856,
+     "hi": 14.288690476189998,
+     "den": 84.0,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 7.361963190184049,
+     "lo": 1.2269938650306749,
+     "hi": 14.723926380368098,
+     "den": 81.5,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": -56.86274509803921,
+     "lo": -68.62745098039215,
+     "hi": -49.01960784313725,
+     "den": 51.0,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -31.225857311785575,
+      "lo": -40.70957824201813,
+      "hi": -22.475167520693766,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.225857311785575,
+      "lo": -40.74103271580607,
+      "hi": -22.696018919984244,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -31.25,
+      "lo": -43.75,
+      "hi": -18.75,
+      "den": 16.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "events reaching 4.49": {
+    "V0 vs lr400_16_1": {
+     "e": 0.7930085774397152,
+     "lo": -1.7802233371095648,
+     "hi": 3.608998219776663,
+     "den": 3089.5,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 16.666666666666664,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 18.75,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": -3.5304501323918798,
+     "lo": -6.037069726390114,
+     "hi": -0.9885260370697264,
+     "den": 2832.5,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": -2.0118343195266273,
+     "lo": -5.562214708368554,
+     "hi": 0.8960270498732038,
+     "den": 2957.5,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 40.38461538461539,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": -1.7645171639396855,
+     "lo": -4.170757138273982,
+     "hi": 1.0907924286172603,
+     "den": 3117.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs nc": {
+     "e": 1.5915537346359914,
+     "lo": -0.6619130160731169,
+     "hi": 4.317680428616452,
+     "den": 3173.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -31.07607410327158,
+      "lo": -40.953921955065034,
+      "hi": -22.104256996452595,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.07607410327158,
+      "lo": -40.57556168703193,
+      "hi": -21.757981868348445,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -31.25,
+      "lo": -37.5,
+      "hi": -18.75,
+      "den": 16.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 1.035766305227383,
+     "lo": -1.521281760802719,
+     "hi": 3.625343906781007,
+     "den": 3089.5,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": -3.442188879082083,
+     "lo": -6.072374227714033,
+     "hi": -1.0944395410414829,
+     "den": 2832.5,
+     "mode": "medians",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 16.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": -2.5021132713440406,
+     "lo": -4.835164835164836,
+     "hi": 0.4734573119188369,
+     "den": 2957.5,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": -0.6897658004491498,
+     "lo": -3.031761308950914,
+     "hi": 1.8286814244465832,
+     "den": 3117.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs nc": {
+     "e": 2.001260636621494,
+     "lo": -0.5357705641348881,
+     "hi": 4.443744090765836,
+     "den": 3173.0,
+     "mode": "medians",
+     "reads": "includes 0",
+     "lower_end_above_-5": true,
+     "unit": "events per run",
+     "registered_b451": {
+      "e": -31.225857311785575,
+      "lo": -40.70957824201813,
+      "hi": -22.475167520693766,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.225857311785575,
+      "lo": -40.74103271580607,
+      "hi": -22.696018919984244,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_in_class_mode": {
+      "e": -31.25,
+      "lo": -43.75,
+      "hi": -18.75,
+      "den": 16.0,
+      "mode": "medians"
+     }
+    }
+   },
+   "step seconds below -5.0": {
+    "V0 vs lr400_16_1": {
+     "e": 8.436724565756816,
+     "lo": 2.977667493796533,
+     "hi": 16.377171215880896,
+     "den": 20.150000000000002,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 16.666666666666664,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 12.5,
+      "lo": 4.166666666666666,
+      "hi": 18.75,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "V0 vs 3ex1": {
+     "e": 14.080411630968047,
+     "lo": 8.286463443819551,
+     "hi": 20.419570420007155,
+     "den": 3342.8,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 34.39731702505425,
+      "lo": 23.759893470112452,
+      "hi": 45.91448017360425,
+      "den": 5069.0,
+      "mode": "totals"
+     }
+    },
+    "V0 vs 3ex2": {
+     "e": 13.095101213349874,
+     "lo": 6.315443735060062,
+     "hi": 20.130869315259133,
+     "den": 3304.9000000000005,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 40.38461538461539,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 26.923076923076923,
+      "lo": 19.230769230769234,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 34.267641826447914,
+      "lo": 24.443368254595768,
+      "hi": 44.79936746392568,
+      "den": 5059.0,
+      "mode": "totals"
+     }
+    },
+    "V0 vs MPC-F2": {
+     "e": 12.129963898916971,
+     "lo": 5.845790246588755,
+     "hi": 18.817365232821373,
+     "den": 3268.6,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 31.477436637131667,
+      "lo": 20.387348032145066,
+      "hi": 43.56909128374199,
+      "den": 4853.0,
+      "mode": "totals"
+     }
+    },
+    "V0 vs nc": {
+     "e": -357.12557695368446,
+     "lo": -387.0924399172369,
+     "hi": -329.5272799618017,
+     "den": 628.3000000000001,
+     "mode": "totals",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": -31.07607410327158,
+      "lo": -40.953921955065034,
+      "hi": -22.104256996452595,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.07607410327158,
+      "lo": -40.57556168703193,
+      "hi": -21.757981868348445,
+      "den": 2537.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs lr400_16_1": {
+     "e": 8.188585607940439,
+     "lo": 2.977667493796524,
+     "hi": 15.38461538461539,
+     "den": 20.150000000000002,
+     "mode": "medians",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 8.333333333333332,
+      "lo": -0.0,
+      "hi": 20.833333333333336,
+      "den": 24.0,
+      "mode": "medians"
+     }
+    },
+    "M5 vs 3ex1": {
+     "e": 15.60368553308604,
+     "lo": 9.584085198037574,
+     "hi": 21.77100335048462,
+     "den": 3342.8,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 24.0,
+      "lo": 16.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 24.0,
+      "lo": 12.0,
+      "hi": 40.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 34.32235154862892,
+      "lo": 23.7916748865654,
+      "hi": 45.5712763858749,
+      "den": 5069.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs 3ex2": {
+     "e": 14.6358437471633,
+     "lo": 8.228799661109258,
+     "hi": 21.318088293140484,
+     "den": 3304.9000000000005,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 23.076923076923077,
+      "lo": 15.384615384615385,
+      "hi": 38.46153846153847,
+      "den": 26.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 34.19252816762206,
+      "lo": 24.316999406997432,
+      "hi": 44.81522039928839,
+      "den": 5059.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs MPC-F2": {
+     "e": 13.687817414183446,
+     "lo": 7.497368904117972,
+     "hi": 20.025188153949685,
+     "den": 3268.6,
+     "mode": "totals",
+     "reads": "above 0",
+     "lower_end_above_-5": true,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_same_scenarios": {
+      "e": 20.0,
+      "lo": 12.0,
+      "hi": 32.0,
+      "den": 25.0,
+      "mode": "medians"
+     },
+     "b451_in_class_mode": {
+      "e": 31.399134555944773,
+      "lo": 20.173026993612197,
+      "hi": 43.59367401607253,
+      "den": 4853.0,
+      "mode": "totals"
+     }
+    },
+    "M5 vs nc": {
+     "e": -349.02116823173634,
+     "lo": -377.4032946044883,
+     "hi": -322.11667992996973,
+     "den": 628.3000000000001,
+     "mode": "totals",
+     "reads": "below 0",
+     "lower_end_above_-5": false,
+     "unit": "seconds per run",
+     "registered_b451": {
+      "e": -31.225857311785575,
+      "lo": -40.70957824201813,
+      "hi": -22.475167520693766,
+      "den": 2537.0,
+      "mode": "totals"
+     },
+     "b451_same_scenarios": {
+      "e": -31.225857311785575,
+      "lo": -40.74103271580607,
+      "hi": -22.696018919984244,
+      "den": 2537.0,
+      "mode": "totals"
+     }
+    }
+   }
+  }
+ }
+}

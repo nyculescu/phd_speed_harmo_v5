@@ -1,0 +1,23 @@
+11 model files; ALL PASS
+300 picked, 300 runs to do, 60 workers
+runs that raised: 0 []
+replay on AMD EPYC 7B13 64-Core Processor: 300 fresh rows of 300 picked; no fresh row for 0 []
+rows that repeat exactly (every stored key, type and value; no key added but health, m_* and cfg.measure, over_trace and cfg.trace_over): 300 of 300
+health (listed apart, not compared): 300 of 300 fresh rows carry it; rows with a fatal code: 0
+health codes, rows per code: {'H-E1': 300, 'H-R2': 6, 'H-R4b': 283, 'H-R4e': 279, 'H-R5': 2}; SUMO errors 0; most stuck vehicles at a checkpoint 1; time-to-teleport {'-1': 300}; rows with an end identity not 0: 0
+pack: 300 of 300 fresh rows name a side file; 300 side files load from /home/catalin/work/phd/v5b1_runs/audit_v5b2_2026-11-26/replay_t1116_pack/st
+trace: 300 of 300 fresh rows carry it
+scenarios left out of the readings (a row differs, is missing, or lacks its pack or trace): 0 []
+pack and trace changed no stored value in these runs on this CPU model (300 runs; AMD EPYC 7B13 64-Core Processor)
+ALL PASS: the identity verdict only (stored values, health, pack and trace present); it judges no reading
+first look over the 300 fresh rows of 300 picked:
+  the side file loads: 0 rows fail
+  the side file holds brk: 0 rows fail
+  the side file binds to its row (the audit's rule): 0 rows fail
+  event seconds equal b3_step and alks_b3_step: 0 rows fail
+  the row holds over_trace and every record is a trace record: 0 rows fail
+  traced steps equal alks_b451_step: 0 rows fail
+  trace records at whole seconds equal alks_b451: 0 rows fail
+  a step at -4.51 in the slowdown's taper or hold, under at least one arm: 17 of 17 scenarios with a slowdown; without one []; runs without one (not part of the verdict): 28
+rate with both instruments on: 2003 runs per hour (300 runs in 539 s, as run recorded); 7200 further runs of the 7500 stored: 3.60 h; at 0.819 USD per hour: 2.94 USD (run time only: deploy, fetch and idle time are not in it)
+FIRST LOOK PASS

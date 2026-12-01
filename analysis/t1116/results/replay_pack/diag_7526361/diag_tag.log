@@ -1,0 +1,2 @@
+tagA | code 6df3256 | lv_sum_1 fresh 221760.0 stored 221770.0 | stored keys that differ: ['lv_sum_1'] | keys only in fresh: []
+tagB | code 6df3256 | lv_sum_1 fresh 221760.0 stored 221770.0 | stored keys that differ: ['lv_sum_1'] | keys only in fresh: []

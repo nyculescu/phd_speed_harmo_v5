@@ -1,0 +1,4 @@
+plainA | lv_sum_1 fresh 221760.0 stored 221770.0 | stored keys that differ: ['lv_sum_1']
+plainB | lv_sum_1 fresh 221760.0 stored 221770.0 | stored keys that differ: ['lv_sum_1']
+bothA | lv_sum_1 fresh 221760.0 stored 221770.0 | stored keys that differ: ['lv_sum_1']
+bothB | lv_sum_1 fresh 221760.0 stored 221770.0 | stored keys that differ: ['lv_sum_1']
