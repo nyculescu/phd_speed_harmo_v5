@@ -1,0 +1,41 @@
+{
+ "sigma": 0.02,
+ "files": {
+  "base": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/base.pt",
+  "k1p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k1p.pt",
+  "k1m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k1m.pt",
+  "k2p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k2p.pt",
+  "k2m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k2m.pt",
+  "k3p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k3p.pt",
+  "k3m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k3m.pt",
+  "k4p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k4p.pt",
+  "k4m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k4m.pt",
+  "k5p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k5p.pt",
+  "k5m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k5m.pt",
+  "k6p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k6p.pt",
+  "k6m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k6m.pt",
+  "k7p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k7p.pt",
+  "k7m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k7m.pt",
+  "k8p": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k8p.pt",
+  "k8m": "/home/catalin/work/phd/v5b1_runs/v5b3_k1/policies/k8m.pt"
+ },
+ "sha256": {
+  "base": "0bbc33360342edc93faf6cb8589aec67dc17a9c9ad1b6266ae69f8707d6d0c31",
+  "k1p": "9cd388dfebb052a9272d43716b4a1816705aa27b641b9822babcebeb1b64ad49",
+  "k1m": "70fadf840ac0a8d7eac3f0a5c7d553e69276d05d8129ed70bc77bc40465b26c0",
+  "k2p": "df6e83c12cc30d49431502a5e9890e4c2f354df548858a7249baade946fd39c4",
+  "k2m": "464b44239184f9bcfd26ad53376609f569d3f6a21dda993951001283badb711c",
+  "k3p": "857bff07ea1dfd45c39a0cc1246cfbc1f7b6f977a0a930613273e07bde19905c",
+  "k3m": "cabe8c5858b01b94232380a65e3971b90ae9e1b4020f0db90428a94637ad11dd",
+  "k4p": "421f237cc2869fc4d419f5e0bd53561b25ced1976e76ca40d61b33aea18dfbfc",
+  "k4m": "635ddc874711d1ce329bbc153be887e1f0042e48da7b19d3ee0e2c9f14e2137e",
+  "k5p": "3fe45809616a563056dc5a58a969f7af9ab3695c87fd13edc75fcb8c76267543",
+  "k5m": "e131d5b887f50811b8d94464c63e901f4f0963fa484b43f23b313a9cc49f45d0",
+  "k6p": "af6a1774b6bfdb1585f2ed23fa57ecc0f7c2638f5c6473a21652b1dd1bd19350",
+  "k6m": "4ce1253e74c7a35741679a10fe1d8c7d7d63d600b9ea7f0b191786a885085bfa",
+  "k7p": "4b110ff8021d3c285def955b992a84ce836fc3fe671048ccd58ba33f9ccf06fd",
+  "k7m": "61a4c36965855cc8ddb4fd403126830f5315f979709e735bb0da139b387f13bb",
+  "k8p": "39552a3a58c59aa19277d96551e9a55d5b649c59ed833fcf711ff6c74cdaa7c3",
+  "k8m": "a4f85c31255a654ec141805be352b9dc32d6b82228e9b0456978abf58028e0d7"
+ }
+}
