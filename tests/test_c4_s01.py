@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 C4 = ROOT / "analysis" / "c4"
-SHARED = ("study", "evaluate_slice", "checks", "s01", "checks01", "read01")
+SHARED = ("study", "evaluate_slice", "checks", "s01", "checks01", "read01", "read01_b")
 
 
 def _load(name: str):
@@ -381,6 +381,33 @@ def test_incomplete_scenarios_stop_the_reading(rd, plant):
         rd.reading(meta, rows, dropped)
     res = rd.reading(meta, rows, dropped, partial=True)
     assert res["cells"][ids[4]]["incomplete"] == [7_528_010] and res["cells"][ids[4]]["kept"] == 39
+
+
+def _close(x, y) -> bool:
+    if isinstance(x, dict):
+        return isinstance(y, dict) and list(x) == list(y) and all(_close(x[k], y[k]) for k in x)
+    if isinstance(x, list):
+        return isinstance(y, list) and len(x) == len(y) and all(_close(a, b) for a, b in zip(x, y))
+    if isinstance(x, float) or isinstance(y, float):
+        return x is not None and y is not None and abs(x - y) <= 1e-9 * max(1.0, abs(x), abs(y))
+    return type(x) is type(y) and x == y
+
+
+def test_the_two_readers_agree(rd, plant, tmp_path):
+    """B5: the second reader, written from READING.md alone, gives the same reading.json on planted rows, here with a stale
+    duplicate line and an arm whose lv is missing in some rows."""
+    b = _load("read01_b")
+    (meta, rows, dropped), ids = plant
+    rows = copy.deepcopy(rows)
+    for s in (7_528_001, 7_528_002):
+        del rows[f"{ids[0]}|{s}|LA"]["lv"]
+    stale = dict(rows[f"{ids[1]}|7528003|nc"], ttc3=1.0)
+    (tmp_path / "cells.json").write_text(json.dumps(meta))
+    (tmp_path / "s1.jsonl").write_text(json.dumps(stale) + "\n" + "".join(json.dumps(r) + "\n" for r in rows.values()))
+    (tmp_path / "drops.json").write_text(json.dumps({"dropped_scenarios": sorted(dropped)}))
+    for partial in (False, True):
+        a = json.loads(json.dumps(rd.reading(*rd.load(tmp_path), partial)))
+        assert _close(a, json.loads(json.dumps(b.reading(tmp_path, partial))))
 
 
 def test_reader_writes_both_files(rd, plant, tmp_path):
