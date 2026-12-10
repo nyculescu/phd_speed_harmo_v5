@@ -118,6 +118,9 @@ def to_plant(c: dict) -> dict:
     return p
 
 
+REMAP_OK = {"cav_rule", "local_rule", "adaptive_4a", "road_levels", "own_state", "zone_own_state", "pattern"}
+
+
 def geometry_guard(c: dict, kw: dict) -> None:
     """Merge V&V (V532): on longer acceleration lanes only controllers that read the built geometry may run; the others have
     300-m zones or positions built in and would run silently wrong."""
@@ -127,6 +130,11 @@ def geometry_guard(c: dict, kw: dict) -> None:
     kind = set(ctrl) - {"env", "per_car_clock"} # per_car_clock times the controller and reads no geometry (E1)
     ok = (not kind or (kind == {"cav_rule"} and len(set(ctrl["cav_rule"])) == 1 and not ctrl.get("speed")) or kind in ({"local_rule"}, {"approach"})
           or (kind == {"pt"} and c.get("fix_x") and c.get("x_remap") and not kw.get("base_rule")))
+    if not ok and c.get("fix_x") and c.get("x_remap") and len(kind) == 1 and not ctrl.get("speed") and not kw.get("base_rule"):
+        # T1112: with the road-preserving remap these read positions on the training net's scale, or road names only
+        mpc = kind == {"mpcf"} # its member rules are built without the remap flag, so a zone pattern stays refused there
+        members = ctrl["mpcf"]["actions"] if mpc else [ctrl]
+        ok = all(len(set(m) - {"env"}) == 1 and set(m) - {"env"} <= REMAP_OK - ({"pattern"} if mpc else set()) for m in members)
     if not ok:
         raise ValueError(f"controller {sorted(kind)} reads 300-m geometry; not allowed with accel_len/accel2_len {c.get('accel_len')}/{c.get('accel2_len')}")
 
@@ -157,7 +165,7 @@ def run_one(a: tuple) -> dict:
     if "local_rule" in ctrl:
         rule = be.LocalRule(env, **ctrl["local_rule"])
     if "pattern" in ctrl:
-        rule = be.ZonePattern(ctrl["pattern"], fix=bool(c.get("fix_x")))
+        rule = be.ZonePattern(ctrl["pattern"], fix=bool(c.get("fix_x")), remap=bool(c.get("x_remap")))
     if "adaptive_4a" in ctrl:
         rule = be.AdaptiveOn4a(env, **ctrl["adaptive_4a"])
     if "own_state" in ctrl:

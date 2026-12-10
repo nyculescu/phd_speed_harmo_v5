@@ -1258,8 +1258,8 @@ class ZonePattern:
     X_FIX = {**X, "4a": 4987.32, "4": 5282.04, "5": 6278.04}     # V378: r2m3's real lengths
     EDGES_FIX = (3398.3, 4093.02, 4887.32, 5582.04)
 
-    def __init__(self, levels: tuple, fix: bool = False):
-        self.levels, self.last = list(levels), {}
+    def __init__(self, levels: tuple, fix: bool = False, remap: bool = False):
+        self.levels, self.last, self.remap = list(levels), {}, remap
         if fix:
             self.X, self.EDGES = self.X_FIX, self.EDGES_FIX
 
@@ -1271,7 +1271,10 @@ class ZonePattern:
             return 3
         if road not in self.X:
             return self.last.get(v, 0)
-        x = self.X[road] + ls.vehicle.getLanePosition(v)
+        p = ls.vehicle.getLanePosition(v)
+        if self.remap and road in TRAIN_LEN: # T1112: a longer acceleration lane keeps its zone to its end
+            p *= TRAIN_LEN[road] / ls.lane.getLength(road + "_0")
+        x = self.X[road] + p
         return sum(x >= e for e in self.EDGES)
 
     def __call__(self, o: tuple) -> dict:
