@@ -122,7 +122,8 @@ def levels(rows, seeds):
     return out
 
 
-def read_cell(rows, kept):
+def room_cell(rows, kept):
+    """K0, K1, K2 and the label of one cell."""
     col = functools.partial(column, rows, kept)
     out = {}
 
@@ -165,13 +166,19 @@ def read_cell(rows, kept):
     out["room"] = k0["holds"] and k1["holds"] and k2_holds
     if out["room"]:
         out["label"] = "room"
-        out["line09"] = line(rows, kept, "f09", "f08", "f10")
-        out["line11"] = line(rows, kept, "f11", "f10", "f12")
     elif k0["holds"] and not k1["holds"]:
         out["label"] = "room not shown"
     else:
         out["label"] = "no room"
+    return out
 
+
+def read_cell(rows, kept):
+    col = functools.partial(column, rows, kept)
+    out = room_cell(rows, kept)
+    if out["room"]:
+        out["line09"] = line(rows, kept, "f09", "f08", "f10")
+        out["line11"] = line(rows, kept, "f11", "f10", "f12")
     out["AP"] = {ref: {m: compare(col("AP", m), col(ref, m), 95) for m in AP_READINGS} for ref in ("f08", "LA")}
     out["medians"] = {arm: {m: num(np.median(col(arm, m))) for m in READINGS} for arm in ARMS}
     out["levels"] = levels(rows, kept)

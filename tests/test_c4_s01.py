@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 C4 = ROOT / "analysis" / "c4"
-SHARED = ("study", "evaluate_slice", "checks", "s01", "checks01", "read01", "read01_b")
+SHARED = ("study", "evaluate_slice", "checks", "s01", "checks01", "read01", "read01_b", "retest01")
 
 
 def _load(name: str):
@@ -514,3 +514,57 @@ def test_reader_writes_both_files(rd, plant, tmp_path):
     assert rd.main(tmp_path, False) == 0
     res = json.loads((tmp_path / "reading.json").read_text())
     assert res["line09"]["off"] and "# Plant c4, stage 1" in (tmp_path / "reading.md").read_text()
+
+
+# Re-test of R445-20-10-t05 (§13)
+
+def test_retest_jobs(s01):
+    js = s01.retest_jobs("/tmp/rd")
+    names = [j[0] for j in js]
+    assert len(js) == 4 * 40 == 160 and len(set(names)) == 160 and all(n.startswith("R445-20-10-t05|") for n in names)
+    seeds = {j[3] for j in js}
+    assert seeds == set(s01.SEEDS_RETEST) and not seeds & (set(s01.SEEDS_SCAN) | set(s01.SEEDS_SMOKE) | set(s01.SEEDS_C1))
+    by = {j[0]: j for j in js}
+    x = s01.scenario(7_528_041)
+    assert by["R445-20-10-t05|7528041|LA"][1] == s01.c4_cfg("LA", s01.retest_cell(), x)
+    assert {s01.parse(n)[2] for n in names} == set(s01.RETEST_ARMS)
+
+
+def _retest_rows(rt, s01, room: bool, drop: int = 0) -> tuple:
+    """With room: f08 cuts delay by 20 % and nc has 30 % more high-speed close-following than f08. Without: LA's high-speed
+    close-following is 15, under the floor."""
+    rng, ce = np.random.default_rng(2), s01.retest_cell()["id"]
+    rows, dropped = {}, []
+    for s in s01.SEEDS_RETEST:
+        if s - s01.SEEDS_RETEST[0] < drop:
+            dropped.append(f"{ce}|{s}")
+            continue
+        for a in s01.RETEST_ARMS:
+            r = {m: x * (1 + 0.01 * rng.standard_normal()) for m, x in PLAIN.items()}
+            if a in ("f08", "f12"):
+                r["all_delay"] *= 0.8
+            if a == "nc":
+                r["ttc3_s_hi"] *= 1.3
+            if a == "LA" and not room:
+                r["ttc3_s_hi"] = 15.0
+            if a == "nc" and s % 10 == 3:
+                del r["ttc2"]
+            rows[f"{ce}|{s}|{a}"] = r | {"name": f"{ce}|{s}|{a}"}
+    return rows, set(dropped)
+
+
+def test_retest_reading(s01, tmp_path):
+    rt = _load("retest01")
+    res = rt.reading(*_retest_rows(rt, s01, True))
+    assert res["label"] == "room" and res["kept"] == 40 and res["agree"] and res["K1"]["readings"] == ["ttc3_s_hi"]
+    res = rt.reading(*_retest_rows(rt, s01, False))
+    assert res["label"] == "no room" and res["K2"]["LA_floor"]["ttc3_s_hi"] == 15.0 and res["agree"]
+    res = rt.reading(*_retest_rows(rt, s01, True, drop=5))
+    assert res["label"] == "void" and not res["room"] and res["kept"] == 35
+    rows, dropped = _retest_rows(rt, s01, True)
+    (tmp_path / "s1r.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows.values()))
+    (tmp_path / "drops.json").write_text(json.dumps({"dropped_scenarios": sorted(dropped)}))
+    assert rt.main(tmp_path) == 0 and json.loads((tmp_path / "retest.json").read_text())["label"] == "room"
+    del rows["R445-20-10-t05|7528050|f12"]
+    with pytest.raises(SystemExit):
+        rt.reading(rows, dropped)

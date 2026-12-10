@@ -1,6 +1,6 @@
 """Plant c4, v5b5 stages 0 and 1 (protocol docs/local/research/protocols/v5b5_s01.md): cells, arms, scenarios and jobs, and the
 runs of both stages on a rented machine. The judges of stage 0 are in checks01.py, the reading of stage 1 in read01.py.
-usage: s01.py pinned | c4 OUT | stage0 OUT W | stage1 OUT STAGE0_OUT W"""
+usage: s01.py pinned | c4 OUT | stage0 OUT W | stage1 OUT STAGE0_OUT W | retest OUT W"""
 import copy
 import functools
 import hashlib
@@ -25,6 +25,8 @@ TWIN = 15
 SEEDS_SCAN = range(7_528_000, 7_528_040)
 SEEDS_SMOKE = range(7_528_900, 7_528_920)
 SEEDS_C1 = range(7_526_000, 7_526_004)
+SEEDS_RETEST = range(7_528_040, 7_528_080)     # §13
+RETEST_ARMS = ("nc", "f12", "f08", "LA")     # the arms §7.2 reads
 TWO = (7_528_900, 7_528_902)     # the traced and equality checks; the second is the first smoke seed with a slowdown
 C11_SEED = 7_528_902
 EVENT_CLOCK = {"min_s": 2.0, "max_s": 10.0, "closing": 2.0, "gap_s": [1.0, 2.0], "approach_m": 400.0}
@@ -108,6 +110,16 @@ def job(name: str, c: dict, x: dict, rd: str) -> tuple:
 def stage1_jobs(high: int, rd: str) -> list:
     """§7.1: every arm on every scenario of every cell; 22 x 40 x 14 = 12,320 runs (11,200 with high level 15)."""
     return [job(f"{ce['id']}|{s}|{a}", c4_cfg(a, ce, x), x, rd) for ce in cells(high) for s in SEEDS_SCAN for x in [scenario(s)] for a in ARMS]
+
+
+def retest_cell() -> dict:
+    return cell("R445", 20, 10, RATE_NEW)
+
+
+def retest_jobs(rd: str) -> list:
+    """§13: the four arms of the room rule in R445-20-10-t05 on fresh seeds; 4 x 40 = 160 runs."""
+    ce = retest_cell()
+    return [job(f"{ce['id']}|{s}|{a}", c4_cfg(a, ce, x), x, rd) for s in SEEDS_RETEST for x in [scenario(s)] for a in RETEST_ARMS]
 
 
 def parse(name: str) -> tuple:
@@ -397,6 +409,16 @@ def stage1(out: Path, s0: Path, w: int) -> int:
     return 0
 
 
+def retest(out: Path, w: int) -> int:
+    from v5b2.freeway import evaluate as ps
+    out.mkdir(parents=True, exist_ok=True)
+    res = run_jobs(retest_jobs(str(out / "rd")), out / "s1r.jsonl", w, ps.run_one, out / "runs.json")
+    drops = sorted({n.rsplit("|", 1)[0] for n in res["lost"]})
+    (out / "drops.json").write_text(json.dumps({**res, "dropped_scenarios": drops}))
+    print(f"re-test: failed once {len(res['failed_once'])}, dropped scenarios {drops}", flush=True)
+    return 0
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode == "pinned":
@@ -412,4 +434,6 @@ if __name__ == "__main__":
         sys.exit(stage0(Path(sys.argv[2]), int(sys.argv[3])))
     if mode == "stage1":
         sys.exit(stage1(Path(sys.argv[2]), Path(sys.argv[3]), int(sys.argv[4])))
+    if mode == "retest":
+        sys.exit(retest(Path(sys.argv[2]), int(sys.argv[3])))
     sys.exit(__doc__)
