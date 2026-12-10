@@ -36,7 +36,7 @@ CLIP_INPUT = 5.0
 INPUT_NORM = "running mean and SD, updated between updates, clip 5"
 NORM_KEYS = {"lo_mean", "lo_var", "gl_mean", "gl_var", "n_seen"}
 T_REF = 10.0     # s: the interval gamma and lam refer to when decisions come at unequal intervals (event clock)
-ACT_KEYS = ("base_rule", "move_action", "event_clock")
+ACT_KEYS = ("base_rule", "move_action", "event_clock", "inputs", "q_follow")
 LAGR = {"start": 1.0, "freeze": 20, "window": 20, "step": 1.0, "cap": 10.0, "target": 0.97}     # 2C, fixed in protocol round_1 before data
 RESIDUAL_P0 = 0.9     # 3B: probability of offset 0 at the start, for every input
 EP_KEYS = ("seed", "N", "dist_s", "E30", "E15", "brake3", "brake45", "passed", "arrived", "mean_v", "collisions", "contact_steps", "alks_s", "v2v_s",
@@ -414,8 +414,10 @@ def update(net: Net, opt, batch: tuple, scale: float, rng: np.random.Generator, 
     return out
 
 
-def tb_scalars(w, u: int, st: dict, batch: tuple, scale: float, wall: float, lam_dual: float | None, j: float | None, scale_c: float | None) -> None:
-    """V394: one float32 value per tag per update; episodes under ep/q<level>/, one per level and update."""
+def tb_scalars(w, u: int, st: dict, batch: tuple, scale: float, wall: float, lam_dual: float | None, j: float | None, scale_c: float | None,
+               spec: dict | None = None) -> None:
+    """V394: one float32 value per tag per update; episodes under ep/q<level>/, one per level and update. spec (option inputs): per input,
+    the share of rows at a clip bound and a dead-input flag (plan v5b6 §3.3)."""
     put = lambda tag, x: w.add_scalar(tag, np.float32(x), u)
     put("ppo/reward_per_decision", batch[6].mean())
     for k in ("entropy", "value_loss", "kl", "clipfrac", "ev", "n"):
@@ -447,6 +449,12 @@ def tb_scalars(w, u: int, st: dict, batch: tuple, scale: float, wall: float, lam
         for k in ("r_emerg", "r_jerk", "r_safe"): # the comfort terms' sums, so a term absent in training shows (V294)
             if k in ep:
                 put(f"{q}/{k}", ep[k])
+        if "cell_i" in ep:
+            put(f"{q}/cell", ep["cell_i"])
+    if spec:
+        for k, r in be.input_report(batch[0], spec).items():
+            put(f"in/{k}/clip", r["clipped"])
+            put(f"in/{k}/dead", r["dead"])
     w.flush()
 
 
@@ -553,7 +561,7 @@ def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | Non
             ratios.append([episode_delay(ep) / d_ref[float(ep["q"])] for ep in batch[7]])
             if u + 1 > cfg_l["freeze"]:
                 lam_dual, j = dual_step(lam_dual, [x for r in ratios[-cfg_l["window"]:] for x in r], cfg_l)
-        tb_scalars(w, u, st, batch, scale, time.time() - t0, lam_used, j, scale_c if lagr else None)
+        tb_scalars(w, u, st, batch, scale, time.time() - t0, lam_used, j, scale_c if lagr else None, be.INPUTS.get(env_kw.get("inputs")))
         if (u + 1) % 50 == 0:
             torch.save(checkpoint(u + 1), out / f"{name}_u{u + 1}.pt")
     w.close()

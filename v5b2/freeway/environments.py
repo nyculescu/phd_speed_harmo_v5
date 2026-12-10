@@ -10,6 +10,7 @@ check's E_MA) is too sparse to train on (V265: 0.002-0.11 /s under no control) a
 """
 from __future__ import annotations
 
+import bisect
 import copy
 import dataclasses
 import os
@@ -63,6 +64,53 @@ RAMP_LEN, RAMP_R_LEN = 420.0, 392.0     # edges r + rj before the 3a start
 LEN_3, LEN_4 = 1196.0, 1000.0
 RAMP_ZONE_END = 295.0 + bm.MA_EDGE3_HEAD     # end of the merge zone from the 3a start
 TRAIN_LEN = {"3a": 294.72, "4a": 294.72}     # lane-0 lengths of the r2m3 net every policy was trained on (V532 VV-D7)
+RAMP_ROADS = ("r", "rj", "r2", "rj2")
+MAIN_ROADS = ("1", "2", "3a", "3", "4a", "4", "5")     # r2m3, in driving order
+STAND_V = 0.5     # m/s: a car slower than this on an acceleration lane stands at its end
+
+# G-B1 (plan v5b6 §3.3): the actor inputs of option `inputs`, each (scale, low, high, raw value when absent); the actor reads
+# clip(raw / scale, low, high). "n" is N's on-board set, with no absolute position; "priv" adds what no car knows (G1's teacher). The
+# plant's rate is left out: it is 0.05 in every cell P-T trains on, so it could not vary (V387).
+_SIDE = {f"{s}_{w}_{k}": (GAP_NORM, -1.0, 1.0, GAP_NORM) if k == "gap" else (10.0, -1.0, 1.0, 0.0)
+         for s in ("left", "right") for w in ("ahead", "behind") for k in ("gap", "dv")}
+N_INPUTS = {"speed": (fl.LIMIT, 0.0, 1.5, 0.0), "accel": (3.0, -3.0, 1.0, 0.0), "gap_cmd": (1.0, 0.0, 1.0, 0.0),
+            "gap_applied": (3.0, 0.0, 1.0, ALKS_TAU0), "since_move": (120.0, 0.0, 1.0, 120.0), "link": (1.0, 0.0, 1.0, 0.0),
+            "link_age": (120.0, 0.0, 1.0, 0.0), "lane": (3.0, 0.0, 1.0, 0.0), "on_ramp": (1.0, 0.0, 1.0, 0.0),
+            "lead_gap": (GAP_NORM, 0.0, 1.0, GAP_NORM), "lead_tgap": (3.0, 0.0, 2.0, 6.0), "lead_closing": (10.0, -1.0, 1.0, 0.0),
+            "lead_alks": (1.0, 0.0, 1.0, 0.0), "lead2_relayed": (1.0, 0.0, 1.0, 0.0), "lead2_speed": (fl.LIMIT, 0.0, 1.5, 0.0),
+            "fol_gap": (GAP_NORM, 0.0, 1.0, GAP_NORM), "fol_closing": (10.0, -1.0, 1.0, 0.0), "fol_alks": (1.0, 0.0, 1.0, 0.0),
+            **_SIDE,
+            "merge_to_start": (1000.0, -0.5, 3.5, 3500.0), "merge_to_end": (1000.0, 0.0, 3.5, 3500.0), "merge_len": (1000.0, 0.0, 1.0, 0.0),
+            "v_200": (fl.LIMIT, 0.0, 1.5, fl.LIMIT), "v_400": (fl.LIMIT, 0.0, 1.5, fl.LIMIT), "v_800": (fl.LIMIT, 0.0, 1.5, fl.LIMIT),
+            "accel_n": (40.0, 0.0, 1.0, 0.0), "accel_v": (fl.LIMIT, 0.0, 1.5, fl.LIMIT)}
+PRIV_INPUTS = {"stand_n": (5.0, 0.0, 1.0, 0.0), "stand_wait": (60.0, 0.0, 5.0, 0.0), "share": (1.0, 0.0, 1.0, 0.0),
+               "q": (5000.0, 0.0, 1.5, 0.0), "ramp1": (0.2, 0.0, 1.0, 0.0), "ramp2": (0.2, 0.0, 1.0, 0.0),
+               "slow_dist": (1000.0, 0.0, 3.5, 3500.0), "slow_ratio": (1.0, 0.0, 1.0, 1.0),
+               **{f"g{i}": (1.0, -5.0, 5.0, 0.0) for i in range(CAV_GLOBAL)}}
+INPUTS = {"n": N_INPUTS, "priv": N_INPUTS | PRIV_INPUTS}
+
+
+def family_draw(seed: int, q: tuple, share: tuple) -> tuple:
+    """Start level, end level, then the share, in this order, from the seed's own stream."""
+    r = np.random.default_rng(np.random.SeedSequence([seed, SCENARIO_KEY]))
+    q0, q1 = (float(r.uniform(*q)) for _ in range(2))
+    return q0, q1, float(share[0] + (share[1] - share[0]) * r.random())
+
+
+def scale_inputs(raw: dict, spec: dict) -> list:
+    """One actor row. raw holds every input of spec, None where its source is absent, so a misspelt source fails here."""
+    if len(raw) != len(spec):
+        raise KeyError(f"inputs {sorted(set(spec) ^ set(raw))}")
+    return [min(max((a if raw[k] is None else raw[k]) / s, lo), hi) for k, (s, lo, hi, a) in spec.items()]
+
+
+def input_report(rows: np.ndarray, spec: dict) -> dict:
+    """Per input: the share of rows at a clip bound and whether it never varied (a dead input, V387)."""
+    out = {}
+    for j, (k, (_, lo, hi, _)) in enumerate(spec.items()):
+        c = rows[:, j]
+        out[k] = {"clipped": float(np.mean((c <= lo) | (c >= hi))) if len(c) else 0.0, "dead": bool(len(c) == 0 or np.ptp(c) == 0.0)}
+    return out
 
 
 def road_starts(n) -> dict:
@@ -95,6 +143,7 @@ SPEED_CAPS = (None, 90.0 / 3.6, 80.0 / 3.6)     # V334 step 3: per-CAV speed act
 SMOOTH_RATIO = 1.1     # at most this ratio per second; only the ease flag holds to it (V367)
 FREE_MAX_SPEED = 55.56
 LANE_RULE_M = 1500.0
+SCENARIO_KEY = 1107     # v5b6 G-B2: family episodes draw as T1107's and the benchmark's scenarios (analysis/t1107/study.py draws)
 SHARE_SALT = 1_107_001     # T1107: the per-episode share has its own stream, apart from the slowdown's (seed + 910,000)
 RAMP_STEP = 60.0
 
@@ -166,9 +215,14 @@ class MergeEnv(gym.Env):
                  run_dir: str | None = None, report_net: bool = False, shared: bool = False, decision: float = 1.0,
                  n_ep0: int = 0, reward: str = "safety", tau: float | None = None,
                  v2v_tau: float | None = None, alks_asl: float | None = None, ref_delay: bool = False, plant: dict | None = None, perturb: dict | None = None, seeds_per_worker: int = SEEDS_PER_WORKER,
-                 share_range: tuple | None = None, ramp: tuple | None = None):
+                 share_range: tuple | None = None, ramp: tuple | None = None, family: dict | None = None, q_follow: bool = False):
         self.seeds_per_worker = seeds_per_worker
         self.plant = plant or {}
+        if family and (share_range is not None or ramp is not None or self.plant.get("ref_share") or self.plant.get("ramp_shares")):
+            raise ValueError("family draws the share, the demand ramp, the ramp shares and the reference itself")
+        if q_follow and not hasattr(self, "_q_now"):
+            raise ValueError("q_follow is a CavEnv option")
+        self.family, self.q_follow, self.cell_i = family, q_follow, None     # v5b6 G-B2
         self.share_range = tuple(share_range) if share_range is not None else None
         self.demand_ramp = tuple(ramp) if ramp is not None else None
         self.ref_share = {float(sh): {float(k): tuple(v) for k, v in t.items()} for sh, t in self.plant.get("ref_share", {}).items()}
@@ -220,6 +274,14 @@ class MergeEnv(gym.Env):
             if self.n_ep >= self.seeds_per_worker:
                 raise ValueError("worker out of training seeds")
             s = self.seed0 + self.worker * self.seeds_per_worker + self.n_ep
+        if self.family:     # v5b6 G-B2: the cell by the seed's rest, then the demand ramp and the share as T1107's draws
+            self.cell_i = s % len(self.family["cells"])
+            cell = self.family["cells"][self.cell_i]
+            q0, q1, self.share = family_draw(s, self.family["q"], self.family["share"])
+            self.plant = {**self.plant, "ramp_shares": list(cell["ramp_shares"])}
+            self.ref_share = {float(sh): {float(k): tuple(v) for k, v in t.items()} for sh, t in cell["ref_share"].items()}
+            self.demand_ramp = (q0, q1)
+            opt = {**opt, "q": q0}
         q = opt.get("q", self.levels[self.n_ep % len(self.levels)])
         self.n_ep += 1
         if self.share_range is not None:
@@ -254,6 +316,8 @@ class MergeEnv(gym.Env):
         self.ep = {"E15": 0.0, "E30": 0.0, "brake3": 0.0, "brake45": 0.0, "N": 0.0, "collisions": 0, "contact_steps": 0, "commands": 0, "restore_mismatch": 0, "lock_mismatch": 0,
                    "out_E30": 0.0, "out_b3": 0.0, "arrived": 0, "passed": 0, "mean_v": 0.0, "gap25": 0, "stop_gap": 0, "alks_s": 0, "v2v_s": 0, "changes": 0, "reversals": 0, "ignored": 0,
                    "seed": s, "q": q, "share": self.share, "offset_s": 0.0, "steps": 0, "dist_s": 0.0}
+        if self.family:
+            self.ep["cell_i"] = self.cell_i
         per_s = int(round(1.0 / self.dt))
         k = 0
         while self.sim.t < self.warm - 1e-9:
@@ -265,7 +329,7 @@ class MergeEnv(gym.Env):
                 self._smooth()
         self.q = q
         self.seen4 = set(ls.edge.getLastStepVehicleIDs("4"))
-        self.ema_b3, self.ema_e30 = self._ref()[:2] if q in self.ref else (0.0, 0.0)
+        self.ema_b3, self.ema_e30 = self._ref()[:2] if q in self.ref or self.q_follow else (0.0, 0.0)     # q_follow: from the warm-up level
         if self.plant.get("fresh_obs"):
             self._fresh_obs()
         return self._obs(), {"seed": s, "q": q, "share": self.share}
@@ -737,8 +801,10 @@ class ZoneRule:
 
 
 def cav_sizes(lane_action: bool = False, residual: tuple | None = None, speed_action: bool = False, base_rule: dict | None = None,
-              move_action: bool = False, **_) -> tuple:
+              move_action: bool = False, inputs: str | None = None, **_) -> tuple:
     """Local observation size and number of actions of a CavEnv with these settings."""
+    if inputs:
+        return len(INPUTS[inputs]), 3 if move_action else len(HEADWAYS_S)
     if base_rule:
         return CAV_LOCAL + 1, 3
     return CAV_LOCAL + (2 if lane_action else 0) + (1 if speed_action else 0), (3 if residual or move_action else len(HEADWAYS_S)) * (3 if lane_action or speed_action else 1)
@@ -751,17 +817,25 @@ class CavEnv(ZoneEnv):
     an action is a dict {vehicle: level}. Everything observed is on board or a short broadcast from the roadside. The
     observation's mask marks the vehicles whose own `hold`-s clock is due: the policy decides only for them (V290).
     Options of plan v5b6, off by default: `move_action` makes an action a move of one level (MOVES); `event_clock` (the
-    arguments of EventClock) replaces the `hold`-s clock by decisions at events, for every controller."""
+    arguments of EventClock) replaces the `hold`-s clock by decisions at events, for every controller; `inputs` ("n" or "priv")
+    replaces the actor's 16 inputs by those of INPUTS[inputs]."""
 
     def __init__(self, hold: float = 30.0, w_flow: float = W_CAV_FLOW, w_safety: float = W_CAV_TTC, lane_action: bool = False,
                  residual: tuple | None = None, speed_action: bool = False, hw_type: dict | None = None, reward_mode: str = "v3",
                  w_attr: float = W_ATTR, base_rule: dict | None = None, w_emerg: float = 0.0, w_jerk: float = 0.0,
                  off_gap: dict | None = None, speed_caps: tuple | None = None, move_action: bool = False, event_clock: dict | None = None,
-                 flow_floor: bool = False, **kw):
+                 flow_floor: bool = False, inputs: str | None = None, **kw):
         kw.setdefault("decision", 5.0)
         super().__init__(**kw)
         if move_action and (residual or base_rule or lane_action or speed_action):
             raise ValueError("move_action needs the plain gap action")
+        if inputs is not None:
+            if inputs not in INPUTS:
+                raise ValueError(f"inputs {inputs!r} not in {sorted(INPUTS)}")
+            if residual or base_rule or lane_action or speed_action:
+                raise ValueError("inputs needs the plain gap action")
+            if not (self.plant.get("fix_x") and self.plant.get("geom") == R2M3):
+                raise ValueError("inputs read built r2m3 positions (fix_x)")
         self.move_action = move_action     # v5b6: an action is longer, hold or shorter by one level (MOVES)
         self.clock = ec.EventClock(**event_clock) if event_clock is not None else None     # v5b6: decisions at events
         if self.clock:
@@ -791,7 +865,8 @@ class CavEnv(ZoneEnv):
         self.rule = None
         if base_rule:     # T1108: {"zones": [...]} makes the per-zone rule the base; any other dict is OwnState's, as in 3B
             self.rule = ZoneOwnState(base_rule["zones"]) if "zones" in base_rule else OwnState(**base_rule)
-        self.n_local = cav_sizes(lane_action, residual, speed_action, base_rule)[0]
+        self.inputs = inputs     # v5b6 G-B1
+        self.n_local = cav_sizes(lane_action, residual, speed_action, base_rule, inputs=inputs)[0]
         self.n_level = 3 if residual or move_action else len(self.headways)     # base_rule hands _apply absolute levels
         self._clear_cav()
 
@@ -805,6 +880,7 @@ class CavEnv(ZoneEnv):
         self.prev_acc = {}
         self.off_last = {}
         self.due_now, self.place_last = set(), {}
+        self.link_t0, self.n_xlast = {}, {}
         if self.clock:
             self.clock.reset()
 
@@ -1102,6 +1178,99 @@ class CavEnv(ZoneEnv):
     def _x_scale(self, e: str) -> float:
         return TRAIN_LEN[e] / ls.lane.getLength(e + "_0") if e in TRAIN_LEN else 1.0
 
+    def _q_now(self) -> float:
+        """The demand level now: the ramped profile's current step, else the episode's level."""
+        if not self.demand_ramp:
+            return self.q
+        t = self.sim.t
+        prof = ramp_profile(self.demand_ramp, self.warm, self.t_end)
+        return next((q for a, b, q in prof if a <= t < b), prof[-1][2])
+
+    def _sides(self, v: str, s: float) -> dict:
+        """The nearest car ahead and behind on each side within GAP_NORM: gap and its speed minus own speed. In getNeighbors' mode
+        bit 0 set is the right (libsumo Vehicle.cpp: dir -1) and bit 1 set the leaders."""
+        out = {}
+        for side, bit in (("right", 1), ("left", 0)):
+            for where, lead_bit in (("behind", 0), ("ahead", 2)):
+                d, w = min(((d, w) for w, d in ls.vehicle.getNeighbors(v, bit | lead_bit)), default=(None, None))
+                near = w is not None and d <= GAP_NORM
+                out[f"{side}_{where}_gap"] = d if near else None
+                out[f"{side}_{where}_dv"] = ls.vehicle.getSpeed(w) - s if near else None
+        return out
+
+    def _slowed(self, base: dict) -> list:
+        """(start, end, limit / plant limit) in built metres of each main road whose limit is now below the plant's."""
+        free = self.plant.get("limit", pt.FREE_LIMIT)
+        out = []
+        for e in MAIN_ROADS:
+            vmax = ls.lane.getMaxSpeed(f"{e}_{ls.edge.getLaneNumber(e) - 1}")
+            if vmax < free - 0.01:
+                out.append((base[e], base[e] + ls.lane.getLength(f"{e}_0"), vmax / free))
+        return out
+
+    def _n_rows(self, ids: list, glob: list) -> list:
+        """G-B1: the actor rows of option `inputs`, in the order of INPUTS[inputs]. Positions are built metres from the 3a start, so
+        x_remap does not change them; this pass writes only link_t0 and n_xlast."""
+        t, base, priv = self.sim.t, self._x_base(), self.inputs == "priv"
+        merges = [(a, base[a[:-2]], base[a[:-2]] + ls.lane.getLength(a)) for a in ACCEL_LANES]
+        main = []
+        for w in ls.vehicle.getIDList():
+            e = ls.vehicle.getRoadID(w)
+            if e in base and e not in RAMP_ROADS and ls.vehicle.getLaneID(w) not in ACCEL_LANES:
+                main.append((base[e] + ls.vehicle.getLanePosition(w), ls.vehicle.getSpeed(w)))
+        main.sort()
+        xs = [m[0] for m in main]
+        cum = np.concatenate([[0.0], np.cumsum([m[1] for m in main])])
+
+        def ahead(x: float, a: float, b: float) -> float | None:
+            i, j = bisect.bisect_right(xs, x + a), bisect.bisect_right(xs, x + b)
+            return (cum[j] - cum[i]) / (j - i) if j > i else None
+
+        cars = {a: [(ls.vehicle.getSpeed(w), ls.vehicle.getWaitingTime(w)) for w in ls.lane.getLastStepVehicleIDs(a)] for a in ACCEL_LANES}
+        if priv:
+            slowed, q_now = self._slowed(base), self._q_now()
+            rs = self.plant.get("ramp_shares") or (None, None)
+        top, spec, rows = len(self.headways) - 1, INPUTS[self.inputs], []
+        for v in ids:
+            e = ls.vehicle.getRoadID(v)
+            if e in base:
+                self.n_xlast[v] = base[e] + ls.vehicle.getLanePosition(v)
+            x = self.n_xlast.get(v, 0.0)     # inside a junction a car keeps its last place
+            s = ls.vehicle.getSpeed(v)
+            lead, fol = ls.vehicle.getLeader(v, GAP_NORM), ls.vehicle.getFollower(v, GAP_NORM)
+            ld = lead[0] if lead and lead[0] else None
+            fw = fol[0] if fol and fol[0] else None
+            l2 = ls.vehicle.getLeader(ld, GAP_NORM) if ld in self.alks_all else None     # an automated leader relays its own leader
+            ld2 = l2[0] if l2 and l2[0] else None
+            on = v in self.on
+            if on:
+                self.link_t0.setdefault(v, t)
+            else:
+                self.link_t0.pop(v, None)
+            nxt = next((m for m in merges if m[2] > x), None)
+            acc = cars[nxt[0]] if nxt else []
+            raw = {"speed": s, "accel": ls.vehicle.getAcceleration(v), "gap_cmd": self.lvl.get(v, 0) / top,
+                   "gap_applied": self.v2v_cur.get(v, ALKS_TAU0), "since_move": t - self.moved[v] if v in self.moved else None,
+                   "link": float(on), "link_age": t - self.link_t0[v] if on else None, "lane": ls.vehicle.getLaneIndex(v),
+                   "on_ramp": float(e in RAMP_ROADS or (v in self.ramp and ls.vehicle.getLaneID(v) in ACCEL_LANES)),
+                   "lead_gap": max(lead[1], 0.0) if ld else None, "lead_tgap": max(lead[1], 0.0) / max(s, 0.1) if ld else None,
+                   "lead_closing": s - ls.vehicle.getSpeed(ld) if ld else None, "lead_alks": float(ld in self.alks_all),
+                   "lead2_relayed": float(ld2 is not None), "lead2_speed": ls.vehicle.getSpeed(ld2) if ld2 else None,
+                   "fol_gap": max(fol[1], 0.0) if fw else None, "fol_closing": ls.vehicle.getSpeed(fw) - s if fw else None,
+                   "fol_alks": float(fw in self.alks_all), **self._sides(v, s),
+                   "merge_to_start": nxt[1] - x if nxt else None, "merge_to_end": nxt[2] - x if nxt else None,
+                   "merge_len": nxt[2] - nxt[1] if nxt else None, "v_200": ahead(x, 0.0, 200.0), "v_400": ahead(x, 200.0, 400.0),
+                   "v_800": ahead(x, 400.0, 800.0), "accel_n": len(acc), "accel_v": sum(c[0] for c in acc) / len(acc) if acc else None}
+            if priv:
+                stand = [wt for sp, wt in acc if sp < STAND_V]
+                sl = next((z for z in slowed if z[1] > x), None)
+                raw |= {"stand_n": len(stand), "stand_wait": max(stand, default=0.0), "share": self.share, "q": q_now,
+                        "ramp1": rs[0], "ramp2": rs[1],
+                        "slow_dist": max(sl[0] - x, 0.0) if sl else None, "slow_ratio": sl[2] if sl else None,
+                        **{f"g{i}": g for i, g in enumerate(glob)}}
+            rows.append(scale_inputs(raw, spec))
+        return rows
+
     def _obs(self) -> tuple:
         self.l3a = ls.lane.getLength("3a_0")
         x_top = 3.3 if self.plant.get("fix_x") else 3.0
@@ -1135,6 +1304,8 @@ class CavEnv(ZoneEnv):
                     self.place_last[v] = ec.place(road, to_end, self.clock.approach_m, tuple(a[:-2] for a in accel))
                 states.append(self.clock.state(v in self.on, lead[0] if has_lead else None, s - ls.vehicle.getSpeed(lead[0]) if has_lead else 0.0,
                                                max(lead[1], 0.0) / max(s, 0.1) if has_lead else 0.0, self.place_last.get(v, ec.FAR)))
+            if self.inputs:     # its rows come after glob; _x above still ran, so xlast is as without the option
+                continue
             rows.append([np.clip(x / 1000.0, -3.5, x_top), np.clip(x / 300.0, -1.0, 1.0), float(on_ramp), ls.vehicle.getLaneIndex(v) / 3.0,
                          s / fl.LIMIT,
                          min(max(lead[1], 0.0) / GAP_NORM, 1.0) if has_lead else 1.0,
@@ -1165,6 +1336,8 @@ class CavEnv(ZoneEnv):
                                                               min(len(ls.simulation.getPendingVehicles()) / 500.0, 1.0),
                                                               min(self.sim.t / self.t_end, 1.0),
                                                               getattr(self, "flow_ema", 0.0) / (self.q / 3600.0) / 1.5]
+        if self.inputs:
+            rows = self._n_rows(ids, glob)
         if not self.base_rule:
             return ids, np.array(rows, dtype=np.float32).reshape(-1, self.n_local), np.array(glob, dtype=np.float32), due
         lo = np.array(rows, dtype=np.float32).reshape(-1, CAV_LOCAL)     # the rule reads exactly what its own arm reads
@@ -1174,6 +1347,8 @@ class CavEnv(ZoneEnv):
         return ids, lo, np.array(glob, dtype=np.float32), due
 
     def step(self, action: dict):
+        if self.q_follow:     # v5b6 G-B2: the reference, the flow term and the critic read the profile's level of this step
+            self.q = self._q_now()
         before = self.ids
         if self.base_rule:
             action = self._residual(action)

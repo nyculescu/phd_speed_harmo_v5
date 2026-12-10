@@ -102,11 +102,12 @@ def equal_delay(rows: dict, dropped: set) -> dict:
     return {"kept": ks, "effects": eff, "worse": sorted(a for a, x in eff.items() if worse(x))}
 
 
-def o1l(rows: dict, dropped: set) -> dict:
-    """§5.3: §6.2's statistics on T for each grid rule; the pick by the gate's lines, the loss as fallback."""
+def o1l(rows: dict, dropped: set, arms: list = GRID) -> dict:
+    """§5.3: §6.2's statistics on T for each grid rule; the pick by the gate's lines, the loss as fallback. G1's P-R grid uses the
+    same rule with its own arms (v5b6_g1.md §2.2)."""
     import search2
     out = {}
-    for a in GRID:
+    for a in arms:
         cells, A, R = {}, {}, {}
         for c in s2.TUNE:
             ce = c["id"]
