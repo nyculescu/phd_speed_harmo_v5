@@ -1,0 +1,8 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/semantics__sem4.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+(1.25, 98.75) X1 T1 True [3.46, 1.15, 5.32] | T2 tuned 5 won True blocked [{}, {}, {}, {}, {}]
+(1.25, 98.75) X2 T1 True [3.36, 0.96, 4.84] | T2 tuned 5 won True blocked [{}, {}, {}, {}, {}]
+(0.625, 99.375) X1 T1 True [3.46, 1.06, 5.36] | T2 tuned 5 won True blocked [{}, {}, {}, {}, {}]
+(0.625, 99.375) X2 T1 True [3.36, 0.79, 5.05] | T2 tuned 5 won True blocked [{}, {}, {}, {}, {}]

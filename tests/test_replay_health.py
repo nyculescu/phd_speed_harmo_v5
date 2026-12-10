@@ -85,7 +85,9 @@ def test_equal_rows_in_another_key_order_do_not_differ(rh):
     new = dict(reversed(list(copy.deepcopy(old).items())))
     new["cfg"] = dict(reversed(list(new["cfg"].items())))
     assert list(new) != list(old) and rh.differences(new, old) == []
-    assert rh.differences(new | {"health": health()}, old) == [] # the one field a fresh row may add
+    assert rh.differences(new | {"health": health()}, old) == [] # a fresh row may add its health
+    assert rh.differences(new | {"b445": 3.0, "alks_b455_step": 0.5}, old) == [] # and the wide braking counters
+    assert rh.differences(new | {"b446": 3.0}, old) != [] # but no other key
     assert rh.differences(dict(new, ramp=(1.0, 2.0)), dict(old, ramp=[1.0, 2.0])) == [] # a fresh row is read after its JSON round trip
 
 

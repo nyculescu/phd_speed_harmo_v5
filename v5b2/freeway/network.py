@@ -6,9 +6,11 @@ acceleration lane, which ends); 3 3,800-5,000 (3 lanes); drop at 5,000 (the left
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
@@ -48,6 +50,16 @@ R2_NODES = {"e2": (5300.0, 0.0), "b": (6300.0, 0.0), "x": (6800.0, 0.0), "r02": 
 ROUTES2 = {"main": "1 2 3a 3 4a 4 5", "ramp": "r rj 3a 3 4a 4 5", "ramp2": "r2 rj2 4a 4 5"}
 
 
+@functools.cache
+def netconvert_version() -> str:
+    """The version netconvert reports; part of every cache key, so a network built by another netconvert is rebuilt."""
+    r = subprocess.run([NETCONVERT_BIN, "--version"], env=clean_sumo_env(), capture_output=True, text=True)
+    m = re.search(r"netconvert (?:Version )?v?(\S+)", r.stdout)
+    if r.returncode != 0 or m is None:
+        raise RuntimeError(f"netconvert --version gave no version (exit {r.returncode}): {(r.stdout + r.stderr)[-500:]}")
+    return m.group(1)
+
+
 def routes_of(name: str, ramp_shares: tuple | None = None) -> dict:
     """route id -> (edges, share of vehicles, entry lanes). ramp_shares (r2m3 only, plant c4): the share of all vehicles on
     ramp 1 and on ramp 2; the mainline takes the rest, so the total demand does not change."""
@@ -76,7 +88,7 @@ def build(speed: float, name: str = NAME, accel_len: float = 300.0, accel2_len: 
         nodes = [(n, *r2.get(n, (x, y))) for n, x, y in nodes] + [(n, *r2[n]) for n in ("e2", "r02", "rm2")]
     elif accel2_len != 300.0:
         raise ValueError("accel2_len needs the r2m3 network")
-    spec = {"v": 1, "name": name, "nodes": nodes, "edges": edges, "loops": loops, "speed": speed}
+    spec = {"v": 1, "name": name, "nodes": nodes, "edges": edges, "loops": loops, "speed": speed, "netconvert": netconvert_version()}
     h = hashlib.sha1(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:10]
     d = NET_CACHE / f"{name}_{h}"
     if (d / "net.xml").exists() and (d / "add.xml").exists():
@@ -151,7 +163,7 @@ STRAIGHT_LOOPS = {"dn": 300.0, "upq": -500.0}
 def build_straight(name: str, speed: float) -> Path:
     n = STRAIGHT[name]
     spec = {"v": 1, "name": name, "lanes": n, "len": STRAIGHT_LEN, "crash": STRAIGHT_CRASH, "loops": STRAIGHT_LOOPS,
-            "speed": speed}
+            "speed": speed, "netconvert": netconvert_version()}
     h = hashlib.sha1(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:10]
     d = NET_CACHE / f"{name}_{h}"
     if (d / "net.xml").exists() and (d / "add.xml").exists():

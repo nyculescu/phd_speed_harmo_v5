@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from collapse import need_json_logs
 from common import ENVS, FIRST_WORKER, LEARNERS, LEVELS, PER_WORKER, SEED0, UPDATES
 from v5b2.freeway import disturbances as pt
 
@@ -46,7 +47,7 @@ def check(d: Path) -> list:
             for k in ("r", "entropy", "value_loss", "kl", "clipfrac", "ev", "n", "scale", "wall"):
                 if not finite(x.get(k)):
                     bad.append(f"C{i} u{x['u']}: {k} missing or not finite")
-        # environment k starts at episode k of its worker's block (c_train: n_ep0 = k); the pilot takes the first
+        # environment k starts at episode k of its worker's block (train_per_cav: n_ep0 = k); the pilot takes the first
         workers = [(FIRST_WORKER + i * ENVS + k, k) for k in range(ENVS)]
         want = {SEED0 + w * PER_WORKER + k + n for w, k in workers for n in range(1, UPDATES + 1)}
         pilot = {SEED0 + w * PER_WORKER + k for w, k in workers}
@@ -121,6 +122,7 @@ def series(d: Path) -> dict:
 
 if __name__ == "__main__":
     d, out = Path(sys.argv[1]), Path(sys.argv[2])
+    need_json_logs(d)
     bad = check(d)
     print("checks:", "all pass" if not bad else bad[:20], flush=True)
     if bad:

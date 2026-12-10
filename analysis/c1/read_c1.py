@@ -567,6 +567,7 @@ def check_b(T: dict, seeds: list) -> dict:
             sat = g(sh) - g("S")
             r["saturation"][a] = {"mean_excess": float(np.mean(sat)),
                                   "null_rate": flip_null(sat - np.mean(sat), lambda x: float(np.mean(x)) > B_SAT_VEH)}
+        # Teleporting is off on this plant, so the teleports half is always 0 and only the stuck half can fail.
         bad = sum(int(T[(sh, a)][s]["stuck"] > 0 or T[(sh, a)][s]["teleports"] > 0) for a in ("nc", "p333") for s in seeds)
         r["stuck_or_teleport_runs"] = bad
         d = diffs(col(T, sh, "p333", seeds, "all_delay"), col(T, sh, "nc", seeds, "all_delay"))

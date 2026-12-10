@@ -162,7 +162,8 @@ def pack_key(k: str, v, on: dict) -> bool:
 
 
 def differences(new: dict, old: dict, pack: dict | None = None) -> list:
-    """(key or path, stored, fresh) for every key of either row whose value differs; `health` in the fresh row alone is no difference.
+    """(key or path, stored, fresh) for every key of either row whose value differs; `health` and the wide braking counters
+    (evaluate.WIDE_BRAKE, added after the benchmark) in the fresh row alone are no difference.
     With `pack` (see instruments) a fresh row may also add the keys of the instruments that are on, and its cfg must hold their
     switches: `measure` equal to the folder the tool set, `trace_over` true."""
     new = json.loads(json.dumps(new))
@@ -173,7 +174,9 @@ def differences(new: dict, old: dict, pack: dict | None = None) -> list:
                 got = new["cfg"].pop(k, "<absent>")
                 if type(got) is not type(want) or got != want:
                     out.append((f"cfg.{k}", f"<the tool set {json.dumps(want)}>", got))
-    for k in list(old) + [k for k in new if k not in old and k != "health" and not pack_key(k, new[k], on)]:
+    from v5b2.freeway.evaluate import WIDE_BRAKE
+    fresh_only = {"health", *WIDE_BRAKE}
+    for k in list(old) + [k for k in new if k not in old and k not in fresh_only and not pack_key(k, new[k], on)]:
         if k not in new:
             out.append((k, old[k], "<absent>"))
         elif k not in old:

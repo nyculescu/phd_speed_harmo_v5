@@ -1,0 +1,1728 @@
+{
+ "part": "d9",
+ "label": "post hoc, audit 2026-11-26",
+ "studies": {
+  "conf3": {
+   "reproduction": {
+    "differs": {
+     "X1": [],
+     "X2": []
+    },
+    "ok": true,
+    "current_rule_differs_from_stored": {
+     "X1": [
+      "adaptation"
+     ],
+     "X2": []
+    }
+   },
+   "variants": {
+    "registered": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C4 mean": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.73
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 5,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 5,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C4 dom": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -0.88
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 2,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.58
+       },
+       "current": {
+        "tuned": 2,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.58
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C2a means": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C2b upper bound": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "D4 none": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "z33133",
+         "lr400_13_2",
+         "os0_10_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "z33133",
+         "lr400_13_2",
+         "os0_10_10",
+         "copy"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.42
+       },
+       "fields_differ": [
+        "counts",
+        "strongest",
+        "ttc_gain_on_strongest",
+        "blocked",
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.64
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10",
+         "copy"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.64
+       },
+       "fields_differ": [
+        "counts",
+        "blocked"
+       ]
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "D4 tune": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "z33133",
+         "lr400_13_2",
+         "os0_10_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "z33133",
+         "lr400_13_2",
+         "os0_10_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.64
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.64
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270101": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270102": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270103": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270104": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270105": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270106": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270107": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270108": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270109": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270110": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 B 5000": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 B 80000": {
+     "cells": {
+      "X1": {
+       "07cb891": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 3,
+        "tuned_won": false,
+        "counts": [
+         "p333"
+        ],
+        "copy_counts": false,
+        "share_closed": -1.61
+       },
+       "fields_differ": [
+        "adaptation"
+       ]
+      },
+      "X2": {
+       "07cb891": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "current": {
+        "tuned": 4,
+        "tuned_won": true,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": null
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    }
+   },
+   "changed_by_rule_under": {}
+  },
+  "conf3b": {
+   "reproduction": {
+    "differs": {
+     "X2": []
+    },
+    "ok": true,
+    "current_rule_differs_from_stored": {
+     "X2": []
+    }
+   },
+   "variants": {
+    "registered": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C4 mean": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 2,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.32
+       },
+       "current": {
+        "tuned": 2,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.32
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C4 dom": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 3.41
+       },
+       "current": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "lr1000_16_2",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 3.41
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C2a means": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C2b upper bound": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "D4 none": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.66
+       },
+       "current": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10",
+         "copy"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.55
+       },
+       "fields_differ": [
+        "counts",
+        "strongest",
+        "ttc_gain_on_strongest",
+        "adaptation"
+       ]
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "D4 tune": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.66
+       },
+       "current": {
+        "tuned": 0,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "r4a1",
+         "lr1000_16_2",
+         "a4400_10_1",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 1.66
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270101": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270102": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270103": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270104": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270105": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270106": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270107": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270108": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270109": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 seed 20270110": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 B 5000": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    },
+    "C5 B 80000": {
+     "cells": {
+      "X2": {
+       "07cb891": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "current": {
+        "tuned": 1,
+        "tuned_won": false,
+        "counts": [
+         "p333",
+         "os1_15_10"
+        ],
+        "copy_counts": false,
+        "share_closed": 2.94
+       },
+       "fields_differ": []
+      }
+     },
+     "verdict_changed_by_rule": [],
+     "07cb891_equals_wave1": true
+    }
+   },
+   "changed_by_rule_under": {},
+   "pooled_40_report_only": {
+    "07cb891": {
+     "tuned": 4,
+     "tuned_won": true,
+     "counts": [
+      "p333",
+      "lr1000_16_2",
+      "os1_15_10"
+     ],
+     "copy_counts": false,
+     "share_closed": 5.49
+    },
+    "current": {
+     "tuned": 4,
+     "tuned_won": true,
+     "counts": [
+      "p333",
+      "lr1000_16_2",
+      "os1_15_10"
+     ],
+     "copy_counts": false,
+     "share_closed": 5.49
+    },
+    "fields_differ": []
+   }
+  }
+ },
+ "reproduction": {
+  "ok": true
+ }
+}

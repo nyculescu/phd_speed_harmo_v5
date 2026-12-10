@@ -4,7 +4,7 @@ usage: check2.py identity|rows|replay|smoke|picks OUT RUN_COMMIT [WORKERS]
   rows:     checks1.py rows inside r2/eval's and every candidate's frozen snapshot (round 1's T3 rows); run again for T3 on this machine
   replay:   decide2 reproduces round 1's T1 and T2 for v3w, and gives res and attr harmed against v3w on round 1's validation rows
   smoke:    smoke2.py inside each snapshot that serves an arm kind (sw, 3E, tail on r2/eval; ahead and 1B on their own)
-  picks:    each 3E-X pick, re-run through the plant_sweep key, reproduces its stored final rows on 3 tuning seeds (8 slim keys)"""
+  picks:    each 3E-X pick, re-run through evaluate's zone_own_state key, reproduces its stored final rows on 3 tuning seeds (8 slim keys)"""
 import gzip
 import inspect
 import json
@@ -15,27 +15,30 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from common2e import (GIT, R1_SUMS, E3T, OPPONENTS, PY, Q, R1, RULE, RUNS, SEEDS_SMOKE, TRAINED, AHEAD_INPUTS, cand_cfg, freeze, policy, pt_cfg, rule_cfg,
+from common2e import (R1_SUMS, E3T, OPPONENTS, PY, Q, R1, RULE, RUNS, SEEDS_SMOKE, TRAINED, AHEAD_INPUTS, cand_cfg, freeze, policy, pt_cfg, rule_cfg,
                       sw_cfg, tail_cfg, zone_cfg)
 import decide2 as dc
+from common1 import healthy
 
 HERE = Path(__file__).resolve().parent
 SKIP = {"name", "cfg"}
 R1OUT = RUNS / "round1_remote/out"
 E3DIR = RUNS / "round2_remote/cma3e"
 E3KEYS = ("all_delay", "ttc_net", "collisions", "passed", "teleports", "alks_b45_step", "alks_full_events", "finished_pct")
+# 3E's own cma2.py, a tracked byte copy of d2d0d04:docs/research/round2/cma2.py: that commit is not an ancestor of this branch.
+E3_OLD = HERE.parent / "data/commits/d2d0d04/docs/research/round2/cma2.py"
 
 
 def run1(a):
     from v5b2.freeway import evaluate as ps
-    return ps.run_one(a)
+    return healthy(ps.run_one(a))
 
 
 def run_swap(a):
     """3E's old worker route: the own_state key with the per-zone class swapped in (cma2.py at d2d0d04, run_cfg)."""
     from v5b2.freeway import environments as be, evaluate as ps
     be.OwnState = be.ZoneOwnState
-    return ps.run_one(a)
+    return healthy(ps.run_one(a))
 
 
 def diff(new: dict, old: dict, keys=None) -> list:
@@ -60,6 +63,15 @@ def report(results: list) -> int:
     return 1 if bad else 0
 
 
+def e3_class_unchanged() -> bool:
+    """ZoneOwnState's methods here against 3E's own class, after the two renames of the move."""
+    from v5b2.freeway import environments as be
+    old_src = E3_OLD.read_text()
+    body = lambda s: s[s.index("    def __init__(self, zones: list):"):].split("\n\n\n")[0]
+    new_body = body(inspect.getsource(be.ZoneOwnState)).replace("zone_of_3e(", "zone_of(").replace("(100.0 / 3.6)", "LIMIT")
+    return body(old_src[old_src.index("class ZoneOwnState"):]).strip() == new_body.strip()
+
+
 def identity(out: Path, w: int) -> int:
     out.mkdir(parents=True, exist_ok=True)
     rd = str(out / "rd")
@@ -68,12 +80,7 @@ def identity(out: Path, w: int) -> int:
     want = dict(reversed(x.split()) for x in R1_SUMS.read_text().splitlines())
     got = {n: hashlib.sha256((R1 / n).read_bytes()).hexdigest() for n in want}
     res.append(("baseline-v4 store matches its SHA256SUMS", got == want and len(want) == 45, f"{len(want)} files"))
-    old_src = subprocess.run(["git", "-C", GIT, "show", "d2d0d04:analysis/round2/cma2.py"], capture_output=True,
-                             text=True, check=True).stdout
-    from v5b2.freeway import environments as be
-    body = lambda s: s[s.index("    def __init__(self, zones: list):"):].split("\n\n\n")[0]
-    new_body = body(inspect.getsource(be.ZoneOwnState)).replace("zone_of_3e(", "zone_of(").replace("(100.0 / 3.6)", "LIMIT")
-    res.append(("3E class moved unchanged", body(old_src[old_src.index("class ZoneOwnState"):]).strip() == new_body.strip(), "method bodies"))
+    res.append(("3E class moved unchanged", e3_class_unchanged(), "method bodies"))
     import cma2
     jobs = [(n, cma2.cfg_for(c, "T"), q, s, rd) for n, c in (("g032i20", cma2.zone_ctrl(E3T)), ("ref", OPPONENTS["ctrl"][RULE]))
             for q in (4500.0, 6000.0) for s in (7_440_700, 7_440_701, 7_440_702)]

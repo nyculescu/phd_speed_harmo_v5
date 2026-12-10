@@ -8,7 +8,7 @@ Usage: python -m v5b2.freeway.train_merge_coordinator smoke --out DIR
        python -m v5b2.freeway.train_merge_coordinator v2v --out DIR [--seeds 20] [--workers 27]
        python -m v5b2.freeway.train_merge_coordinator zones --out DIR [--seeds 20] [--workers 27]
        python -m v5b2.freeway.train_merge_coordinator matrix --out DIR --spec FILE [--workers 9]     (per-seed rows, resumes)
-       --cfg 2 or 3 on train, eval or sweep selects a later agent (CFG)
+       --cfg 2 or 3 on train, eval or sweep selects a later agent (CFG); 4 and 5 are evaluation environments and cannot be trained
 Validation and evaluation here are exploratory: a claim needs its own pre-registered evaluation on fresh seeds (V263).
 """
 from __future__ import annotations
@@ -41,6 +41,7 @@ CFG = {1: {"env": {}, "nep0": 0, "first_val": 0, "steps": N_STEPS_TOTAL, "gamma"
        # V302: as 7, with C's shared reward, so B and C differ only in the actuator.
        8: {"env": {"zones": True, "decision": 10.0, "alks_asl": 0.5, "w_change": 0.1, "ref_delay": True, "shared_reward": True}, "nep0": 0, "steps": 304,
            "gamma": 0.95, "norm": True, "levels": (4090.0, 4600.0, 5300.0), "seeds": list(range(7_419_650, 7_419_670))}}
+TRAIN_KEYS = ("nep0", "steps", "gamma", "norm")
 HEADWAYS = (1.2, 1.0, 0.8)
 HEADWAY_LEVELS = (4090.0, 4300.0, 4600.0, 5300.0)
 V2V_ASLS = (None, 0.5)
@@ -55,25 +56,39 @@ def make_env(worker: int, run_dir: str, share: float, levels: tuple, kw: dict):
     return _f
 
 
+def train_cfg(cfg: int) -> dict:
+    """The configuration to train with. 4 and 5 only define the environments of the headway and v2v evaluations (audit 2026-11-26, E7)."""
+    if cfg not in CFG:
+        raise ValueError(f"CFG[{cfg}] is not defined: {sorted(CFG)}")
+    lacks = [k for k in TRAIN_KEYS if k not in CFG[cfg]]
+    if lacks:
+        raise ValueError(f"CFG[{cfg}] only defines an evaluation environment (it lacks {lacks}): train with one of {[k for k in CFG if all(x in CFG[k] for x in TRAIN_KEYS)]}")
+    return CFG[cfg]
+
+
 def train(out: Path, learner: int, updates: int, n_envs: int, share: float, levels: tuple, stem: str = "", cfg: int = 1) -> Path:
+    c = train_cfg(cfg)
     import torch
     from stable_baselines3 import PPO
     from stable_baselines3.common.callbacks import BaseCallback
     from stable_baselines3.common.vec_env import SubprocVecEnv, VecMonitor, VecNormalize
+    from v5b2.freeway.train_per_cav import provenance
     torch.set_num_threads(1)
-    out.mkdir(parents=True, exist_ok=True)
     name = f"L{learner}{stem}"
     workers = [learner * n_envs + i for i in range(n_envs)]
     if max(workers) > 23:
         raise ValueError("worker ids above 23 leave the training seeds")
-    c = CFG[cfg]
+    n_steps = c["steps"] // n_envs
+    total = n_steps * n_envs
+    record = {"learner": learner, "updates": updates, "n_envs": n_envs, "n_steps": n_steps, "share": share, "levels": levels, "workers": workers,
+              "seed": 20261102 + learner, "cfg": cfg, "prov": provenance()}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}_config.json").write_text(json.dumps({**record, "finished": False})) # before the first step: a run that stops early still says what it was
     kw = {**c["env"], "n_ep0": c["nep0"]}
     env = VecMonitor(SubprocVecEnv([make_env(w, str(out / "rd"), share, levels, kw) for w in workers], start_method="spawn"))
     gamma = c["gamma"]
     if c["norm"]:
         env = VecNormalize(env, norm_obs=False, norm_reward=True, gamma=gamma)
-    n_steps = c["steps"] // n_envs
-    total = n_steps * n_envs
     model = PPO("MlpPolicy", env, n_steps=n_steps, batch_size=total // 4, n_epochs=10, learning_rate=3e-4, gamma=gamma,
                 gae_lambda=0.95, ent_coef=0.01, clip_range=0.2, device="cpu", seed=20261102 + learner, verbose=0)
     log = (out / f"{name}_episodes.jsonl").open("a")
@@ -95,9 +110,7 @@ def train(out: Path, learner: int, updates: int, n_envs: int, share: float, leve
     model.learn(total_timesteps=updates * n_steps * n_envs, callback=Cb(), progress_bar=False)
     f = out / f"{name}_final"
     model.save(f)
-    (out / f"{name}_config.json").write_text(json.dumps({"learner": learner, "updates": updates, "n_envs": n_envs,
-                                                         "n_steps": n_steps, "share": share, "levels": levels,
-                                                         "workers": workers, "seed": 20261102 + learner}))
+    (out / f"{name}_config.json").write_text(json.dumps({**record, "finished": True}))
     env.close()
     log.close()
     return f
@@ -253,7 +266,7 @@ def main(argv: list) -> int:
         print("smoke:", "ok" if not bad else bad, flush=True)
         return 1 if bad else 0
     if a.phase == "train":
-        print("model:", train(out, a.learner, a.updates, a.n_envs, SHARE, CFG[a.cfg].get("levels", LEVELS), cfg=a.cfg), flush=True)
+        print("model:", train(out, a.learner, a.updates, a.n_envs, SHARE, train_cfg(a.cfg).get("levels", LEVELS), cfg=a.cfg), flush=True)
         return 0
     if a.phase == "matrix":
         out.mkdir(parents=True, exist_ok=True)

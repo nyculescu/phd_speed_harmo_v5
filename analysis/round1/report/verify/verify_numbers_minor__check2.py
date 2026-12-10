@@ -5,7 +5,7 @@ T = load(f"{OUT}/test/test.jsonl")
 Q = 5300.0
 for i in range(5):
     print("X2 d%d vs p333 delay (point, 98.75 CI)" % i, eff(T[("X2|d%d" % i, Q)], T[("X2|p333", Q)], "all_delay", pct=(1.25, 98.75)))
-opp = json.load(open("/srv/shared/Workspace/phd/phd_speed_harmo_v5b1/docs/local/research/baseline_v3/opponents.json"))
+opp = json.load(open("/srv/shared/Workspace/phd/phd_speed_harmo_v5b1/analysis/data/research/baseline_v3/opponents.json"))
 print("opponents.json keys", list(opp.keys()), "ctrl n", len(opp["ctrl"]), sorted(opp["ctrl"]))
 rows = list(csv.DictReader(open("/srv/shared/Workspace/phd/phd_speed_harmo_v5b1/analysis/round1/report/test_table.csv")))
 for c in ("X1", "X2"):

@@ -14,6 +14,12 @@ step() { say "start $1"; shift; "$@" 2>&1 | grep -av '^Warning' >> "$D/chain.log
 watchdog() { while sleep 300; do [ -n "$(find "$D" -type f -mmin -30 -print -quit)" ] || say "STALLED: no file changed for 30 minutes"; done; }
 
 [ -f "$D/prerun_passed" ] || { say "STOPPED: the pre-run checks have not passed"; exit 4; }
+# The collapse check reads JSON-lines training logs, which the trainer wrote up to tag baseline-v3 and no longer writes (V394).
+for L in 0 1 2 3 4; do
+  [ -f "$T/C${L}_final.pt" ] && [ -f "$T/C${L}_updates.jsonl" ] && [ -f "$T/C${L}_episodes.jsonl" ] && continue
+  say "STOPPED: $T lacks learner $L's policy or its JSON-lines logs, and this trainer writes TensorBoard event files only (be01900, V394), which the collapse check cannot read: run the chain from tag baseline-v3 (c6ab487), or copy baseline-v3's train folder here to repeat the steps after training"
+  exit 5
+done
 say "code $(cat "$C/COMMIT")"
 watchdog & WD=$!
 trap 'kill $WD 2>/dev/null' EXIT

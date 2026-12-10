@@ -8,7 +8,8 @@
 #   remote.sh fetch TARGET RUN         copy v5b1_runs/RUN back to the laptop as v5b1_runs/RUN_remote
 #   remote.sh code TARGET REF          ship one more commit as code/<sha> (no toolchain build), e.g. a base commit to compare against
 # Every shipped snapshot carries COMMIT (the full sha) and MANIFEST (SHA-256 of every file), so code can prove its commit and that
-# nothing changed on the host. DATA_EXTRA="path ..." mirrors more run data at the laptop's paths.
+# nothing changed on the host: the acceptance checks and every job start verify it with manifest.py.
+# DATA_EXTRA="path ..." mirrors more run data at the laptop's paths.
 # The login user comes from the SSH command, else RUSER, else root.
 # REF=<branch or commit> deploys that ref instead of HEAD; CODE=<short sha> runs a job in that deployed snapshot instead of the latest.
 #   remote.sh launch NAME CMD          rent the cheapest fitting vast.ai offer (asks first), then up: the one command from nothing to running
@@ -68,7 +69,9 @@ run_job() {
   local name=${1:?NAME}; shift
   [ $# -gt 0 ] || { echo "no CMD given for job $name" >&2; exit 1; }
   # cd -P pins the job to the snapshot it started from, so a later deploy does not change its code.
-  printf '%s\n' "cd -P $P/code/${CODE:-current}" ". $P/phd_speed_harmo_v5b1_toolchain/env.sh" 'export PYTHONPATH=$PWD' "$*" |
+  # The job starts only if the snapshot still equals its MANIFEST; snapshots shipped before manifest.py existed are checked by sha256sum.
+  local verify='if [ -f toolchain/remote/manifest.py ]; then python toolchain/remote/manifest.py . || exit 1; else sha256sum -c --quiet MANIFEST || { echo "STOPPED: the code differs from its MANIFEST"; exit 1; }; fi'
+  printf '%s\n' "cd -P $P/code/${CODE:-current} || exit 1" ". $P/phd_speed_harmo_v5b1_toolchain/env.sh" 'export PYTHONPATH=$PWD' "$verify" "$*" |
     "${SSH[@]}" "cat > $P/v5b1_runs/jobs/$name.sh && tmux new -d -s $name 'bash $P/v5b1_runs/jobs/$name.sh > $P/v5b1_runs/jobs/$name.log 2>&1'"
   echo "started $name on $H; log at $P/v5b1_runs/jobs/$name.log"
 }

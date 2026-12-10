@@ -1,0 +1,191 @@
+[
+ {
+  "manifest": "conf3",
+  "file": "eval_primary.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_eval_primary.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "eval_map.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_eval_map.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "eval_map_x.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_eval_map_x.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "trace.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_trace.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "tune.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_tune.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "tune_copy.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_tune_copy.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "tune_nc.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_tune_nc.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "u250.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3_u250.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3b",
+  "file": "eval_x2.jsonl",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/rows/conf3b_eval_x2.jsonl.gz",
+  "kind": "gzip",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "decide3_table.csv",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/decide3_table.csv",
+  "kind": "blob",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "decide3_map.csv",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/decide3_map.csv",
+  "kind": "blob",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "opponents.json",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/opponents.json",
+  "kind": "blob",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "env.json",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/env.json",
+  "kind": "blob",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "conf3",
+  "file": "copy_rule.json",
+  "ref": "baseline-v3",
+  "tracked": "docs/research/baseline_v3/copy_rule.json",
+  "kind": "blob",
+  "commit": "c6ab487 2026-11-05T21:08:01-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "round1_remote",
+  "file": "out/test/test_result.json",
+  "ref": "v5b1-final^",
+  "tracked": "docs/research/round1/report/test_result.json",
+  "kind": "blob",
+  "commit": "047bfe6 2026-11-07T08:07:03-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "round1_remote",
+  "file": "out/val/validation.json",
+  "ref": "v5b1-final^",
+  "tracked": "docs/research/round1/report/validation.json",
+  "kind": "blob",
+  "commit": "047bfe6 2026-11-07T08:07:03-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "round2",
+  "file": "test_result.json",
+  "ref": "v5b1-final^",
+  "tracked": "docs/research/round2/report/test_result.json",
+  "kind": "blob",
+  "commit": "9dc94cf 2026-11-07T22:27:06-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "planb_s56_remote",
+  "file": "s6/s6_rows.jsonl",
+  "ref": "baseline-v5",
+  "tracked": "docs/research/baseline_v5/readings/read6_v1_inputs.sha256",
+  "kind": "hash list",
+  "commit": "64d8242 2026-11-10T16:38:12-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "planb_s56_remote",
+  "file": "jobs/read6_config.json",
+  "ref": "baseline-v5",
+  "tracked": "docs/research/baseline_v5/readings/read6_v1_inputs.sha256",
+  "kind": "hash list",
+  "commit": "64d8242 2026-11-10T16:38:12-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "planb_s56_remote",
+  "file": "s6/drops.json",
+  "ref": "baseline-v5",
+  "tracked": "docs/research/baseline_v5/readings/read6_v1_inputs.sha256",
+  "kind": "hash list",
+  "commit": "64d8242 2026-11-10T16:38:12-07:00",
+  "equal": true
+ },
+ {
+  "manifest": "planb_s34_remote",
+  "file": "s3a/repick.json",
+  "ref": "baseline-v5",
+  "tracked": "docs/research/baseline_v5/readings/read6_v23_inputs.sha256",
+  "kind": "hash list",
+  "commit": "64d8242 2026-11-10T16:38:12-07:00",
+  "equal": true
+ }
+]

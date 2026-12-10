@@ -1,0 +1,13 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_semantics_S1__s1_levels.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+finalists ['v3w'] m 2 bonferroni(m) (1.25, 98.75) coverage % 97.5
+pct (1.25, 98.75) coverage 97.5
+v3w X1 T1 delay [3.4624, 1.1537, 5.3223] ttc [4.1535, 0.8039, 8.2641] better True | T2 5 won True counts ['p333'] blocked [{}, {}, {}, {}, {}] | inc T2 2 [{'p333': ['delay', 'flow']}, {}, {}, {'p333': ['delay', 'flow']}, {'p333': ['delay']}]
+  matches stored: True True
+v3w X2 T1 delay [3.3565, 0.9571, 4.8423] ttc [0.8412, -5.0337, 5.8816] better True | T2 5 won True counts ['p333', 'os1_15_10'] blocked [{}, {}, {}, {}, {}] | inc T2 4 [{}, {}, {}, {'p333': ['delay']}, {}]
+  matches stored: True True
+pct (0.625, 99.375) coverage 98.75
+v3w X1 T1 delay [3.4624, 1.0637, 5.3592] ttc [4.1535, 0.6967, 8.8] better True | T2 5 won True counts ['p333'] blocked [{}, {}, {}, {}, {}] | inc T2 2 [{'p333': ['delay', 'flow']}, {}, {}, {'p333': ['delay', 'flow']}, {'p333': ['delay']}]
+v3w X2 T1 delay [3.3565, 0.7934, 5.048] ttc [0.8412, -5.234, 6.2755] better True | T2 5 won True counts ['p333', 'os1_15_10'] blocked [{}, {}, {}, {}, {}] | inc T2 4 [{}, {}, {}, {'p333': ['delay']}, {}]

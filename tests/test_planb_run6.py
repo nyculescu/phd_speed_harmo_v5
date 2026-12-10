@@ -63,6 +63,12 @@ def flaky(a: tuple) -> dict:
     return ok(a)
 
 
+def sick_one(a: tuple) -> dict:
+    """Every row carries health as run_one writes it; S|bad on seed 1 has a fatal code."""
+    fatal = ["H-R1"] if a[0] == "S|bad" and a[3] == 1 else []
+    return ok(a) | {"health": {"status": "FAIL" if fatal else "PASS", "fatal": fatal, "first_fail": [["H-R1", 600.0, "lost"]] if fatal else []}}
+
+
 def arms(n_extra: int = 4) -> dict:
     out = {"S|bad": {"ctrl": {}}}
     out |= {f"S|a{i}": {"ctrl": {"cav_rule": [i, i, i]}} for i in range(n_extra)}
@@ -156,3 +162,16 @@ def test_plan6_jobs_to_run6_rows_to_read6(tmp_path):
     assert set(res["cells"]) == {"SURGE", "TRUCK"} and all(c["n_seeds"] == 3 for c in res["cells"].values())
     assert "G4(ii)" in res["must_carry"] and res["must_carry"] == conf["must_carry"]     # the reading cannot lose the deviation
     assert set(res["S"]["map"]) == set(read6.expected(conf)["S"]) - set(pb.V3W) - {"nc"}
+
+
+def test_a_row_with_a_fatal_health_code_stops_the_run_and_is_neither_retried_nor_dropped(tmp_path):
+    """Wave 1, hand-off 42: run6, and c1, v505 and merge V&V through it, refuse an unusable run instead of storing it as a row."""
+    out = tmp_path / "sick"
+    with pytest.raises(SystemExit, match="1 run.* with a fatal health code, first S\\|bad 1"):
+        run6.execute(arms(), list(range(3)), out, 1, {"t": 1}, fn=sick_one, strict=False)
+    assert ("S|bad", 1) not in rows(out) and len(rows(out)) == 9 * 3 - 1
+    kept = pb.cma2.load(out / "s6_rows.jsonl.health_fail")
+    assert [(r["name"], r["seed"], r["health"]["fatal"]) for r in kept] == [("S|bad", 1, ["H-R1"])]
+    assert not (out / "attempts.json").exists() and not (out / "drops.json").exists() # no crash attempt was charged, no seed dropped
+    assert run6.execute(arms(), list(range(3)), out, 1, {"t": 1}, fn=ok, strict=False) == {} # a resume runs that job again
+    assert len(rows(out)) == 9 * 3

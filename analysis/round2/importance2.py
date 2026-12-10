@@ -29,6 +29,8 @@ def traced(a: tuple):
 
     ct.Greedy = Rec
     row = ps.run_one(a)
+    if bad := getattr(ps, "health_fatal", lambda r: [])(row): # a snapshot from before rows carried the runner's health has neither
+        raise RuntimeError(f"HEALTH FAIL {a[0]} {a[2]} {a[3]}: {bad}, first failures {row['health']['first_fail']}")
     return row, (np.concatenate(seen) if seen else np.zeros((0, 0), np.float32))
 
 

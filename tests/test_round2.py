@@ -205,3 +205,344 @@ def test_thesis_reading_v459():
     assert x["policies_met"] == 1                                   # a0 meets; a1 (12 % more TTC) and a2 (20 %) are harmed
     assert not p["delay_ok"] and not p["met"]                       # 5 % less delay is below the 10 % bar
     assert r["label"] == thesis2.LABEL
+
+
+def test_run_snippet_names_modules_that_exist():
+    """The snapshot runner is held in a string, so no import check sees it: what it imports and calls must exist in this tree."""
+    import ast
+    import importlib
+    import inspect
+    import common2e
+    tree = ast.parse(common2e.RUN_SNIPPET)
+    names = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            names |= {a.asname or a.name: importlib.import_module(a.name) for a in n.names}
+        elif isinstance(n, ast.ImportFrom):
+            mod = importlib.import_module(n.module)
+            names |= {a.asname or a.name: getattr(mod, a.name) if hasattr(mod, a.name) else importlib.import_module(f"{n.module}.{a.name}") for a in n.names}
+    assert names["ps"].__file__ == str(ROOT / common2e.RUN_MODULE)
+    used = {(n.value.id, n.attr) for n in ast.walk(tree) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in names}
+    assert ("ps", "matrix") in used and all(hasattr(names[m], a) for m, a in used), used
+    inspect.signature(names["ps"].matrix).bind({}, (5300.0,), [1], Path("rows.jsonl"), 1, "rd") # the call the snippet makes
+
+
+def snapshot(d: Path, module: str) -> Path:
+    """A stand-in for a frozen commit: its runner module records the call instead of simulating."""
+    f = d / module
+    f.parent.mkdir(parents=True)
+    for p in f.relative_to(d).parents:
+        if str(p) != ".":
+            (d / p / "__init__.py").write_text("")
+    f.write_text("import json\ndef matrix(arms, levels, seeds, out, workers, rd):\n"
+                 "    out.write_text(json.dumps({'arms': arms, 'levels': list(levels), 'seeds': seeds, 'workers': workers, 'rd': rd}) + '\\n')\n")
+    (d / "COMMIT").write_text("abc1234" + "0" * 33 + "\n")
+    return d
+
+
+def test_run_arms_runs_the_snippet_in_a_snapshot(tmp_path, monkeypatch):
+    import common2e
+    code = snapshot(tmp_path / "code_abc1234", common2e.RUN_MODULE)
+    monkeypatch.setattr(common2e, "has_run_module", lambda commit: True)
+    monkeypatch.setattr(common2e, "freeze", lambda commit, run_commit: code)
+    monkeypatch.setattr(common2e, "PY", sys.executable)
+    out = tmp_path / "out"
+    files = common2e.run_arms({"eval": {"X1|nc": {"geom": "r2m3"}}, "5f9f5d3": {}}, (5300.0,), range(3), out, 2, "abc1234", log=lambda s: None)
+    assert files == [out / "rows_abc1234.jsonl"]
+    assert json.loads(files[0].read_text()) == {"arms": {"X1|nc": {"geom": "r2m3"}}, "levels": [5300.0], "seeds": [0, 1, 2], "workers": 2, "rd": str(out / "rd")}
+
+
+def test_run_arms_refuses_a_snapshot_of_the_old_layout_before_any_run(tmp_path, monkeypatch):
+    """The trained candidates' branches hold v5b/fleet/plant_sweep.py: the stop names the commit whose runner can run them, and comes
+    before any snapshot is frozen under the run folder or anything is written."""
+    import common2e
+    frozen = []
+    monkeypatch.setattr(common2e, "has_run_module", lambda commit: commit == "abc1234")
+    monkeypatch.setattr(common2e, "freeze", lambda commit, run_commit: frozen.append(commit))
+    monkeypatch.setattr(common2e, "PY", sys.executable)
+    with pytest.raises(SystemExit) as e:
+        common2e.run_arms({"eval": {"X1|nc": {}}, "5f9f5d3": {"X1|b0u500": {}}}, (5300.0,), [1], tmp_path / "out", 1, "abc1234", log=lambda s: None)
+    assert str(e.value).startswith("5f9f5d3: ") and "6c49e7e" in str(e.value) and "abc1234" not in str(e.value)
+    assert frozen == [] and not (tmp_path / "out").exists()
+
+
+def test_run_arms_layout_check_reads_the_repository():
+    import subprocess
+    import common2e
+    if subprocess.run(["git", "-C", common2e.GIT, "rev-parse", "--git-dir"], capture_output=True).returncode != 0:
+        pytest.skip("the repository that holds the candidates' branches is not on this machine")
+    assert common2e.has_run_module("07cb891") and not common2e.has_run_module("5f9f5d3") and not common2e.has_run_module("0" * 40)
+
+
+E3_OWN = ROOT / "analysis/data/commits/d2d0d04/docs/research/round2/cma2.py"
+
+
+def test_3e_class_is_unchanged_against_the_tracked_copy_of_its_own_code():
+    """check2's identity no longer needs commit d2d0d04, which is not an ancestor of this branch."""
+    import inspect
+    import check2
+    assert check2.E3_OLD == E3_OWN and check2.e3_class_unchanged()
+    src = inspect.getsource(check2.identity)
+    assert "d2d0d04" not in src and '"git"' not in src
+
+
+def test_3e_class_check_sees_a_changed_method(monkeypatch):
+    import check2
+
+    class Changed(be.ZoneOwnState):
+        def __init__(self, zones: list):
+            self.th = None
+
+        def __call__(self, o: tuple) -> dict:
+            return {}
+
+    monkeypatch.setattr(be, "ZoneOwnState", Changed)
+    assert not check2.e3_class_unchanged()
+
+
+def test_3e_meta_records_the_tracked_copy_of_its_own_cma2(tmp_path):
+    """3E's stored meta.json and final.json carry no commit; their hash is that of cma2.py at d2d0d04, kept as a tracked copy."""
+    import hashlib
+    from types import SimpleNamespace
+    own = hashlib.sha256(E3_OWN.read_bytes()).hexdigest()
+    meta, fin = json.loads((E3 / "meta.json").read_text()), json.loads((E3 / "final.json").read_text())
+    assert meta["cma2_sha256"] == fin["code"]["cma2_sha256"] == own and meta["commit"] is None
+    assert cma2.code_id()["cma2_sha256"] != own # so this cma2.py must refuse to continue 3E's search, and say which file can
+    (tmp_path / "meta.json").write_text(json.dumps(meta))
+    with pytest.raises(SystemExit) as e:
+        cma2.final(SimpleNamespace(out=str(tmp_path), final=5, workers=1))
+    assert "cma2_sha256" in str(e.value) and own in str(e.value)
+
+
+def test_cma2_final_picks_on_the_tuning_seeds(tmp_path):
+    """E2: --final re-scores on the pool the search drew its windows from, not on separate validation seeds, and the text says so."""
+    from types import SimpleNamespace
+    seen = []
+
+    def fake(jobs, workers):
+        for name, cfg, q, seed, rd in jobs:
+            seen.append(seed)
+            lv = 15 if "zone_own_state" not in cfg["ctrl"] else sum(z["level"] for z in cfg["ctrl"]["zone_own_state"]["zones"])
+            yield (name, q, seed), {"q": q, "seed": seed, "ttc_net": 1000.0 - 5.0 * (15 - lv) + (seed % 7) * 0.1, "all_delay": 2.0e5, "collisions": 0.0, "passed": 3000.0,
+                                    "teleports": 0.0, "alks_b45_step": 0.0, "alks_full_events": 0.0, "finished_pct": 99.0}
+
+    a = SimpleNamespace(out=str(tmp_path), seeds="7440700-7440707", seeds_per_gen=4, levels="5300", cond="T", pop=4, gens=2, sigma=0.25, cma_seed=1, cap=2.0,
+                        w_delay=5.0, w_coll=5.0, ref=cma2.RULE, start=cma2.RULE, seed_block="7440700-7440739", shortlist="raw", admit_cap=None, workers=1)
+    cma2.search(a, jobs_runner=fake)
+    searched = set(seen)
+    seen.clear()
+    cma2.final(SimpleNamespace(out=str(tmp_path), final=2, workers=1), jobs_runner=fake)
+    assert set(seen) == set(cma2.ints(a.seeds)) and searched <= set(seen)
+    fin = json.loads((tmp_path / "final.json").read_text())
+    assert fin["seeds"] == a.seeds and fin["n_seeds"] == 8
+    text = (ROOT / "analysis/round2/cma2.py").read_text()
+    assert "the pick is made on validation seeds" not in text and "not made on separate\nvalidation seeds" in text
+
+
+# Modules that a shell one-liner imports and this tree lacks, with the reason.
+SHELL_MISSING = {("analysis/round2/chain2r.sh", "common2"): "common2.py exists only on the trained candidates' branches (5f9f5d3, 5c10e6f, e8107fc, 66fa146, 08786f1)"}
+
+
+SHELL_PY = (r"\$V?PY", "python3?", r'"\$1"') # the ways the scripts name the interpreter before -c
+
+
+def shell_python(text: str) -> list:
+    """The Python code of every python -c string of a shell script, as (line, code). Bash's escapes inside double quotes are undone,
+    and every shell expansion ($X, ${X}, $(...)) becomes [0], which is valid wherever the scripts place one."""
+    import re
+    out = []
+    for m in re.finditer(rf"(?:{'|'.join(SHELL_PY)}) -c ([\"'])", text):
+        i, code = m.end(), []
+        if m.group(1) == "'":
+            code.append(text[i:text.index("'", i)])
+        while m.group(1) == '"':
+            c = text[i]
+            if c == '"':
+                break
+            if c == "\\" and text[i + 1] in '$`"\\\n':
+                code.append("" if text[i + 1] == "\n" else text[i + 1])
+                i += 2
+            elif c == "$" and text[i + 1] in "({":
+                j, depth = i + 1, 0
+                while True:
+                    depth += {text[i + 1]: 1, ")" if text[i + 1] == "(" else "}": -1}.get(text[j], 0)
+                    j += 1
+                    if depth == 0:
+                        break
+                code.append("[0]")
+                i = j
+            elif x := re.match(r"\$(\w+|[#?@*$!])", text[i:]):
+                code.append("[0]")
+                i += len(x.group(0))
+            else:
+                code.append(c)
+                i += 1
+        out.append((text[:m.start()].count("\n") + 1, "".join(code)))
+    return out
+
+
+def top_names(f: Path) -> set:
+    """Names a Python file binds at module level, read from its source without importing it."""
+    import ast
+    names, todo = set(), list(ast.parse(f.read_text()).body)
+    while todo:
+        n = todo.pop()
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(n.name)
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            names |= {a.asname or a.name.split(".")[0] for a in n.names}
+        elif isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            for t in n.targets if isinstance(n, ast.Assign) else [n.target]:
+                names |= {x.id for x in ast.walk(t) if isinstance(x, ast.Name)}
+        elif isinstance(n, (ast.If, ast.Try, ast.With, ast.For)):
+            todo += [*n.body, *getattr(n, "orelse", []), *getattr(n, "finalbody", []), *(y for h in getattr(n, "handlers", []) for y in h.body)]
+    return names
+
+
+def shell_faults(rel: str, text: str) -> list:
+    """What a script's python -c strings get wrong: a syntax error, a module that is neither installed nor a file of this tree, or a
+    name that a tree module does not define."""
+    import ast
+    import importlib.util
+    sh = ROOT / rel
+    dirs = (sh.parent, ROOT / "analysis/round1", ROOT / "analysis/round2", ROOT / "analysis/conf3", ROOT)
+    faults = []
+    for line, code in shell_python(text):
+        try:
+            tree = ast.parse(code)
+        except SyntaxError as e:
+            faults.append((rel, line, f"syntax: {e.msg}"))
+            continue
+        mods = {}
+        for n in ast.walk(tree):
+            pairs = [(a.name, a.asname or a.name, None) for a in n.names] if isinstance(n, ast.Import) else \
+                [(n.module, None, a.name) for a in n.names] if isinstance(n, ast.ImportFrom) else []
+            for mod, bound, name in pairs:
+                if (rel, mod) in SHELL_MISSING:
+                    continue
+                path = mod.replace(".", "/")
+                f = next((d / p for d in dirs for p in (f"{path}.py", f"{path}/__init__.py") if (d / p).is_file()), None)
+                if f is None:
+                    if importlib.util.find_spec(mod) is None:
+                        faults.append((rel, line, f"no module {mod}"))
+                    continue
+                if name is not None and name not in top_names(f) and not (f.parent / path.split("/")[-1] / f"{name}.py").is_file():
+                    faults.append((rel, line, f"{mod} has no {name}"))
+                if bound is not None and "." not in mod:
+                    mods[bound] = f
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in mods and n.attr not in top_names(mods[n.value.id]):
+                faults.append((rel, line, f"{n.value.id} has no {n.attr}"))
+    return faults
+
+
+def test_shell_one_liners_parse_and_name_what_exists():
+    """Code held in the strings of the shell scripts: each python -c string parses, imports modules that exist, and uses only names its
+    modules of this tree define."""
+    seen, faults = 0, []
+    for sh in sorted((ROOT / "analysis").rglob("*.sh")) + sorted((ROOT / "toolchain").rglob("*.sh")):
+        text = sh.read_text()
+        seen += len(shell_python(text))
+        faults += shell_faults(sh.relative_to(ROOT).as_posix(), text)
+    assert seen > 40 and faults == []
+    planted = ('A=$($PY -c "import json, common1; print(json.dumps(common1.NO_SUCH_LEVELS))")\n'
+               'B=$($VPY -c "import nosuchmodule")\nC=$(python3 -c "from common2e import nothing_here")\n'
+               '$PY -c "import math; print(math.ceil($2/$W) + \\"x\\")"\n$PY -c "print((1)"\n"$1" -c \'import platform\'\n')
+    assert shell_faults("analysis/round1/chain1.sh", planted) == [("analysis/round1/chain1.sh", 1, "common1 has no NO_SUCH_LEVELS"),
+                                                                   ("analysis/round1/chain1.sh", 2, "no module nosuchmodule"),
+                                                                   ("analysis/round1/chain1.sh", 3, "common2e has no nothing_here"),
+                                                                   ("analysis/round1/chain1.sh", 5, "syntax: '(' was never closed")]
+    assert [c for _, c in shell_python(planted)][3:] == ['import math; print(math.ceil([0]/[0]) + "x")', "print((1)", "import platform"]
+
+
+def test_round_2_chain_stops_first_for_candidates_of_the_old_layout(monkeypatch):
+    """Round 2 evaluated each trained candidate from its own branch's snapshot. Those branches hold the layout before v5b2, so this
+    chain stops before its first step or write and names the commit that can repeat the evaluation."""
+    import subprocess
+    import common2e
+    lines = [x for x in (ROOT / "analysis/round2/chain2.sh").read_text().splitlines() if not x.lstrip().startswith("#")]
+    guard = [i for i, x in enumerate(lines) if "old_layout_candidates()" in x or (x.startswith('[ -z "$OLD" ]') and "6c49e7e" in x and "exit 6" in x)]
+    first = min(i for i, x in enumerate(lines) if x.startswith(("say ", "step ", "watchdog &", "search ")))
+    assert len(guard) == 2 and max(guard) < first
+    if subprocess.run(["git", "-C", common2e.GIT, "rev-parse", "--git-dir"], capture_output=True).returncode != 0:
+        pytest.skip("the repository that holds the candidates' branches is not on this machine")
+    assert common2e.old_layout_candidates() == sorted(common2e.TRAINED) # all five: 1b, 1d, 2b, ahead, rep
+    monkeypatch.setattr(common2e, "TRAINED", {"new": ("n", "07cb891", None), "old": ("o", "5f9f5d3", None), "gone": ("g", "0" * 40, None)})
+    assert common2e.old_layout_candidates() == ["gone", "old"]
+
+
+def run_row(fatal=None, **k):
+    """A row as run_one returns it; fatal adds the runner's health field with those FAIL codes."""
+    r = {"name": "X2|p333", "q": 5300.0, "seed": 7_440_200, "all_delay": 1e5, "ttc_net": 1500.0, "collisions": 0.0, "passed": 7000.0,
+         "teleports": 0.0, "alks_b45_step": 3.2, "alks_full_events": 1.0, "finished_pct": 98.0, **k}
+    return r | ({"health": {"status": "FAIL" if fatal else "OK", "fatal": list(fatal), "first_fail": [[c, 600.0, "planted"] for c in fatal]}}
+                if fatal is not None else {})
+
+
+def test_cma2_slim_reads_by_the_shared_rule():
+    """F6: slim read an absent or None value as 0.0. A first-hit counter that never fired is absent and reads 0; a None, or any other
+    absent key, stops the search. On a complete row the values are those of the old reading."""
+    r = run_row()
+    assert cma2.slim(r) == {"q": r["q"], "seed": r["seed"], **{k: float(r.get(k) or 0.0) for k in cma2.KEYS}}
+    assert cma2.slim({k: v for k, v in r.items() if k not in ("alks_b45_step", "alks_full_events")})["alks_full_events"] == 0.0
+    with pytest.raises(ValueError, match="all_delay is None"):
+        cma2.slim(r | {"all_delay": None})
+    with pytest.raises(ValueError, match="ttc_net is absent"):
+        cma2.slim({k: v for k, v in r.items() if k != "ttc_net"})
+
+
+def test_cma2_runs_stop_on_a_fatal_health_code(monkeypatch):
+    """F2: run_one records the runner's health in the row, and only matrix stopped on a fatal code. A search run stops too."""
+    from v5b2.freeway import evaluate as ps
+    a = ("X2|p333", {}, 5300.0, 7_440_200, "rd")
+    for fatal in (None, []):
+        monkeypatch.setattr(ps, "run_one", lambda a, f=fatal: run_row(f))
+        assert cma2.run_cfg(a)["all_delay"] == 1e5
+    monkeypatch.setattr(ps, "run_one", lambda a: run_row(["H-R1"]))
+    with pytest.raises(RuntimeError, match=r"HEALTH FAIL .*\['H-R1'\]"):
+        cma2.run_cfg(a)
+
+
+def test_round_2_check_and_measurement_runs_stop_on_a_fatal_health_code(monkeypatch):
+    import check2
+    import measure2
+    from v5b2.freeway import evaluate as ps
+    monkeypatch.setattr(be, "OwnState", be.OwnState) # run_swap replaces the class; this puts it back after the test
+    a = ("X2|p333", {}, 5300.0, 7_440_200, "rd")
+    for f in (check2.run1, check2.run_swap, measure2._run):
+        monkeypatch.setattr(ps, "run_one", lambda a: run_row([]))
+        assert f(a)["health"]["fatal"] == []
+        monkeypatch.setattr(ps, "run_one", lambda a: run_row(["H-E4"]))
+        with pytest.raises(RuntimeError, match="HEALTH FAIL .*H-E4"):
+            f(a)
+
+
+def test_snapshot_runs_stop_on_a_fatal_health_code_and_pass_rows_without_the_field(monkeypatch):
+    """importance2 and smoke2 run inside frozen snapshots, whose evaluate may predate the health field and health_fatal."""
+    import importance2
+    import smoke2
+    from v5b2.freeway import evaluate as ps
+    monkeypatch.setattr(ct, "Greedy", ct.Greedy) # traced() replaces the class; this puts it back after the test
+    monkeypatch.setattr(torch, "set_num_threads", lambda n: None)
+    a = ("X2|p333", {}, 5300.0, 7_440_200, "rd")
+    runs = (lambda: importance2.traced(a), lambda: smoke2.run(("3e", False, *a, {})))
+    for go in runs:
+        monkeypatch.setattr(ps, "run_one", lambda a: run_row(["H-R1"]))
+        with pytest.raises(RuntimeError, match="HEALTH FAIL .*H-R1"):
+            go()
+        monkeypatch.setattr(ps, "run_one", lambda a: run_row([]))
+        assert go()[0]["health"]["fatal"] == []
+    monkeypatch.delattr(ps, "health_fatal")
+    monkeypatch.setattr(ps, "run_one", lambda a: run_row())
+    assert all("health" not in go()[0] for go in runs)
+
+
+def test_measure2_same_does_not_report_the_fields_rows_gained_after_the_stored_rows():
+    """The pack's smoke compares fresh rows with stored rows, which were made before rows carried the runner's health and the wide
+    braking fields."""
+    import measure2
+    wide = ("b445", "b455", "alks_b445", "alks_b455", "b445_step", "b455_step", "alks_b445_step", "alks_b455_step")
+    stored = {"name": "X1|nc", "cfg": {"a": 1}, "passed": 7000.0}
+    new = stored | {"cfg": {"a": 1, "measure": "st"}, "m_n_car": 3, "health": {"fatal": []}, **dict.fromkeys(wide, 0.0)}
+    assert measure2.same(stored, new) == []
+    assert measure2.same(stored, new | {"other": 1, "passed": 6999.0}) == ["passed", "+other"]

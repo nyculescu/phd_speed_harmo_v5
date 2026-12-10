@@ -71,6 +71,9 @@ def job(a):
 
     be.make = make
     row = ps.run_one((name, c, 5300.0, seed, rd))
+    if bad := getattr(ps, "health_fatal", lambda r: [])(row): # the frozen code is from before rows carried the runner's health
+        h = row["health"]
+        raise RuntimeError(f"HEALTH FAIL {name} 5300.0 {seed}: {bad}, first failures {h['first_fail']}, SUMO log {h.get('log')}")
     row["extra"] = dict(ex)
     row["snap"] = snap
     row["long"] = long

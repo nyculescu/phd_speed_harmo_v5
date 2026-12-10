@@ -8,30 +8,35 @@ import torch
 
 from v5b2.freeway import environments as be, train_per_cav as ct
 
-if __name__ == "__main__":
-    env, out = json.load(open(sys.argv[1])), Path(sys.argv[2])
-    rows, last = [], {}
-    up0 = ct.update
 
-    def update(net, opt, batch, scale, rng):
+def wrap_update(up0, rows: list, last: dict, log: list):
+    """The trainer's update, recording what each call saw. Every argument after the batch passes through as the trainer gave it, so
+    the wrapper cannot fall behind update's signature. log takes the statistics each update returns: the trainer writes TensorBoard
+    event files only (V394), so no JSON-lines log holds them."""
+    def update(net, opt, batch, *args, **kw):
         lo, gl, a, lp = (torch.from_numpy(x) for x in batch[:4])
         with torch.no_grad():
             ratio = (net.dist(lo).log_prob(a) - lp).exp()
             z = net._scaled(lo, net.lo_mean, net.lo_var).numpy()
         n0 = float(net.n_seen)
-        st = up0(net, opt, batch, scale, rng)
+        st = up0(net, opt, batch, *args, **kw)
         rows.append({"ratio_err": float((ratio - 1).abs().max()), "n_seen_before": n0, "n_seen_after": float(net.n_seen), "n": len(lo), "z_mean": z.mean(0).round(2).tolist(), "z_sd": z.std(0).round(2).tolist(), "r_sd": float(batch[6].std()), "z_max": float(np.abs(z).max())})
         last.update(lo=batch[0], gl=batch[1])
+        log.append(st)
         return st
+    return update
 
-    ct.update = update
+
+if __name__ == "__main__":
+    env, out = json.load(open(sys.argv[1])), Path(sys.argv[2])
+    rows, last, log = [], {}, []
+    ct.update = wrap_update(ct.update, rows, last, log)
     f = ct.train(out, 0, 3, 3, env, None, 0.933, 0.967, (4090.0, 4600.0, 5300.0), 20261205)
     ck = torch.load(f, map_location="cpu")
     g = ct.Greedy(str(f))
     due = np.ones(len(last["lo"]), dtype=bool)
     acts = g((list(range(len(last["lo"]))), last["lo"], last["gl"], due))
     p = json.load(open(out / "C0_pilot.json"))
-    log = [json.loads(x) for x in open(out / "C0_updates.jsonl")]
     bad = []
     for u, r in enumerate(rows):
         print(u, {k: r[k] for k in ("ratio_err", "n_seen_before", "n_seen_after", "n", "r_sd", "z_max")})

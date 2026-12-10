@@ -1,0 +1,112 @@
+{
+ "label": "post hoc, audit 2026-11-26, report-only",
+ "tolerance_m_s2": 0.01,
+ "runs_root": "/home/catalin/work/phd/v5b1_runs",
+ "code_sha256": {
+  "analysis/planb/read6.py": "9c8f25c070609528f0903e3e201dc118aef92220c91af49f91b44e9dabef4264",
+  "analysis/c1/read_c1.py": "b4a49b533bc8165bb2ad22293dd261d650e553200a5e412cada2649b711b1d93",
+  "analysis/c1/read_cf.py": "357c2dcb2bc448bbc06e0637839681bbff45665e8b2d5f8c1b4819870b7fce15",
+  "v5b2/freeway/evaluate.py": "b1c9b0da4c8e0aca15411a518248e00340106d0955ae167e30c32334061a827f",
+  "analysis/audit1/metrics.py": "b89f936b513f22a95a1410b7ac3c87ee5a030a013b7901cd24dbe8d727f59c75",
+  "analysis/v505/read_m2.py": "11251a43b930908e47942373b98a199cc2c0ee93a22d9d2b6c8445d73ab9ed6a",
+  "analysis/vv/read_vv.py": "d4430134c3452c346bb6ddea6f9731809689117e576de68602c8a2e30923718b",
+  "analysis/conf3/decide3.py": "dfde1d50b7ae2ef045d0323ba1091c9d0ac5dfd2465138f4196cbce3ece833ae",
+  "analysis/conf3/common.py": "2fb39034d6583fb24925931a4fc3721596fb494bf5a917afead1add55ac1656d"
+ },
+ "inverse_speed_s_per_m": {
+  "stored": {
+   "car": 0.036,
+   "alks": 0.036,
+   "truck": 0.036
+  },
+  "desired": {
+   "alks": 0.036,
+   "car": 0.03730798605083512,
+   "truck": 0.041693671586369725
+  },
+  "cap": {
+   "alks": 0.036,
+   "car": 0.036,
+   "truck": 0.04
+  }
+ },
+ "reference_speed_m_s": {
+  "stored": {
+   "car": 27.77777777777778,
+   "alks": 27.77777777777778,
+   "truck": 27.77777777777778
+  },
+  "desired": {
+   "alks": 27.77777777777778,
+   "car": 26.803912669995636,
+   "truck": 23.984455241090227
+  },
+  "cap": {
+   "alks": 27.77777777777778,
+   "car": 27.77777777777778,
+   "truck": 25.0
+  }
+ },
+ "fleet_shares": {
+  "truck": 0.075,
+  "alks_s6": 0.5
+ },
+ "s6_distance_shares": {
+  "S|nc": {
+   "truck": 0.07475515843150778,
+   "alks": 0.49743478470773733,
+   "ratio_cls_to_stored": 0.9397855971971256,
+   "ratio_cap_to_stored": 0.9815349540492333,
+   "ratio_fleet_share_to_class_distances": 1.0001890394585573
+  },
+  "S|p333": {
+   "truck": 0.07467738492905451,
+   "alks": 0.4985918957178974,
+   "ratio_cls_to_stored": 0.9028829254749905,
+   "ratio_cap_to_stored": 0.9706742722419465,
+   "ratio_fleet_share_to_class_distances": 0.9999967162176523
+  },
+  "S|w0u250": {
+   "truck": 0.07468612930753701,
+   "alks": 0.49913145639317025,
+   "ratio_cls_to_stored": 0.901114979784901,
+   "ratio_cap_to_stored": 0.9700147415195051,
+   "ratio_fleet_share_to_class_distances": 0.9999833145583239
+  },
+  "S|3E-C_TRUCK": {
+   "truck": 0.07468292020051354,
+   "alks": 0.49894611173547654,
+   "ratio_cls_to_stored": 0.9031469932134752,
+   "ratio_cap_to_stored": 0.9708303810059298,
+   "ratio_fleet_share_to_class_distances": 0.9999698174559053
+  },
+  "TRUCK|nc": {
+   "truck": 0.07478265099941564,
+   "alks": 0.4962311553339882,
+   "ratio_cls_to_stored": 0.9474286076987604,
+   "ratio_cap_to_stored": 0.9837893300479592,
+   "ratio_fleet_share_to_class_distances": 1.0002538647647645
+  },
+  "TRUCK|p333": {
+   "truck": 0.07459043492877154,
+   "alks": 0.4984336661219535,
+   "ratio_cls_to_stored": 0.9244009088743084,
+   "ratio_cap_to_stored": 0.9767815980304826,
+   "ratio_fleet_share_to_class_distances": 1.0000431505904415
+  },
+  "TRUCK|w0u250": {
+   "truck": 0.07459351401935033,
+   "alks": 0.49863399940946224,
+   "ratio_cls_to_stored": 0.923308660487757,
+   "ratio_cap_to_stored": 0.9766734451776321,
+   "ratio_fleet_share_to_class_distances": 1.0000026890036593
+  },
+  "TRUCK|3E-C_TRUCK": {
+   "truck": 0.07472196341182302,
+   "alks": 0.4981328296781782,
+   "ratio_cls_to_stored": 0.9251749057713814,
+   "ratio_cap_to_stored": 0.9774583936254231,
+   "ratio_fleet_share_to_class_distances": 1.0000555575656358
+  }
+ }
+}

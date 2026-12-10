@@ -1,0 +1,22 @@
+{
+ "about": "Training settings of the confirmatory runs (confirmatory 3, rounds 1 and 2). They differ from the code defaults, so every training command must pass them. tests/test_tracked_data.py checks that the chain scripts, make_env.py, common1.py, collapse.py and the tracked env.json agree with this file.",
+ "training": {
+  "updates": 500,
+  "n_envs": 3,
+  "gamma": 0.933,
+  "lam": 0.967,
+  "net_seed": 20261205
+ },
+ "env": {
+  "hold": 10.0,
+  "w_flow": 0.4,
+  "w_safety": 10.0
+ },
+ "code_defaults": {
+  "updates": 250,
+  "gamma": 0.8,
+  "lam": 0.9,
+  "hold": 30.0,
+  "w_safety": 20.0
+ }
+}

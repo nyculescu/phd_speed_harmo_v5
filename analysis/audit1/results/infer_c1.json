@@ -1,0 +1,598 @@
+{
+ "study": "c1",
+ "label": "post hoc, audit 2026-11-26",
+ "seeds": [
+  7490000,
+  7490959
+ ],
+ "n": 960,
+ "reproduction": {
+  "differs": {
+   "readings": [],
+   "p0": [],
+   "else_readability": [],
+   "stuck": [],
+   "decision": [],
+   "nulls": []
+  },
+  "ok": true
+ },
+ "not_reproduced": {
+  "jams": "the per-run jam count is not in the rows; the stored reading is passed to the decision, which did not reach it",
+  "queue_excess": "the per-arm queue part of the drain check is read from the stored file"
+ },
+ "C1_null": {
+  "null_resamples_1000": {
+   "per_learner": {
+    "edge": {
+     "lo>0": 0.0125,
+     "present": 0.0,
+     "hi95<0": 0.02,
+     "delay_worse": 0.02,
+     "hi95==0": 0.0
+    },
+    "cost": {
+     "lo>0": 0.014,
+     "present": 0.0,
+     "hi95<0": 0.021,
+     "delay_worse": 0.0135,
+     "hi95==0": 0.0
+    },
+    "delay": {
+     "lo>0": 0.0095,
+     "present": 0.0,
+     "hi95<0": 0.021,
+     "delay_worse": 0.0,
+     "hi95==0": 0.0
+    },
+    "else": {
+     "lo>0": 0.009,
+     "present": 0.0,
+     "hi95<0": 0.0215,
+     "delay_worse": 0.021,
+     "hi95==0": 0.001
+    },
+    "ev45": {
+     "lo>0": 0.012,
+     "present": 0.0,
+     "hi95<0": 0.0185,
+     "delay_worse": 0.0115,
+     "hi95==0": 0.0
+    }
+   },
+   "per_seed": {
+    "edge": {
+     "lo>0": 0.0165,
+     "present": 0.007,
+     "hi95<0": 0.0185,
+     "delay_worse": 0.0185,
+     "hi95==0": 0.0
+    },
+    "cost": {
+     "lo>0": 0.014,
+     "present": 0.0,
+     "hi95<0": 0.0255,
+     "delay_worse": 0.0255,
+     "hi95==0": 0.0
+    },
+    "delay": {
+     "lo>0": 0.0135,
+     "present": 0.0,
+     "hi95<0": 0.03,
+     "delay_worse": 0.0,
+     "hi95==0": 0.0
+    },
+    "else": {
+     "lo>0": 0.012,
+     "present": 0.0035,
+     "hi95<0": 0.026,
+     "delay_worse": 0.026,
+     "hi95==0": 0.0
+    },
+    "ev45": {
+     "lo>0": 0.011,
+     "present": 0.0,
+     "hi95<0": 0.025,
+     "delay_worse": 0.025,
+     "hi95==0": 0.0
+    }
+   },
+   "gating": [
+    {
+     "measure": "edge",
+     "rate": "lo>0",
+     "bar": 0.019,
+     "per_learner": 0.0125,
+     "per_seed": 0.0165,
+     "mc_se_per_seed": 0.0028484864401994267,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "cost",
+     "rate": "present",
+     "bar": 0.019,
+     "per_learner": 0.0,
+     "per_seed": 0.0,
+     "mc_se_per_seed": 0.0,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "else",
+     "rate": "lo>0",
+     "bar": 0.019,
+     "per_learner": 0.009,
+     "per_seed": 0.012,
+     "mc_se_per_seed": 0.002434748446965312,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "delay",
+     "rate": "delay_worse",
+     "bar": 0.0375,
+     "per_learner": 0.0,
+     "per_seed": 0.0,
+     "mc_se_per_seed": 0.0,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "else",
+     "rate": "hi95<0",
+     "bar": 0.0375,
+     "per_learner": 0.0215,
+     "per_seed": 0.026,
+     "mc_se_per_seed": 0.003558370413546066,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    }
+   ],
+   "per_seed_higher": 7,
+   "of": 10,
+   "outcome_per_learner": "NOT RESOLVABLE (delay)",
+   "outcome_per_seed": "NOT RESOLVABLE (delay)"
+  },
+  "null_resamples_20000": {
+   "per_learner": {
+    "edge": {
+     "lo>0": 0.012,
+     "present": 0.0,
+     "hi95<0": 0.0215,
+     "delay_worse": 0.0215,
+     "hi95==0": 0.0
+    },
+    "cost": {
+     "lo>0": 0.012,
+     "present": 0.0,
+     "hi95<0": 0.0195,
+     "delay_worse": 0.0135,
+     "hi95==0": 0.0
+    },
+    "delay": {
+     "lo>0": 0.009,
+     "present": 0.0,
+     "hi95<0": 0.0185,
+     "delay_worse": 0.0,
+     "hi95==0": 0.0
+    },
+    "else": {
+     "lo>0": 0.0075,
+     "present": 0.0,
+     "hi95<0": 0.0215,
+     "delay_worse": 0.0215,
+     "hi95==0": 0.002
+    },
+    "ev45": {
+     "lo>0": 0.01,
+     "present": 0.0,
+     "hi95<0": 0.0175,
+     "delay_worse": 0.011,
+     "hi95==0": 0.001
+    }
+   },
+   "per_seed": {
+    "edge": {
+     "lo>0": 0.0135,
+     "present": 0.0075,
+     "hi95<0": 0.0205,
+     "delay_worse": 0.0205,
+     "hi95==0": 0.0
+    },
+    "cost": {
+     "lo>0": 0.0125,
+     "present": 0.0,
+     "hi95<0": 0.0245,
+     "delay_worse": 0.0245,
+     "hi95==0": 0.0
+    },
+    "delay": {
+     "lo>0": 0.011,
+     "present": 0.0,
+     "hi95<0": 0.027,
+     "delay_worse": 0.0,
+     "hi95==0": 0.0
+    },
+    "else": {
+     "lo>0": 0.0105,
+     "present": 0.0035,
+     "hi95<0": 0.027,
+     "delay_worse": 0.027,
+     "hi95==0": 0.001
+    },
+    "ev45": {
+     "lo>0": 0.0115,
+     "present": 0.0,
+     "hi95<0": 0.023,
+     "delay_worse": 0.023,
+     "hi95==0": 0.0005
+    }
+   },
+   "gating": [
+    {
+     "measure": "edge",
+     "rate": "lo>0",
+     "bar": 0.019,
+     "per_learner": 0.012,
+     "per_seed": 0.0135,
+     "mc_se_per_seed": 0.0025804796065847916,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "cost",
+     "rate": "present",
+     "bar": 0.019,
+     "per_learner": 0.0,
+     "per_seed": 0.0,
+     "mc_se_per_seed": 0.0,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "else",
+     "rate": "lo>0",
+     "bar": 0.019,
+     "per_learner": 0.0075,
+     "per_seed": 0.0105,
+     "mc_se_per_seed": 0.002279226842593778,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "delay",
+     "rate": "delay_worse",
+     "bar": 0.0375,
+     "per_learner": 0.0,
+     "per_seed": 0.0,
+     "mc_se_per_seed": 0.0,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    },
+    {
+     "measure": "else",
+     "rate": "hi95<0",
+     "bar": 0.0375,
+     "per_learner": 0.0215,
+     "per_seed": 0.027,
+     "mc_se_per_seed": 0.0036242930345103167,
+     "per_learner_ok": true,
+     "per_seed_ok": true
+    }
+   ],
+   "per_seed_higher": 9,
+   "of": 10,
+   "outcome_per_learner": "NOT RESOLVABLE (delay)",
+   "outcome_per_seed": "NOT RESOLVABLE (delay)"
+  }
+ },
+ "sensitivity": {
+  "registered": {
+   "verdict": {
+    "outcome": "NOT RESOLVABLE (delay)"
+   },
+   "numbers": {
+    "edge": {
+     "pt": 19.801136363636363,
+     "lo": 16.995738636363637,
+     "hi": 22.50719105113637,
+     "lo95": 17.315340909090907,
+     "hi95": 22.201704545454543,
+     "se": 1.2755005858025892
+    },
+    "delay": {
+     "pt": -0.9128024584328973,
+     "lo": -1.5020835911078108,
+     "hi": -0.2752995229498653,
+     "lo95": -1.4286313226091787,
+     "hi95": -0.3612575678794314,
+     "se": 0.2705410948509128
+    },
+    "delay_reading": "not resolvable",
+    "void": []
+   }
+  },
+  "variants": {
+   "C4 mean": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "numbers": {
+     "edge": {
+      "pt": 20.989982836174242,
+      "lo": 18.512593957149626,
+      "hi": 23.46836788293087,
+      "lo95": 18.819919285629734,
+      "hi95": 23.141028941761363,
+      "se": 1.1088067794367276
+     },
+     "delay": {
+      "pt": -0.6273591244370826,
+      "lo": -1.220888217564756,
+      "hi": -0.03468067610527854,
+      "lo95": -1.1434216007411853,
+      "hi95": -0.10422044141759484,
+      "se": 0.26665618704358623
+     },
+     "delay_reading": "not resolvable",
+     "void": []
+    },
+    "changed": []
+   },
+   "C4 dom": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "numbers": {
+     "edge": {
+      "pt": 22.94034090909091,
+      "lo": 19.90056818181818,
+      "hi": 26.61230468750001,
+      "lo95": 20.28409090909091,
+      "hi95": 26.22176846590908,
+      "se": 1.56563996680188
+     },
+     "delay": {
+      "pt": -0.7071810579993845,
+      "lo": -1.9288493099187196,
+      "hi": 0.37273713511212525,
+      "lo95": -1.7608036321379348,
+      "hi95": 0.2458015036579018,
+      "se": 0.51009623128219
+     },
+     "delay_reading": "not resolvable",
+     "void": []
+    },
+    "changed": []
+   },
+   "C3 two-way": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "numbers": {
+     "edge": {
+      "pt": 19.801136363636363,
+      "lo": 16.619318181818183,
+      "hi": 22.876420454545453,
+      "lo95": 16.988636363636363,
+      "hi95": 22.542613636363637,
+      "se": 1.4391803518466317
+     },
+     "delay": {
+      "pt": -0.9128024584328973,
+      "lo": -1.818188307268693,
+      "hi": 0.16864604604748326,
+      "lo95": -1.701016933390665,
+      "hi95": 0.009282516646369645,
+      "se": 0.43625665602068137
+     },
+     "delay_reading": "not resolvable",
+     "void": []
+    },
+    "changed": []
+   },
+   "C5 seed 20270101": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270102": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270103": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270104": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270105": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270106": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270107": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270108": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270109": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 seed 20270110": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 B 5000": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   },
+   "C5 B 80000": {
+    "verdict": {
+     "outcome": "NOT RESOLVABLE (delay)"
+    },
+    "changed": []
+   }
+  },
+  "changed_under": {},
+  "C5_bounds_over_seeds": {
+   "edge lo": {
+    "registered": 16.995738636363637,
+    "min": 16.97443181818182,
+    "max": 17.08806818181818
+   },
+   "delay lo": {
+    "registered": -1.5020835911078108,
+    "min": -1.5084610816074877,
+    "max": -1.4914403770611864
+   },
+   "delay pt": {
+    "registered": -0.9128024584328973,
+    "min": -0.9128024584328973,
+    "max": -0.9128024584328973
+   },
+   "delay hi95": {
+    "registered": -0.3612575678794314,
+    "min": -0.35773278746245724,
+    "max": -0.3434973084301664
+   }
+  },
+  "C5_bounds_by_resamples": {
+   "edge lo": {
+    "registered": 16.995738636363637,
+    "5000": 16.938920454545457,
+    "80000": 17.03125
+   },
+   "delay lo": {
+    "registered": -1.5020835911078108,
+    "5000": -1.5091615561996659,
+    "80000": -1.4936960351560022
+   },
+   "delay pt": {
+    "registered": -0.9128024584328973,
+    "5000": -0.9128024584328973,
+    "80000": -0.9128024584328973
+   },
+   "delay hi95": {
+    "registered": -0.3612575678794314,
+    "5000": -0.3633165424881068,
+    "80000": -0.35072457314229033
+   }
+  }
+ },
+ "C4_points": {
+  "edge": {
+   "mpd": 19.801136363636363,
+   "mean": 20.989982836174242,
+   "dom": 22.94034090909091
+  },
+  "cost": {
+   "mpd": 3.940663571510067,
+   "mean": 4.124839580267157,
+   "dom": 5.747933416375028
+  },
+  "delay": {
+   "mpd": -0.9128024584328973,
+   "mean": -0.6273591244370826,
+   "dom": -0.7071810579993845
+  },
+  "else": {
+   "mpd": 32.03508771929825,
+   "mean": 38.21001461988304,
+   "dom": 42.91228070175439
+  },
+  "ev45": {
+   "mpd": 1.7584745762711862,
+   "mean": 1.8955685028248586,
+   "dom": 2.9131355932203387
+  }
+ },
+ "C3_intervals": {
+  "edge": {
+   "seed_only": [
+    16.995738636363637,
+    22.50719105113637
+   ],
+   "two_way": [
+    16.619318181818183,
+    22.876420454545453
+   ],
+   "se_ratio": 1.128325904249624
+  },
+  "cost": {
+   "seed_only": [
+    2.260163061941191,
+    5.43313328048986
+   ],
+   "two_way": [
+    1.72797531423412,
+    6.0899388517731134
+   ],
+   "se_ratio": 1.3751578916491232
+  },
+  "delay": {
+   "seed_only": [
+    -1.5020835911078108,
+    -0.2752995229498653
+   ],
+   "two_way": [
+    -1.818188307268693,
+    0.16864604604748326
+   ],
+   "se_ratio": 1.6125337862667017
+  },
+  "else": {
+   "seed_only": [
+    26.63157894736842,
+    37.578947368421055
+   ],
+   "two_way": [
+    24.7719298245614,
+    40.210526315789465
+   ],
+   "se_ratio": 1.4497963614876497
+  },
+  "ev45": {
+   "seed_only": [
+    0.03177966101694918,
+    3.3262711864406773
+   ],
+   "two_way": [
+    -0.6569120762711863,
+    4.067796610169491
+   ],
+   "se_ratio": 1.423473087560951
+  }
+ }
+}

@@ -39,6 +39,16 @@ RAMP_STAND_V = 2.0
 DESIRED_ALKS = fl.LIMIT
 MU_DV = 0.5 / 3.6
 ALKS_READBACK = {"accel": 2.6, "decel": 4.5, "emergencyDecel": 9.0, "minGap": 2.5, "tau": fl.ALKS_TAU}
+JOB_KEYS = {"seed", "share", "q", "f", "step", "arm", "out", "explicit", "hold", "t_end", "plant"}
+
+
+def check_plant(geom: str, accel: tuple = (300.0, 300.0)) -> None:
+    """The instruments (MERGE_LANE, the a_end and ma_end loops, the merge-area bounds, the ramp route) cover m32's one merge;
+    on a plant with a second merge they would count merge 1 only. The output records neither lane length, so both stay 300 m."""
+    if geom != PLANT:
+        raise ValueError(f"the bind check is built for {PLANT} (one merge, instruments on 3a and 3); plant {geom!r} is not supported")
+    if tuple(accel) != (300.0, 300.0):
+        raise ValueError(f"the bind check runs on 300-m acceleration lanes; got {tuple(accel)} (set by an earlier vehicles.tune)")
 
 
 def setup(share: float, step: float, explicit: bool = True) -> object:
@@ -95,6 +105,7 @@ def run(seed: int, share: float, q: float, step: float, arm: str, out: Path, exp
     rd = out.parent / "rd"
     rd.mkdir(parents=True, exist_ok=True)
     cfg = setup(share, step, explicit)
+    check_plant(cfg.geom, (fl.ACCEL_LEN, fl.ACCEL2_LEN))
     d = fl.build_net(cfg)
     prof = [(0.0, t_end, q)]
     dem = fl.FleetDemand(seed, prof, cfg)
@@ -302,6 +313,10 @@ def main(argv: list) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--job", required=True, help="JSON: seed, share, q, step, arm, out, explicit, hold, t_end")
     j = json.loads(ap.parse_args(argv).job)
+    bad = sorted(set(j) - JOB_KEYS)
+    if bad:
+        raise SystemExit(f"bind check job: unknown key(s) {bad}; known {sorted(JOB_KEYS)}")
+    check_plant(j.get("plant", PLANT))
     run(j["seed"], j["share"], j["q"], j["step"], j["arm"], Path(j["out"]), j.get("explicit", True), j.get("hold"),
         j.get("t_end", WINDOW_END))
     return 0

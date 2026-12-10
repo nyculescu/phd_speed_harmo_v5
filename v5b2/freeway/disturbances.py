@@ -19,9 +19,13 @@ surge: the demand follows `profile` [[t0, t1, veh/h], ...] instead of the consta
 the first segment ends, because the arrival stream restarts at each segment edge and vehicles are drawn by index.
 truck_fixed: for k = 0 .. n-1, the first main-route truck on departure lane `lane`, not already chosen, departing at or after
 first + k * spacing, gets its maximum speed capped at `cap_kmh` for the whole trip; every arm meets the same trucks.
+Positions: the oracle constants below place edge 4 as on m32 with 300-m acceleration lanes, and BRAKE_POS is the middle of a
+1,000-m edge 4. A spec's `geometry` "fixed" (the default) keeps them on every plant; "built" reads the network the run uses and
+refuses what neither the constants nor the plant key x_built can place there.
 """
 from __future__ import annotations
 
+import json
 import math
 
 import libsumo as ls
@@ -37,10 +41,26 @@ FREE_LIMIT = 100.0 / 3.6
 EDGE4_LEN = 1000.0
 EDGE4_X = 4989.02
 ORACLE_SPEED = 25.0
+GEOMETRY = ("fixed", "built")
+
+
+def built_lanes(cfg) -> dict:
+    """Lane lengths of the network cfg runs on, from its build's spec.json (the build is cached, so this reads a file)."""
+    return json.loads((fl.build_net(cfg) / "spec.json").read_text())["lane_lengths"]
+
+
+def edge4_start(lanes: dict, geom: str) -> float:
+    """Edge 4's start in the frame of EDGE4_X and environments.ROAD_X: lane-0 lengths along the main route, junctions left out."""
+    x = 0.0
+    for e in fl.routes(geom)["main"][0].split():
+        if e == "4":
+            return x
+        x += lanes[f"{e}_0"]
+    raise ValueError(f"the main route of {geom} has no edge 4")
 
 
 def event_period(spec: dict | None, t: float) -> str:
-    """The period label of time t under a perturbation: slowdown as plant_sweep.period; surge before, during and after the
+    """The period label of time t under a perturbation: slowdown as evaluate.run_one's period(); surge before, during and after the
     profile's middle segments; truck_fixed before and after the first slot; every other kind "rest"."""
     if spec is None:
         return "rest"
@@ -83,6 +103,9 @@ def random_slowdown(seed: int) -> dict:
 class Perturb:
     def __init__(self, env, spec: dict, seed: int = 0):
         drawn = None
+        geometry = spec.get("geometry", "fixed")
+        if geometry not in GEOMETRY:
+            raise ValueError(f"perturbation geometry {geometry!r}: expected one of {GEOMETRY}")
         if spec["kind"] == "random":
             spec = random_slowdown(seed)
         elif spec["kind"] == "slowdown_draw":
@@ -94,6 +117,23 @@ class Perturb:
         self.log = [("drawn", spec["times"][0], spec["dur"])] if drawn else []
         self.oracle_now = self.hw_now = None
         self.slow_v = env.plant.get("limit", FREE_LIMIT)
+        self.brake_pos, self.edge4_len = BRAKE_POS, EDGE4_LEN
+        if geometry == "built":
+            self._built(built_lanes(env.cfg), env.cfg.geom)
+
+    def _built(self, lanes: dict, geom: str) -> None:
+        """The brake sits at the middle of its built lane. The truck window needs edge 1 at least that long. The hw_oracle window
+        ends with the built edge 4. The environment places the capped vehicles: from the built lanes with the plant key x_built,
+        else by environments.ROAD_X, which fits only where edge 4 is where EDGE4_X says."""
+        if self.kind == "brake":
+            self.brake_pos = lanes[f"{BRAKE_EDGE}_{BRAKE_LANE}"] / 2.0
+        if self.kind == "truck" and lanes["1_0"] < TRUCK_ENTRY_M:
+            raise ValueError(f"truck: edge 1 is {lanes['1_0']:.2f} m, shorter than the {TRUCK_ENTRY_M:g}-m entry window")
+        if self.s.get("oracle") or self.s.get("hw_oracle"):
+            x4, self.edge4_len = edge4_start(lanes, geom), lanes["4_0"]
+            if not self.env.plant.get("x_built") and (abs(x4 - EDGE4_X) > 0.01 or abs(self.edge4_len - EDGE4_LEN) > 0.01):
+                raise ValueError(f"oracle caps on {geom}: edge 4 is built at {x4:.2f} m, {self.edge4_len:.2f} m long, but "
+                                 f"environments.ROAD_X places it at {EDGE4_X} m, {EDGE4_LEN:g} m long; set the plant key x_built")
 
     def demand(self) -> None:
         if self.kind == "surge":
@@ -142,7 +182,7 @@ class Perturb:
         if h:
             lead = h["d"] / ORACLE_SPEED
             on = any(t0 - lead <= t < t0 + self.s["dur"] + h["after"] for t0 in self.s["times"])
-            self.hw_now = (EDGE4_X - h["d"], EDGE4_X + EDGE4_LEN, h["level"]) if on else None
+            self.hw_now = (EDGE4_X - h["d"], EDGE4_X + self.edge4_len, h["level"]) if on else None
         getattr(self, "_" + self.kind, lambda _: None)(t)
 
     def tick(self, t: float) -> None:
@@ -165,10 +205,10 @@ class Perturb:
         if t < self.next_t:
             return
         near = [v for v in ls.lane.getLastStepVehicleIDs(f"{BRAKE_EDGE}_{BRAKE_LANE}")
-                if v not in self.env.alks_all and ls.vehicle.getVehicleClass(v) != "trailer" and abs(ls.vehicle.getLanePosition(v) - BRAKE_POS) < BRAKE_RANGE]
+                if v not in self.env.alks_all and ls.vehicle.getVehicleClass(v) != "trailer" and abs(ls.vehicle.getLanePosition(v) - self.brake_pos) < BRAKE_RANGE]
         if not near:
             return
-        v = min(near, key=lambda x: abs(ls.vehicle.getLanePosition(x) - BRAKE_POS))
+        v = min(near, key=lambda x: abs(ls.vehicle.getLanePosition(x) - self.brake_pos))
         s = ls.vehicle.getSpeed(v)
         target = min(s, self.s["target_kmh"] / 3.6) if "target_kmh" in self.s else self.s["factor"] * s
         down = max((s - target) / DECEL, 0.1)

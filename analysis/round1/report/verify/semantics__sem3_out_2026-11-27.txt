@@ -1,0 +1,9 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/semantics__sem3.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+4500.0 seeds where p333 == os1_15_10 (ttc and delay): 17 of 20 | median paired p333 -10.1 os1 30.4
+5000.0 seeds where p333 == os1_15_10 (ttc and delay): 11 of 20 | median paired p333 -13.3 os1 -5.2
+5250.0 seeds where p333 == os1_15_10 (ttc and delay): 6 of 20 | median paired p333 27.7 os1 -29.6
+5500.0 seeds where p333 == os1_15_10 (ttc and delay): 2 of 20 | median paired p333 -64.6 os1 -25.6
+6000.0 seeds where p333 == os1_15_10 (ttc and delay): 0 of 20 | median paired p333 -64.8 os1 -18.3

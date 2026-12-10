@@ -1,0 +1,9 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/numbers__extra.py (run with copies of numbers__lib.py as `lib` and verify_numbers_minor__check.py as `check` on the path)
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+arms with any moving full-emergency event (total, runs with >0): {'X1|d2': (2.0, 2), 'X1|d1': (2.0, 2), 'X1|d0': (5.0, 5), 'X1|w0': (2.0, 2), 'X1|d4': (3.0, 3), 'X1|d3': (5.0, 5), 'X1|w1': (3.0, 3), 'X1|w2': (3.0, 3), 'X1|w3': (4.0, 4), 'X1|w4': (3.0, 3), 'X2|d0': (3.0, 3), 'X2|d1': (4.0, 4), 'X2|d2': (1.0, 1), 'X2|d3': (7.0, 7), 'X2|d4': (3.0, 3), 'X2|w0': (1.0, 1), 'X2|w1': (3.0, 3), 'X2|w2': (5.0, 4), 'X2|w3': (10.0, 9), 'X2|w4': (5.0, 5), 'X1|f0': (5.0, 5), 'X1|f1': (2.0, 2), 'X1|f2': (2.0, 2), 'X1|f3': (5.0, 5), 'X1|f4': (3.0, 3), 'X2|f0': (3.0, 3), 'X2|f1': (4.0, 4), 'X2|f2': (1.0, 1), 'X2|f3': (7.0, 7), 'X2|f4': (3.0, 3), 'X1|os1_15_10': (4.0, 3), 'X1|copy': (1.0, 1), 'X1|p333': (3.0, 3), 'X1|z33133': (1.0, 1), 'X1|os1_10_0': (1.0, 1), 'X1|lr400_16_1': (6.0, 6), 'X1|lr1000_16_2': (2.0, 2), 'X1|lr1000_10_1': (3.0, 3), 'X1|a4400_10_1': (3.0, 3), 'X1|r4a1': (6.0, 6), 'X1|lr400_13_2': (4.0, 4), 'X1|os0_10_10': (2.0, 2), 'X2|os1_15_10': (6.0, 5), 'X2|copy': (1.0, 1), 'X2|p333': (6.0, 4), 'X2|z33133': (1.0, 1), 'X2|os1_10_0': (3.0, 3), 'X2|lr400_16_1': (3.0, 3), 'X2|lr1000_16_2': (3.0, 3), 'X2|lr1000_10_1': (5.0, 5), 'X2|a4400_10_1': (4.0, 4), 'X2|r4a1': (9.0, 9), 'X2|lr400_13_2': (2.0, 2), 'X2|os0_10_10': (5.0, 4)}
+X1 v3w b3_step median 3649.460 nc delay median 325288.796 nc b3 3143.500000
+X1 b7_step median range over all arms: 3.00-4.90
+X2 v3w b3_step median 3368.470 nc delay median 279918.504 nc b3 3210.450000
+X2 b7_step median range over all arms: 3.30-4.65

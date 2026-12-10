@@ -16,6 +16,10 @@ step() { say "start $1"; shift; "$@" 2>&1 | grep -av '^Warning' >> "$D/chain.log
 watchdog() { while sleep 300; do [ -n "$(find "$D" -type f -mmin -30 -print -quit)" ] || say "STALLED: no file changed for 30 minutes"; done; }
 snap() { realpath "$D/code_$1"; }
 
+# Before any step and before anything is written: the chain checks and runs each trained candidate inside its own branch's snapshot.
+OLD=$($PY -c "import common2e; print(' '.join(common2e.old_layout_candidates()))") || { echo "STOPPED: common2e does not load" >&2; exit 2; }
+[ -z "$OLD" ] || { echo "STOPPED: the candidates $OLD were trained on branches from before the v5b2 layout (v5b/fleet/plant_sweep.py, scripts under docs/research), and this chain addresses v5b2/ and analysis/ in every snapshot: repeat round 2's evaluation from its run commit 6c49e7e (frozen copy v5b1_runs/round2/code_6c49e7e, docs/research/round2/chain2.sh)" >&2; exit 6; }
+
 say "code $RC"
 watchdog & WD=$!
 trap 'kill $WD $(jobs -p) 2>/dev/null' EXIT

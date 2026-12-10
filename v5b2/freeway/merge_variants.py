@@ -8,7 +8,8 @@ FREE_TOL = 0.006     # netconvert writes lane speeds with 2 decimals: 100/3.6 is
 
 
 def slowdown_limit(spec: dict, t: float, free: float) -> float:
-    """The edge limit a slowdown spec asks for at time t, written apart from perturb._slowdown so T0 can check that code against it."""
+    """The edge limit a slowdown spec asks for at time t, written apart from disturbances.Perturb._slowdown so T0 can check that
+    code against it."""
     for t0 in spec["times"]:
         if t0 <= t < t0 + spec["dur"]:
             taper = spec.get("taper", 0.0)
@@ -91,14 +92,14 @@ class Ramp2Assertive:
             S[f"va_bad_{key}"] += abs(float(self.ls.vehicle.getParameter(v, KEY)) - want) > 1e-6
 
 
-EDGE2_X, EDGE2_END = 3000.0, 3498.3     # r2m3 (corridor.py): edge 1 runs 0-3000 m, edge 2 3000-3498.3 m, as on r1m3
+EDGE2_X, EDGE2_END = 3000.0, 3498.3 # r2m3 (network.py): edge 1 runs 0-3000 m, edge 2 3000-3498.3 m, as on r1m3
 TAU_RISE_MAX_S = 5.0     # 0.8 -> 1.6 s at tau_rise 0.2 s/s takes 4 s; read-back is checked after 5 s in the switched state
 
 
 class _Switch:
-    """V505 EV §3: a level that replaces the base rule's in the per-second headway update (b_env._v2v), for every ALKS at once,
-    bypassing the 10-s hold but not tau_rise. Told (IP) and detected (SW (a)) switches share this path, so they differ only in how
-    they know about the event. T0 counts (EV §8): cars switched and read back at L after TAU_RISE_MAX_S."""
+    """V505 EV §3: a level that replaces the base rule's in the per-second headway update (environments.CavEnv._v2v), for every
+    ALKS at once, bypassing the 10-s hold but not tau_rise. Told (IP) and detected (SW (a)) switches share this path, so they differ
+    only in how they know about the event. T0 counts (EV §8): cars switched and read back at L after TAU_RISE_MAX_S."""
 
     def __init__(self, env, L: int, after: float):
         self.env, self.L, self.after = env, int(L), float(after)

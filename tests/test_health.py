@@ -329,12 +329,15 @@ def route_departures(path: Path) -> list:
 
 
 def test_the_runner_counts_a_bursts_run_from_the_departures_sumo_is_given(plant_settings, tmp_path):
-    """The bursts condition moves ramp departures after the demand's `vehicles` list was built. The runner counts the vehicles due
-    from the route file's times, so the conservation check (H-R1) holds there."""
+    """The bursts condition moves ramp departures after the demand was built. The runner counts the vehicles due from the route
+    file's times, so the conservation check (H-R1) holds there. Since the audit line was merged, `vehicles` and `depart_times`
+    read the vehicle objects, so the row's dem_per_min holds the moved departures too."""
+    plain = bench_demand({"kind": "random"})
     dem = bench_demand({"kind": "multi", "parts": [{"kind": "random"}, {"kind": "burst", "cycle": 120.0}]})
-    assert [v.depart for v in dem.veh] != dem.depart_times # the burst moved departures; the row's dem_per_min still reads the old list
+    assert sorted(dem.depart_times) != sorted(plain.depart_times) # the burst moved departures
     dem.write(tmp_path / "r.rou.xml")
     written = route_departures(tmp_path / "r.rou.xml")
+    assert sorted(dem.depart_times) == written
     sim = runner.SumoSim(tmp_path / "net.xml", tmp_path / "r.rou.xml", tmp_path, dem)
     assert sim._total == len(written) == len(dem.veh) > 1000
     for t in range(0, 1801, 5):

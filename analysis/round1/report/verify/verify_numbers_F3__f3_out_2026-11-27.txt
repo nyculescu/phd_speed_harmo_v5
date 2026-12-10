@@ -1,0 +1,24 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_numbers_F3__f3.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+X1 delay opp lr1000_10_1 med delay 234899 p333 med 229735 arm med 227631 n seeds 40
+  arm vs p333 95% [2.55, -1.81, 5.35] 98.75% [2.55, -2.39, 5.45]
+  arm vs lr1000_10_1 95% [4.31, 2.42, 6.3] 98.75% [4.31, 2.16, 6.7]
+  arm vs os1_15_10 95% [5.47, 3.1, 10.51] 98.75% [5.47, 0.99, 11.37]
+  reading opponent p333
+  w0 vs p333 delay(98.75) [1.65, -1.93, 5.74] clears False | vs lr1000_10_1 [4.18, 1.09, 7.61] flow 0.49 ttc 42.8 b3 17.5
+  w1 vs p333 delay(98.75) [0.16, -8.55, 4.19] clears False | vs lr1000_10_1 [0.34, -2.77, 4.61] flow 0.16 ttc 35.1 b3 15.3
+  w2 vs p333 delay(98.75) [3.84, -3.53, 9.61] clears False | vs lr1000_10_1 [6.29, 2.24, 8.77] flow 0.35 ttc 41.0 b3 14.2
+  w3 vs p333 delay(98.75) [1.82, -3.37, 7.02] clears False | vs lr1000_10_1 [5.16, -1.47, 8.38] flow 0.45 ttc 46.3 b3 17.4
+  w4 vs p333 delay(98.75) [0.77, -1.95, 6.3] clears False | vs lr1000_10_1 [4.07, 0.88, 7.59] flow 0.47 ttc 39.4 b3 14.1
+X2 delay opp os1_10_0 med delay 228843 p333 med 223716 arm med 218702 n seeds 40
+  arm vs p333 95% [3.71, 1.69, 5.01] 98.75% [3.71, 1.49, 5.23]
+  arm vs os1_10_0 95% [6.6, 3.42, 9.45] 98.75% [6.6, 3.06, 10.03]
+  arm vs os1_15_10 95% [4.67, 1.28, 7.17] 98.75% [4.67, 0.57, 7.38]
+  reading opponent p333
+  w0 vs p333 delay(98.75) [2.97, -0.63, 6.99] clears False | vs os1_10_0 [7.14, 3.13, 9.81] flow 0.82 ttc 40.1 b3 15.3
+  w1 vs p333 delay(98.75) [1.94, -0.33, 4.24] clears False | vs os1_10_0 [3.9, 1.75, 7.08] flow 0.75 ttc 36.0 b3 12.9
+  w2 vs p333 delay(98.75) [4.26, 1.2, 7.12] clears False | vs os1_10_0 [5.77, 2.81, 10.94] flow 1.45 ttc 42.8 b3 14.3
+  w3 vs p333 delay(98.75) [3.7, 1.48, 6.13] clears False | vs os1_10_0 [4.91, 2.97, 9.5] flow 1.22 ttc 41.4 b3 13.5
+  w4 vs p333 delay(98.75) [3.98, -1.0, 8.2] clears False | vs os1_10_0 [7.19, 0.45, 10.88] flow 0.98 ttc 38.9 b3 12.7

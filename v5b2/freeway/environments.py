@@ -1,7 +1,7 @@
 """B training environment on m32 (V263): one central merge coordinator capping the mainline ALKS nearest the merge.
 
 Every 1 s it picks a cap offset for each of the K mainline-origin ALKS on road lane 0 closest to the 3a start (within
-CZ m). Actuator as in the CAV contract (bind_B_core_v2 §3): control.command with the run step, lane-change lock 1537
+CZ m). Actuator as in the CAV contract (bind_B_core_v2 §3): controllers.command with the run step, lane-change lock 1537
 while capped, exact restore at release; no changeLane, openGap or setSpeed. The observation holds current states only,
 no schedule and no lane-change wishes. Reward per second: minus hard braking (>= 3 m/s²) and TTC < 3 s exposure on the
 merge lanes inside MA and the vehicles in the system (network + insertion queue, so delay moved to the ramp or the entry
@@ -10,6 +10,7 @@ check's E_MA) is too sparse to train on (V265: 0.002-0.11 /s under no control) a
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 import os
 from collections import defaultdict
@@ -110,6 +111,42 @@ def _lost(speed: float) -> float:
     return 1.0 - min(speed / fl.LIMIT, 1.0)
 
 
+def _plain(v) -> bool:
+    return isinstance(v, (bool, int, float, str, tuple, list, dict, frozenset, type(None)))
+
+
+FL_DEFAULTS = {k: copy.deepcopy(v) for k, v in vars(fl).items() if k.isupper() and _plain(v)} # import values: this module is imported before any run
+
+
+def restore_plant_defaults() -> None:
+    """Puts every plain setting of `vehicles` back to its import value, dicts and lists in place, so that a run's plant does not
+    depend on what ran before it in the same process (F9)."""
+    for k, v in FL_DEFAULTS.items():
+        cur = getattr(fl, k)
+        if isinstance(v, dict) and isinstance(cur, dict):
+            cur.clear()
+            cur.update(copy.deepcopy(v))
+        elif isinstance(v, list) and isinstance(cur, list):
+            cur[:] = copy.deepcopy(v)
+        else:
+            setattr(fl, k, copy.deepcopy(v))
+
+
+def old_tables_fit(p: dict) -> bool:
+    """ROAD_X, disturbances.EDGE4_X and evaluate.ST_OFFSET are m32's built road starts with a 300-m lane. On r2m3 they put edge 4
+    where 4a starts and have no 4a; a longer lane moves every road after 3a. `p` is a configuration or a plant (F8)."""
+    return p.get("geom", bm.PLANT) == bm.PLANT and p.get("accel_len", 300.0) == 300.0
+
+
+def main_starts(geom: str) -> dict:
+    """Each main-route road's start in metres from the start of edge 1, from the built lane-0 lengths."""
+    out, x = {}, 0.0
+    for e in fl.routes(geom)["main"][0].split():
+        out[e] = x
+        x += ls.lane.getLength(e + "_0")
+    return out
+
+
 def make(zones: bool = False, cav: bool = False, **kw):
     return CavEnv(**kw) if cav else ZoneEnv(**kw) if zones else MergeEnv(**kw)
 
@@ -135,7 +172,11 @@ class MergeEnv(gym.Env):
         self.share_range = tuple(share_range) if share_range is not None else None
         self.demand_ramp = tuple(ramp) if ramp is not None else None
         self.ref_share = {float(sh): {float(k): tuple(v) for k, v in t.items()} for sh, t in self.plant.get("ref_share", {}).items()}
+        if perturb and (perturb.get("oracle") or perturb.get("hw_oracle")) and not self.plant.get("x_built") and not old_tables_fit(self.plant):
+            raise ValueError(f"the oracle caps place roads by ROAD_X, which is m32's road with a 300-m lane, not geom {self.plant.get('geom')!r} "
+                             f"with accel_len {self.plant.get('accel_len', 300.0)}; set the plant key x_built")
         self.perturb, self.pert, self.v2v_down = perturb, None, False
+        self.x_oracle = None
         self.plant_ref = {float(k): tuple(v) for k, v in self.plant.get("ref", {}).items()}
         self.share, self.levels, self.episode, self.warm, self.worker = share, tuple(levels), episode, warm, worker
         self.seed0, self.dt, self.seeds, self.report_net = seed0, step, seeds, report_net
@@ -151,7 +192,7 @@ class MergeEnv(gym.Env):
     health = None # the last closed run's health (runner.row_health)
     health_outcome = ("H-R4",) # collisions are a result on this plant (ep["collisions"]), not a fault of the run
     keep_failed_log = False # set by an evaluation: a run with a fatal health code keeps its SUMO log beside the route file
-    log_tag = "" # the evaluation job's name and level, so that two arms on one seed in one worker do not share a log name
+    log_tag = "" # arm and level of the evaluation job, so that paired seeds of two arms in one worker do not share a log name
 
     def _close(self) -> None:
         if self.sim is not None:
@@ -185,13 +226,8 @@ class MergeEnv(gym.Env):
             self.share = float(np.random.default_rng([s, SHARE_SALT]).uniform(*self.share_range))
         if self.ref_share:
             self.ref = self.ref_share[min(self.ref_share, key=lambda k: abs(k - self.share))]
-        self.cfg = bm.setup(self.share, self.dt)
-        fl.tune(self.plant)
-        if "geom" in self.plant:
-            self.cfg = dataclasses.replace(self.cfg, geom=self.plant["geom"])
-        fl.ALKS_TAU = ALKS_TAU0 if self.tau is None else self.tau
-        if self.alks_asl is not None:
-            fl.ALKS_EXPLICIT["actionStepLength"] = self.alks_asl
+        self.cfg = self._set_plant()
+        self.x_oracle = None
         d = fl.build_net(self.cfg)
         self.t_end = self.warm + self.episode
         self.dem = fl.FleetDemand(s, ramp_profile(self.demand_ramp, self.warm, self.t_end) if self.demand_ramp else [(0.0, self.t_end, q)], self.cfg)
@@ -230,7 +266,35 @@ class MergeEnv(gym.Env):
         self.q = q
         self.seen4 = set(ls.edge.getLastStepVehicleIDs("4"))
         self.ema_b3, self.ema_e30 = self._ref()[:2] if q in self.ref else (0.0, 0.0)
+        if self.plant.get("fresh_obs"):
+            self._fresh_obs()
         return self._obs(), {"seed": s, "q": q, "share": self.share}
+
+    def _set_plant(self):
+        """The run's plant settings, every one from this environment's options; an absent option takes the module default, as in a
+        fresh process (F9). Returns the run's config."""
+        restore_plant_defaults()
+        cfg = bm.setup(self.share, self.dt)
+        fl.tune(self.plant) # an absent tau_scale or asl_scale keeps the value bm.setup's v199 plant has just set
+        if "geom" in self.plant:
+            cfg = dataclasses.replace(cfg, geom=self.plant["geom"])
+        fl.ALKS_TAU = ALKS_TAU0 if self.tau is None else self.tau
+        if self.alks_asl is not None:
+            fl.ALKS_EXPLICIT["actionStepLength"] = self.alks_asl
+        return cfg
+
+    def _fresh_obs(self) -> None:
+        """Plant key fresh_obs (F12): CavEnv sets here what its first observation reads; this environment's observation reads nothing stale."""
+
+    def _road_x(self) -> dict:
+        """Road starts for the oracle caps, in the frame where edge 4 starts at disturbances.EDGE4_X. With the plant key x_built they
+        come from the built lanes and include 4a; without it, ROAD_X (F8)."""
+        if not self.plant.get("x_built"):
+            return ROAD_X
+        if self.x_oracle is None:
+            x = main_starts(self.cfg.geom)
+            self.x_oracle = {e: v - x["4"] + pt.EDGE4_X for e, v in x.items() if e != "5"}
+        return self.x_oracle
 
     def _ref(self) -> tuple:
         """Levels outside the table use the nearest one; only an evaluation reaches them, where the reward is unused."""
@@ -319,7 +383,7 @@ class MergeEnv(gym.Env):
             ls.vehicle.setMaxSpeed(v, ct.command(h["cap"], sp, h["own"], dt=self.dt))
 
     def _merge_stats(self) -> tuple:
-        """On the merge lanes inside MA: followers with closing rear TTC below 1.5 s and 3 s (the day.py sampler), and
+        """On the merge lanes inside MA: followers with closing rear TTC below 1.5 s and 3 s (the reference_day.py sampler), and
         vehicles braking at >= 3 and >= 4.5 m/s²."""
         ids = [v for v in ls.lane.getLastStepVehicleIDs("2_0") if ls.vehicle.getLanePosition(v) > self.l2 - bm.MA_EDGE2_TAIL]
         ids += list(ls.lane.getLastStepVehicleIDs("3a_0")) + list(ls.lane.getLastStepVehicleIDs("3a_1"))
@@ -447,7 +511,7 @@ class MergeEnv(gym.Env):
 
     def _oracle_cap(self, v: str) -> float:
         o = self.pert.oracle_now if self.pert else None
-        off = ROAD_X.get(ls.vehicle.getRoadID(v)) if o else None
+        off = self._road_x().get(ls.vehicle.getRoadID(v)) if o else None
         if off is None or not o[0] <= off + ls.vehicle.getLanePosition(v) < pt.EDGE4_X:
             return FREE_MAX_SPEED
         return o[1]
@@ -542,6 +606,8 @@ class ZoneEnv(MergeEnv):
         return o, info
 
     def _zone(self, v: str) -> int:
+        """The merge zone is merge 1's area only: on r2m3 road 4a counts as downstream, so CavEnv's actor column 13 and the critic's
+        merge-zone speed and count describe merge 1, not merge 2 (E7)."""
         e = ls.vehicle.getRoadID(v)
         if e == "2":
             return ZONE_MERGE if ls.vehicle.getLanePosition(v) > self.l2 - bm.MA_EDGE2_TAIL else ZONE_UP
@@ -690,7 +756,8 @@ class CavEnv(ZoneEnv):
     def __init__(self, hold: float = 30.0, w_flow: float = W_CAV_FLOW, w_safety: float = W_CAV_TTC, lane_action: bool = False,
                  residual: tuple | None = None, speed_action: bool = False, hw_type: dict | None = None, reward_mode: str = "v3",
                  w_attr: float = W_ATTR, base_rule: dict | None = None, w_emerg: float = 0.0, w_jerk: float = 0.0,
-                 off_gap: dict | None = None, speed_caps: tuple | None = None, move_action: bool = False, event_clock: dict | None = None, **kw):
+                 off_gap: dict | None = None, speed_caps: tuple | None = None, move_action: bool = False, event_clock: dict | None = None,
+                 flow_floor: bool = False, **kw):
         kw.setdefault("decision", 5.0)
         super().__init__(**kw)
         if move_action and (residual or base_rule or lane_action or speed_action):
@@ -703,6 +770,7 @@ class CavEnv(ZoneEnv):
             hold = self.clock.min_s     # one move per decision
         self.due_now = set()
         self.hold, self.w_flow, self.w_safety, self.lane_action, self.residual = hold, w_flow, w_safety, lane_action, residual
+        self.flow_floor = flow_floor # E7: an overlap (spacing <= 0) adds no flow instead of an unbounded negative or a division by zero
         self.speed_action, self.hw_type = speed_action, hw_type
         if speed_action and not self.plant.get("smooth"):
             raise ValueError("the speed action is applied through the smooth cap")
@@ -809,7 +877,7 @@ class CavEnv(ZoneEnv):
             if f and f not in self.alks_all and self._risky(f):
                 lev = min(lev, 1)
         o = self.pert.hw_now if self.pert else None
-        off = ROAD_X.get(ls.vehicle.getRoadID(v)) if o else None
+        off = self._road_x().get(ls.vehicle.getRoadID(v)) if o else None
         if off is None or not o[0] <= off + ls.vehicle.getLanePosition(v) < o[1]:
             return lev
         return min(lev, o[2])
@@ -930,7 +998,7 @@ class CavEnv(ZoneEnv):
                         cm[lead[0]][1] += emerg
             if v in self.alks_all:
                 x = st.setdefault(v, [0.0, 0.0, 0.0, 0, 0, 0, 0, 0.0, 0.0])
-                x[0], x[2], x[3], x[6] = sp, sp / spacing, ttc, hard
+                x[0], x[2], x[3], x[6] = sp, (sp / spacing if spacing > 0.0 or not self.flow_floor else 0.0), ttc, hard
             if attr:
                 lane = ls.vehicle.getLaneID(v)
                 if lane in ACCEL_LANES:
@@ -971,6 +1039,16 @@ class CavEnv(ZoneEnv):
 
     def _bin(self, v: str) -> tuple:
         return ls.vehicle.getRoadID(v), int(ls.vehicle.getLanePosition(v) // BIN_M)
+
+    def _fresh_obs(self) -> None:
+        """Without the plant key fresh_obs the first observation reads `flow_ema` before reset sets it (0 in a new environment, the
+        last episode's value after that) and empty bins (F12). With it the smoothed flow starts at this episode's demand, as reset
+        sets it afterwards, and the bins hold the speeds at the end of the warm-up."""
+        self.flow_ema = self.q / 3600.0
+        bins = defaultdict(list)
+        for v in ls.vehicle.getIDList():
+            bins[self._bin(v)].append(ls.vehicle.getSpeed(v))
+        self.bins = {b: sum(x) / len(x) for b, x in bins.items()} # as _net_stats builds them
 
     def _efficiency(self, passed: int, vbar: float, n: int, b3: int, e30: int) -> float:
         """Flow, speed and vehicles in system, shared by all; flow smoothed, no excess-exposure term. V286: that term's noise

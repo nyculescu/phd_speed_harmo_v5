@@ -1,0 +1,14 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F9__signs.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+val X1 res vs incumbent all_delay: median A 252558.8, median B 255960.2, paired median(A-B)/medB = +1.56 %, seeds A<B 15/40
+val X1 res vs os1_15_10 ttc_net: median A 2436.9, median B 2677.5, paired median(A-B)/medB = -9.59 %, seeds A<B 36/40
+val X1 attr vs os1_15_10 ttc_net: median A 1757.7, median B 2677.5, paired median(A-B)/medB = -32.93 %, seeds A<B 39/40
+val X2 res vs incumbent all_delay: median A 225190.9, median B 235882.9, paired median(A-B)/medB = -2.42 %, seeds A<B 24/40
+val X2 res vs os1_15_10 ttc_net: median A 1772.7, median B 2029.0, paired median(A-B)/medB = -9.99 %, seeds A<B 30/40
+val X2 attr vs os1_15_10 ttc_net: median A 1497.0, median B 2029.0, paired median(A-B)/medB = -25.16 %, seeds A<B 39/40
+test X1 v3w vs incumbent all_delay: median A 227631.0, median B 237820.3, paired median(A-B)/medB = -3.46 %, seeds A<B 32/40
+test X1 v3w vs incumbent ttc_net: median A 1825.2, median B 1865.9, paired median(A-B)/medB = -4.15 %, seeds A<B 29/40
+test X2 v3w vs incumbent all_delay: median A 218702.4, median B 221979.0, paired median(A-B)/medB = -3.36 %, seeds A<B 28/40
+test X2 v3w vs incumbent ttc_net: median A 1504.2, median B 1497.9, paired median(A-B)/medB = -0.84 %, seeds A<B 22/40

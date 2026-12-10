@@ -10,7 +10,7 @@ from lib import OUT, P95, B2, B2_WIDE, arm, coll, f, g, med, pmed, stat, load
 Q = 5300.0
 T = load(OUT + "/test/test.jsonl")
 print("arms", len(T), "seeds per arm", {len(v) for v in T.values()}, "seed range", min(min(v) for v in T.values()), max(max(v) for v in T.values()))
-O = json.load(open("/srv/shared/Workspace/phd/phd_speed_harmo_v5b1/docs/local/research/baseline_v3/opponents.json"))
+O = json.load(open("/srv/shared/Workspace/phd/phd_speed_harmo_v5b1/analysis/data/research/baseline_v3/opponents.json"))
 C = ("X1", "X2")
 RULES = list(O["ctrl"])
 

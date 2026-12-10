@@ -1,0 +1,14 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_numbers_F5__f5.py /home/catalin/work/phd/v5b1_runs/round1_remote/out (arguments chosen at the re-run)
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+stage0a.jsonl 2120 time/code-like keys: []
+stage0b.jsonl 980 time/code-like keys: []
+stage0c.jsonl 140 time/code-like keys: []
+mtimes:
+  rd 2026-11-06 11:20:26
+  stage0a.json 2026-11-06 11:20:29
+  stage0a.jsonl 2026-11-06 10:35:09
+  stage0b.json 2026-11-06 11:20:29
+  stage0b.jsonl 2026-11-06 11:14:56
+  stage0c.jsonl 2026-11-06 11:20:26

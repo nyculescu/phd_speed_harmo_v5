@@ -1,0 +1,1637 @@
+{
+ "label": "post hoc, audit 2026-11-26",
+ "computation": "C5 (b2): CF's nulls at more null resamples for the checks left at 1,000",
+ "nb": 20000,
+ "swaps": 2000,
+ "bar": 0.019,
+ "level_pct": [
+  1.25,
+  98.75
+ ],
+ "said_before": "Said before the numbers: the reading is expected to hold (a failure needs a rise of at least 0.003 where the stored 47 rose by at most 0.0013); it adds the largest null rate and the mean shift.",
+ "checks": 201,
+ "reproduced_at_1000": 402,
+ "max_per_learner_20000": 0.014,
+ "max_per_seed_20000": 0.017,
+ "mean_shift_per_learner": -0.0008171641791044773,
+ "mean_shift_per_seed": -0.000890547263681592,
+ "failed": [],
+ "reading": {
+  "reading": "The stored reading holds"
+ },
+ "all_248": {
+  "max_per_learner_20000": 0.0145,
+  "max_per_seed_20000": 0.017,
+  "failed": []
+ },
+ "rates": {
+  "chord 3E-D_TRUCK~3E-C_TRUCK": {
+   "per_learner_1000": 0.00925,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~3e": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~3ex1": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.011,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.0105,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~3ex2": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~MPC-F": {
+   "per_learner_1000": 0.00875,
+   "per_seed_1000": 0.012,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.010249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~copy": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.01325,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~grid_lr400_13_1": {
+   "per_learner_1000": 0.0105,
+   "per_seed_1000": 0.014,
+   "per_learner_20000": 0.00825,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~grid_os1_10_10": {
+   "per_learner_1000": 0.00925,
+   "per_seed_1000": 0.014,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.013000000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~grid_r4a2": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.0145,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~grid_z31333": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.013500000000000002,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~lr1000_10_1": {
+   "per_learner_1000": 0.012,
+   "per_seed_1000": 0.01075,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.00975,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~lr1000_16_2": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.011,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~lr400_13_2": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~lr400_16_1": {
+   "per_learner_1000": 0.00925,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.0072499999999999995,
+   "per_seed_20000": 0.01375,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~nc": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.01,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~os0_10_10": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.013500000000000002,
+   "per_learner_20000": 0.009500000000000001,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~os1_10_0": {
+   "per_learner_1000": 0.009500000000000001,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~os1_15_10": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~p111": {
+   "per_learner_1000": 0.009000000000000001,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.01,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~p222": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.014499999999999999,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~p333": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.013000000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3E-D_TRUCK~r4a1": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.015,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.013000000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~3E-C_TRUCK": {
+   "per_learner_1000": 0.009250000000000001,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~3e": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~3ex1": {
+   "per_learner_1000": 0.009500000000000001,
+   "per_seed_1000": 0.011,
+   "per_learner_20000": 0.009000000000000001,
+   "per_seed_20000": 0.010249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~MPC-F": {
+   "per_learner_1000": 0.013000000000000001,
+   "per_seed_1000": 0.011,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~a4400_10_1": {
+   "per_learner_1000": 0.009250000000000001,
+   "per_seed_1000": 0.0145,
+   "per_learner_20000": 0.00825,
+   "per_seed_20000": 0.01425,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~copy": {
+   "per_learner_1000": 0.012,
+   "per_seed_1000": 0.012,
+   "per_learner_20000": 0.0125,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~grid_a41000_10_2": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.011,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.0105,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~grid_lr400_13_1": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.01325,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~grid_os1_10_10": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.00875,
+   "per_learner_20000": 0.009500000000000001,
+   "per_seed_20000": 0.00975,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~grid_r4a2": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~grid_z31333": {
+   "per_learner_1000": 0.0095,
+   "per_seed_1000": 0.0145,
+   "per_learner_20000": 0.00925,
+   "per_seed_20000": 0.014,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~lr1000_10_1": {
+   "per_learner_1000": 0.012,
+   "per_seed_1000": 0.0135,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01325,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~lr1000_16_2": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~lr400_13_2": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.014499999999999999,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.013500000000000002,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~lr400_16_1": {
+   "per_learner_1000": 0.01,
+   "per_seed_1000": 0.012,
+   "per_learner_20000": 0.009000000000000001,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~nc": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.010499999999999999,
+   "per_learner_20000": 0.009999999999999998,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~os0_10_10": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.014499999999999999,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.015,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~os1_10_0": {
+   "per_learner_1000": 0.00825,
+   "per_seed_1000": 0.011,
+   "per_learner_20000": 0.008,
+   "per_seed_20000": 0.0105,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~os1_15_10": {
+   "per_learner_1000": 0.009250000000000001,
+   "per_seed_1000": 0.0135,
+   "per_learner_20000": 0.00775,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~p111": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.012,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.0105,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~p222": {
+   "per_learner_1000": 0.009250000000000001,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~p333": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.013250000000000001,
+   "per_learner_20000": 0.008,
+   "per_seed_20000": 0.0125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord 3ex2~r4a1": {
+   "per_learner_1000": 0.0085,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~3E-C_TRUCK": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~3e": {
+   "per_learner_1000": 0.009999999999999998,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~3ex1": {
+   "per_learner_1000": 0.012750000000000001,
+   "per_seed_1000": 0.01525,
+   "per_learner_20000": 0.0115,
+   "per_seed_20000": 0.014499999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~a4400_10_1": {
+   "per_learner_1000": 0.0095,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~copy": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.0155,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.01425,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~grid_a41000_10_2": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~grid_lr400_13_1": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.012,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~grid_os1_10_10": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~grid_r4a2": {
+   "per_learner_1000": 0.01375,
+   "per_seed_1000": 0.0155,
+   "per_learner_20000": 0.012750000000000001,
+   "per_seed_20000": 0.015,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~grid_z31333": {
+   "per_learner_1000": 0.0095,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.008,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~lr1000_10_1": {
+   "per_learner_1000": 0.01325,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.012750000000000001,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~lr1000_16_2": {
+   "per_learner_1000": 0.0105,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~lr400_13_2": {
+   "per_learner_1000": 0.010249999999999999,
+   "per_seed_1000": 0.010249999999999999,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.0105,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~lr400_16_1": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.0145,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~nc": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.0105,
+   "per_seed_20000": 0.010249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~os0_10_10": {
+   "per_learner_1000": 0.00825,
+   "per_seed_1000": 0.015,
+   "per_learner_20000": 0.00825,
+   "per_seed_20000": 0.014,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~os1_10_0": {
+   "per_learner_1000": 0.0085,
+   "per_seed_1000": 0.013500000000000002,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~os1_15_10": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.014000000000000002,
+   "per_learner_20000": 0.009999999999999998,
+   "per_seed_20000": 0.013000000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~p111": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01525,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.0155,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~p222": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.015000000000000001,
+   "per_learner_20000": 0.010499999999999999,
+   "per_seed_20000": 0.01425,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~p333": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~r4a1": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.012,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord MPC-F~z33133": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.01025,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~3E-C_TRUCK": {
+   "per_learner_1000": 0.009999999999999998,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.00925,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~3ex1": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.0155,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~a4400_10_1": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.009250000000000001,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.009250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~grid_a41000_10_2": {
+   "per_learner_1000": 0.009250000000000001,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.00825,
+   "per_seed_20000": 0.013000000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~grid_lr400_13_1": {
+   "per_learner_1000": 0.00875,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.00775,
+   "per_seed_20000": 0.01425,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~grid_r4a2": {
+   "per_learner_1000": 0.01,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~grid_z31333": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~lr1000_16_2": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01425,
+   "per_learner_20000": 0.010499999999999999,
+   "per_seed_20000": 0.013500000000000002,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~lr400_13_2": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.013000000000000001,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~lr400_16_1": {
+   "per_learner_1000": 0.009000000000000001,
+   "per_seed_1000": 0.013999999999999999,
+   "per_learner_20000": 0.007,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~os0_10_10": {
+   "per_learner_1000": 0.012,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.010249999999999999,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~os1_10_0": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~os1_15_10": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~p111": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~p222": {
+   "per_learner_1000": 0.012750000000000001,
+   "per_seed_1000": 0.012,
+   "per_learner_20000": 0.012,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~p333": {
+   "per_learner_1000": 0.014,
+   "per_seed_1000": 0.013250000000000001,
+   "per_learner_20000": 0.013250000000000001,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord grid_os1_10_10~r4a1": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.0105,
+   "per_seed_20000": 0.015,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~3E-C_TRUCK": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.0125,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~3e": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.01325,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~3ex1": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.013500000000000002,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~copy": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.013250000000000001,
+   "per_learner_20000": 0.012,
+   "per_seed_20000": 0.010499999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~grid_a41000_10_2": {
+   "per_learner_1000": 0.00875,
+   "per_seed_1000": 0.0135,
+   "per_learner_20000": 0.00775,
+   "per_seed_20000": 0.0125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~grid_lr400_13_1": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~grid_r4a2": {
+   "per_learner_1000": 0.009999999999999998,
+   "per_seed_1000": 0.0155,
+   "per_learner_20000": 0.00925,
+   "per_seed_20000": 0.01475,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~grid_z31333": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.014,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~lr1000_16_2": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.009999999999999998,
+   "per_learner_20000": 0.0115,
+   "per_seed_20000": 0.00825,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~lr400_13_2": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.01425,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~lr400_16_1": {
+   "per_learner_1000": 0.014,
+   "per_seed_1000": 0.015,
+   "per_learner_20000": 0.012750000000000001,
+   "per_seed_20000": 0.014,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~nc": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.01075,
+   "per_learner_20000": 0.0125,
+   "per_seed_20000": 0.00925,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~os0_10_10": {
+   "per_learner_1000": 0.01,
+   "per_seed_1000": 0.009999999999999998,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.010249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~os1_10_0": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.01575,
+   "per_learner_20000": 0.0105,
+   "per_seed_20000": 0.017,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~os1_15_10": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.01325,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~p111": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~p222": {
+   "per_learner_1000": 0.009500000000000001,
+   "per_seed_1000": 0.0135,
+   "per_learner_20000": 0.00825,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~p333": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.0135,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~r4a1": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.0105,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_10_1~z33133": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.014,
+   "per_learner_20000": 0.008,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~3e": {
+   "per_learner_1000": 0.0095,
+   "per_seed_1000": 0.01525,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~3ex1": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.015,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.013500000000000002,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~a4400_10_1": {
+   "per_learner_1000": 0.01375,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.01225,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~copy": {
+   "per_learner_1000": 0.00875,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.008,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~grid_a41000_10_2": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.0105,
+   "per_seed_20000": 0.010499999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~grid_lr400_13_1": {
+   "per_learner_1000": 0.010249999999999999,
+   "per_seed_1000": 0.01025,
+   "per_learner_20000": 0.00775,
+   "per_seed_20000": 0.009999999999999998,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~grid_r4a2": {
+   "per_learner_1000": 0.0135,
+   "per_seed_1000": 0.013000000000000001,
+   "per_learner_20000": 0.013000000000000001,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~grid_z31333": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.01025,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~lr400_13_2": {
+   "per_learner_1000": 0.0095,
+   "per_seed_1000": 0.013000000000000001,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~lr400_16_1": {
+   "per_learner_1000": 0.01,
+   "per_seed_1000": 0.010249999999999999,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~nc": {
+   "per_learner_1000": 0.0085,
+   "per_seed_1000": 0.015,
+   "per_learner_20000": 0.0075,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~os0_10_10": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.01475,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~os1_10_0": {
+   "per_learner_1000": 0.012750000000000001,
+   "per_seed_1000": 0.00975,
+   "per_learner_20000": 0.010249999999999999,
+   "per_seed_20000": 0.00775,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~os1_15_10": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.009,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.0095,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~p222": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.016,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.01475,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~p333": {
+   "per_learner_1000": 0.00925,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.009,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~r4a1": {
+   "per_learner_1000": 0.01,
+   "per_seed_1000": 0.013999999999999999,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr1000_16_2~z33133": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.00925,
+   "per_seed_20000": 0.01025,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~3E-C_TRUCK": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~3e": {
+   "per_learner_1000": 0.014,
+   "per_seed_1000": 0.0155,
+   "per_learner_20000": 0.013250000000000001,
+   "per_seed_20000": 0.0165,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~3ex1": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.0105,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~a4400_10_1": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~copy": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.01575,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.014,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~grid_lr400_13_1": {
+   "per_learner_1000": 0.012750000000000001,
+   "per_seed_1000": 0.013999999999999999,
+   "per_learner_20000": 0.01225,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~grid_r4a2": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.01525,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.013000000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~grid_z31333": {
+   "per_learner_1000": 0.010249999999999999,
+   "per_seed_1000": 0.010249999999999999,
+   "per_learner_20000": 0.008,
+   "per_seed_20000": 0.0075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~nc": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.013500000000000002,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~os0_10_10": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.01,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~os1_10_0": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.010499999999999999,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~os1_15_10": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.009,
+   "per_seed_20000": 0.014249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~p222": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.0105,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~p333": {
+   "per_learner_1000": 0.009000000000000001,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.008,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~r4a1": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_13_2~z33133": {
+   "per_learner_1000": 0.00925,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~3E-C_TRUCK": {
+   "per_learner_1000": 0.00775,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.0065,
+   "per_seed_20000": 0.014249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~3e": {
+   "per_learner_1000": 0.013,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.012,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~3ex1": {
+   "per_learner_1000": 0.012,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~a4400_10_1": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.010499999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~copy": {
+   "per_learner_1000": 0.00875,
+   "per_seed_1000": 0.01325,
+   "per_learner_20000": 0.009,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~grid_a41000_10_2": {
+   "per_learner_1000": 0.01375,
+   "per_seed_1000": 0.01325,
+   "per_learner_20000": 0.014,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~grid_lr400_13_1": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~grid_r4a2": {
+   "per_learner_1000": 0.009000000000000001,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.0075,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~grid_z31333": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.00825,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~nc": {
+   "per_learner_1000": 0.01225,
+   "per_seed_1000": 0.009000000000000001,
+   "per_learner_20000": 0.0115,
+   "per_seed_20000": 0.00775,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~os0_10_10": {
+   "per_learner_1000": 0.0125,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.01075,
+   "per_seed_20000": 0.015,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~os1_10_0": {
+   "per_learner_1000": 0.012,
+   "per_seed_1000": 0.01575,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.013,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~os1_15_10": {
+   "per_learner_1000": 0.010249999999999999,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.009000000000000001,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~p111": {
+   "per_learner_1000": 0.009250000000000001,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~p222": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.01425,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.01325,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~p333": {
+   "per_learner_1000": 0.014,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~r4a1": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.014499999999999999,
+   "per_learner_20000": 0.00925,
+   "per_seed_20000": 0.01425,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord lr400_16_1~z33133": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.008749999999999999,
+   "per_seed_20000": 0.0125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~3E-C_TRUCK": {
+   "per_learner_1000": 0.01,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.01,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~3e": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.00925,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~3ex1": {
+   "per_learner_1000": 0.00875,
+   "per_seed_1000": 0.013000000000000001,
+   "per_learner_20000": 0.0072499999999999995,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~a4400_10_1": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.013500000000000002,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.012750000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~grid_a41000_10_2": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.013,
+   "per_learner_20000": 0.00925,
+   "per_seed_20000": 0.0135,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~grid_lr400_13_1": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.016,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.016,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~grid_r4a2": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.00875,
+   "per_learner_20000": 0.011,
+   "per_seed_20000": 0.00875,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~grid_z31333": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~nc": {
+   "per_learner_1000": 0.0105,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~os1_10_0": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.009500000000000001,
+   "per_seed_20000": 0.010499999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~os1_15_10": {
+   "per_learner_1000": 0.00825,
+   "per_seed_1000": 0.0105,
+   "per_learner_20000": 0.006500000000000001,
+   "per_seed_20000": 0.009250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~p111": {
+   "per_learner_1000": 0.0095,
+   "per_seed_1000": 0.014499999999999999,
+   "per_learner_20000": 0.00675,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~p222": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.0095,
+   "per_learner_20000": 0.00925,
+   "per_seed_20000": 0.009,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~p333": {
+   "per_learner_1000": 0.012,
+   "per_seed_1000": 0.0105,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.0095,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~r4a1": {
+   "per_learner_1000": 0.009000000000000001,
+   "per_seed_1000": 0.014,
+   "per_learner_20000": 0.00825,
+   "per_seed_20000": 0.0115,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os0_10_10~z33133": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.014,
+   "per_learner_20000": 0.010499999999999999,
+   "per_seed_20000": 0.01425,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~3E-C_TRUCK": {
+   "per_learner_1000": 0.00825,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.007,
+   "per_seed_20000": 0.009500000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~a4400_10_1": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.009000000000000001,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~copy": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.0115,
+   "per_learner_20000": 0.009999999999999998,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~grid_a41000_10_2": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.01325,
+   "per_learner_20000": 0.01175,
+   "per_seed_20000": 0.01125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~grid_lr400_13_1": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.00925,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.00775,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~grid_r4a2": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01375,
+   "per_learner_20000": 0.009250000000000001,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~grid_z31333": {
+   "per_learner_1000": 0.0105,
+   "per_seed_1000": 0.01525,
+   "per_learner_20000": 0.009000000000000001,
+   "per_seed_20000": 0.01525,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~nc": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.00975,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~os1_10_0": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.009000000000000001,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~p111": {
+   "per_learner_1000": 0.01125,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.01125,
+   "per_seed_20000": 0.014249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~p222": {
+   "per_learner_1000": 0.009250000000000001,
+   "per_seed_1000": 0.0135,
+   "per_learner_20000": 0.010499999999999999,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~p333": {
+   "per_learner_1000": 0.00925,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.01225,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~r4a1": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01475,
+   "per_learner_20000": 0.0095,
+   "per_seed_20000": 0.013999999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord os1_15_10~z33133": {
+   "per_learner_1000": 0.01175,
+   "per_seed_1000": 0.0125,
+   "per_learner_20000": 0.012750000000000001,
+   "per_seed_20000": 0.0095,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~3E-C_TRUCK": {
+   "per_learner_1000": 0.009999999999999998,
+   "per_seed_1000": 0.01125,
+   "per_learner_20000": 0.01025,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~3e": {
+   "per_learner_1000": 0.010249999999999999,
+   "per_seed_1000": 0.01075,
+   "per_learner_20000": 0.010249999999999999,
+   "per_seed_20000": 0.010499999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~3ex1": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.010499999999999999,
+   "per_seed_20000": 0.013250000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~a4400_10_1": {
+   "per_learner_1000": 0.0075,
+   "per_seed_1000": 0.0135,
+   "per_learner_20000": 0.00775,
+   "per_seed_20000": 0.01325,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~copy": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.011,
+   "per_learner_20000": 0.00875,
+   "per_seed_20000": 0.011,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~grid_a41000_10_2": {
+   "per_learner_1000": 0.0115,
+   "per_seed_1000": 0.013500000000000002,
+   "per_learner_20000": 0.01225,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~grid_lr400_13_1": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.01425,
+   "per_learner_20000": 0.009,
+   "per_seed_20000": 0.013000000000000001,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~grid_r4a2": {
+   "per_learner_1000": 0.00975,
+   "per_seed_1000": 0.01175,
+   "per_learner_20000": 0.0085,
+   "per_seed_20000": 0.012,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~grid_z31333": {
+   "per_learner_1000": 0.011,
+   "per_seed_1000": 0.013000000000000001,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.01175,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~nc": {
+   "per_learner_1000": 0.0095,
+   "per_seed_1000": 0.012750000000000001,
+   "per_learner_20000": 0.010499999999999999,
+   "per_seed_20000": 0.01075,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~os1_10_0": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.013,
+   "per_learner_20000": 0.01,
+   "per_seed_20000": 0.0125,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~p111": {
+   "per_learner_1000": 0.010499999999999999,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.01375,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~p222": {
+   "per_learner_1000": 0.01025,
+   "per_seed_1000": 0.014249999999999999,
+   "per_learner_20000": 0.010249999999999999,
+   "per_seed_20000": 0.013999999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  },
+  "chord p333~z33133": {
+   "per_learner_1000": 0.01075,
+   "per_seed_1000": 0.01225,
+   "per_learner_20000": 0.00975,
+   "per_seed_20000": 0.010249999999999999,
+   "ok_per_learner_20000": true,
+   "ok_per_seed_20000": true
+  }
+ }
+}

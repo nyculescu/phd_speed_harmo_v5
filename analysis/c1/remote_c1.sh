@@ -66,6 +66,9 @@ for l in open(sys.argv[1]):
 print({a: round(sum(v)/len(v),1) for a,v in sorted(w.items())})" "$1"
 }
 
+# The code must still be the shipped snapshot (MANIFEST), however the chain was started.
+m=$($PY toolchain/remote/manifest.py .) || { say "STOPPED: $m"; exit 1; }
+say "$m"
 say "code $(cat COMMIT), cpu $CPU, workers $W, price $PRICE/h, cap $CAP, rate ${COST_PER_RUN:-not yet measured}"
 sha256sum -c --quiet $D/data.sha256 >> "$R/run.log" 2>&1 || { say "STOPPED: data missing or changed (data.sha256)"; exit 1; }
 

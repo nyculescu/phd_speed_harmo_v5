@@ -4,14 +4,17 @@ every sample can move its level (V290); its reward is the mean over the interval
 ended: its last value is bootstrapped, so leaving neither earns nor costs anything and the reward can't favour staying on the road.
 
 Usage: python -m v5b2.freeway.train_per_cav smoke --out DIR
-       python -m v5b2.freeway.train_per_cav train --out DIR --learner 0 [--updates 250] [--n-envs 3] [--lagr JSON]
-Results come from b_train matrix with model {"pt": FILE} and ENV as its kw.
+       python -m v5b2.freeway.train_per_cav train --out DIR --learner 0 [--updates 250] [--n-envs 3] [--lagr JSON] [--resume FILE] [--allow-small-batch]
+Results come from train_merge_coordinator matrix with model {"pt": FILE} and ENV as its kw.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import multiprocessing as mp
+import platform
+import socket
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -38,6 +41,9 @@ LAGR = {"start": 1.0, "freeze": 20, "window": 20, "step": 1.0, "cap": 10.0, "tar
 RESIDUAL_P0 = 0.9     # 3B: probability of offset 0 at the start, for every input
 EP_KEYS = ("seed", "N", "dist_s", "E30", "E15", "brake3", "brake45", "passed", "arrived", "mean_v", "collisions", "contact_steps", "alks_s", "v2v_s",
            "changes", "reversals", "ignored", "steps", "gap25", "stop_gap")
+ROOT = Path(__file__).resolve().parents[2]
+RESUME_KEYS = ("opt", "rng", "torch_rng", "episodes", "run") # what a checkpoint must hold for a run to continue exactly
+SAME_RUN = ("learner", "n_envs", "env", "gamma", "lam", "levels", "seed", "workers", "lagr", "small_batch")
 
 
 def _mlp(n_in: int, n_out: int) -> nn.Sequential:
@@ -55,6 +61,26 @@ def init_residual(net: "Net", p0: float = RESIDUAL_P0) -> None:
     with torch.no_grad():
         last.weight.zero_()
         last.bias.copy_(torch.tensor([0.0, float(np.log(2.0 * p0 / (1.0 - p0))), 0.0]))
+
+
+def provenance(root: Path = ROOT) -> dict:
+    """The code, libraries and machine of a run, as plain values so that a checkpoint still loads with weights_only (audit
+    2026-11-26, F13). A deployed copy has no .git and names its commit in COMMIT; its files are not checked here, so clean is None."""
+    if not (root / ".git").exists() and (root / "COMMIT").exists():
+        commit, clean = (root / "COMMIT").read_text().strip(), None
+    else:
+        try:
+            head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True)
+            dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True)
+        except FileNotFoundError:
+            head = None
+        if head is None or head.returncode:
+            raise RuntimeError(f"the commit of {root} is unknown (no git checkout and no COMMIT file): a checkpoint could not name its code")
+        commit, clean = head.stdout.strip(), dirty.returncode == 0 and not dirty.stdout.strip()
+    info = Path("/proc/cpuinfo")
+    cpu = next((x.split(":", 1)[1].strip() for x in info.read_text().splitlines() if x.startswith("model name")), None) if info.exists() else None
+    return {"commit": commit, "clean": clean, "torch": str(torch.__version__), "numpy": str(np.__version__), "python": platform.python_version(),
+            "host": socket.gethostname(), "cpu": cpu}
 
 
 def episode_delay(ep: dict) -> float:
@@ -225,7 +251,7 @@ def _act(net: Net, scale: float, obs: list, scale_c: float = 1.0) -> list:
     due = [([v for v, d in zip(o[0], o[3]) if d], o[1][o[3]], o[2]) for o in obs]
     lo = np.concatenate([d[1] for d in due])
     gl = np.concatenate([np.repeat(d[2][None], len(d[0]), 0) for d in due])
-    if not len(lo):     # no vehicle due in any env this step (low ALKS shares, T1107); the evaluation path returns {} the same way
+    if not len(lo): # no vehicle is due in any environment (low ALKS shares): the step is skipped and no random number is drawn
         e = np.zeros(0, np.float32)
         return [(ids, np.zeros(0, np.int64), e, e, l, g, e) for ids, l, g in due]
     with torch.no_grad():
@@ -340,7 +366,14 @@ def combined_advantage(ad: torch.Tensor, adc: torch.Tensor | None, lam_dual: flo
     return (ad - lam_dual * adc) / (1.0 + lam_dual)
 
 
-def update(net: Net, opt, batch: tuple, scale: float, rng: np.random.Generator, lam_dual: float = 0.0, scale_c: float = 1.0) -> dict:
+def update(net: Net, opt, batch: tuple, scale: float, rng: np.random.Generator, lam_dual: float = 0.0, scale_c: float = 1.0, small_batch: bool = False) -> dict:
+    """PPO epochs over whole minibatches of BATCH; the remainder is dropped. A batch below BATCH would take no gradient step, so it
+    is refused unless small_batch says the caller wants only rollouts and input statistics (audit 2026-11-26, F10)."""
+    if len(batch[2]) < BATCH:
+        msg = f"{len(batch[2])} samples are fewer than one minibatch of {BATCH}: no gradient step"
+        if not small_batch:
+            raise ValueError(f"{msg}. Collect more per update (environments, episode length), or pass small_batch (--allow-small-batch) to keep the weights as they are")
+        print(f"WARNING: {msg}, the weights stay as they are (small_batch)", file=sys.stderr, flush=True)
     lo, gl, a, lp, adv, ret = (torch.from_numpy(x) for x in batch[:6])
     ret = ret / scale
     cost = len(batch) > 8 and batch[8] is not None
@@ -375,7 +408,7 @@ def update(net: Net, opt, batch: tuple, scale: float, rng: np.random.Generator, 
                 kl += float((lp[b] - d.log_prob(a[b])).mean())
                 cf += float(((ratio - 1.0).abs() > CLIP).float().mean())
             k += 1
-    out = {"entropy": ent / max(k, 1), "value_loss": vl / max(k, 1), "n": n, "kl": kl / max(k, 1), "clipfrac": cf / max(k, 1), "ev": ev}
+    out = {"entropy": ent / max(k, 1), "value_loss": vl / max(k, 1), "n": n, "kl": kl / max(k, 1), "clipfrac": cf / max(k, 1), "ev": ev, "minibatches": k}
     if cost:
         out |= {"value_loss_c": vlc / max(k, 1), "ev_c": evc}
     return out
@@ -387,6 +420,8 @@ def tb_scalars(w, u: int, st: dict, batch: tuple, scale: float, wall: float, lam
     put("ppo/reward_per_decision", batch[6].mean())
     for k in ("entropy", "value_loss", "kl", "clipfrac", "ev", "n"):
         put(f"ppo/{k}", st[k])
+    if "minibatches" in st: # the gradient steps this update took: 0 marks a small batch that was let through
+        put("ppo/minibatches", st["minibatches"])
     put("ppo/scale", scale)
     put("ppo/wall_s", wall)
     if lam_dual is not None:
@@ -409,32 +444,55 @@ def tb_scalars(w, u: int, st: dict, batch: tuple, scale: float, wall: float, lam
             put(f"{q}/lv{i}", x)
         if "offset_moves" in ep:
             put(f"{q}/offset_moves", ep["offset_moves"])
-        for k in ("r_emerg", "r_jerk", "r_safe"):     # T1108: the comfort terms' sums, so a term absent in training shows (V294)
+        for k in ("r_emerg", "r_jerk", "r_safe"): # the comfort terms' sums, so a term absent in training shows (V294)
             if k in ep:
                 put(f"{q}/{k}", ep[k])
     w.flush()
 
 
 def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | None = None, resume: str | None = None,
-          gamma: float = GAMMA, lam: float = LAM, levels: tuple = LEVELS, net_seed: int = 20261103, lagr: dict | None = None) -> Path:
-    """lagr (2C): {"ref": {level: d_ref}} plus optional overrides of LAGR; needs env reward_mode 'lagr'. Logs go to TensorBoard only (V394)."""
+          gamma: float = GAMMA, lam: float = LAM, levels: tuple = LEVELS, net_seed: int = 20261103, lagr: dict | None = None, small_batch: bool = False) -> Path:
+    """lagr (2C): {"ref": {level: d_ref}} plus optional overrides of LAGR; needs env reward_mode 'lagr'. Logs go to TensorBoard only (V394).
+    small_batch: an update of fewer than BATCH samples passes without a gradient step, for wiring and identity runs; else it is refused.
+    resume: a checkpoint of this trainer with the same settings. `updates` is then the total: the run goes on at the checkpoint's update,
+    optimiser, generators and training seeds. A checkpoint saved before these were stored gives its weights and scale only, with a warning.
+    The settings and the code's provenance are written to <name>_config.json before the first episode and marked finished at the end."""
     from torch.utils.tensorboard import SummaryWriter
     env_kw = env_kw or {}
     if bool(lagr) != (env_kw.get("reward_mode") == "lagr"):
         raise ValueError("2C needs both the lagr settings and reward_mode 'lagr'")
     if resume and (lagr or env_kw.get("base_rule")):
         raise ValueError("resume is not supported for round-1 candidates")
+    prov = provenance()
     torch.set_num_threads(1)
     seed = net_seed + learner
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     out.mkdir(parents=True, exist_ok=True)
     name = f"C{learner}"
+    cfg_l = {**LAGR, **(lagr or {})}
+    run = json.loads(json.dumps({"learner": learner, "updates": updates, "n_envs": n_envs, "env": {**ENV, **env_kw}, "gamma": gamma, "lam": lam, "levels": levels, "seed": seed, "inputs": INPUT_NORM,
+                                 "workers": [FIRST_WORKER + learner * n_envs + i for i in range(n_envs)], "lagr": cfg_l if lagr else None, "log": "tensorboard", "small_batch": small_batch}))
+    u0 = episodes = 0 # the update to start at, and the episodes each environment has run before it
+    ck = lacks = None
+    if resume:
+        ck = torch.load(resume, map_location="cpu")
+        lacks = [k for k in RESUME_KEYS if k not in ck]
+        if lacks:
+            print(f"WARNING: {resume} lacks {lacks}: only its weights and critic scale are restored. Adam starts fresh, updates count from 0 and every "
+                  "environment starts again at its first training seed", file=sys.stderr, flush=True)
+        else:
+            differ = [k for k in SAME_RUN if ck["run"].get(k) != run[k]]
+            if differ:
+                raise ValueError(f"{resume} was trained with other settings: {differ}")
+            u0, episodes = ck["u"], ck["episodes"]
+            if u0 >= updates:
+                raise ValueError(f"{resume} is at update {u0}: --updates is the total and must be above it")
     ctx = mp.get_context("spawn")
     conns, procs = [], []
     for i in range(n_envs):
         a, b = ctx.Pipe()
-        kw = {**ENV, "share": 0.5, **env_kw, "levels": levels, "worker": FIRST_WORKER + learner * n_envs + i, "n_ep0": NEP0 + i, "run_dir": str(out / "rd")}
+        kw = {**ENV, "share": 0.5, **env_kw, "levels": levels, "worker": FIRST_WORKER + learner * n_envs + i, "n_ep0": NEP0 + i + episodes, "run_dir": str(out / "rd")}
         p = ctx.Process(target=_worker, args=(b, kw), daemon=True)
         p.start()
         b.close()     # else a dead worker never gives the parent an EOF
@@ -446,7 +504,6 @@ def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | Non
         init_residual(net)
     opt = torch.optim.Adam(net.parameters(), lr=LR, eps=1e-5)
     scale = scale_c = 1.0
-    cfg_l = {**LAGR, **(lagr or {})}
     d_ref = {float(k): float(v) for k, v in cfg_l.get("ref", {}).items()}
     if lagr and sorted(d_ref) != sorted(float(x) for x in levels):
         raise ValueError(f"2C needs d_ref at every level: {sorted(d_ref)}")
@@ -457,25 +514,38 @@ def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | Non
     if timed and (lagr or resume):
         raise ValueError("the event clock is not built for 2C or resume")
     if resume:
-        ck = torch.load(resume, map_location="cpu")
         net.restore(ck["net"])
         scale = ck["scale"]
+        if not lacks:
+            opt.load_state_dict(ck["opt"])
+            rng.bit_generator.state = ck["rng"]
+            torch.set_rng_state(ck["torch_rng"])
     t0 = time.time()
     tbd = out / "tb" / name
     if tbd.exists() and any(tbd.iterdir()):     # a reader would mix old and new event files (review, V424)
         raise RuntimeError(f"{tbd} is not empty; move it aside first")
+    record = {**run, "prov": prov, "resume": {"file": str(resume), "u": ck.get("u"), "lacks": lacks, "prov": ck.get("prov")} if resume else None}
+    (out / f"{name}_config.json").write_text(json.dumps({**record, "finished": False})) # before the first episode: a run that stops early still says what it was
+
+    def checkpoint(u_done: int) -> dict:
+        """The old keys first, unchanged; the rest is provenance and what an exact continuation needs."""
+        return {"net": net.state_dict(), "scale": scale, "u": u_done, **meta, **({"scale_c": scale_c, "lambda": lam_dual} if lagr else {}),
+                "prov": prov, "run": run, "episodes": episodes, "opt": opt.state_dict(), "rng": rng.bit_generator.state, "torch_rng": torch.get_rng_state()}
+
     w = SummaryWriter(str(tbd))
     if not resume:     # statistics only: nothing is learned from these episodes
         pilot = collect(net, scale, conns, gamma, lam, scale_c, timed)
+        episodes += 1
         net.observe(pilot[0], pilot[1])
         (out / f"{name}_pilot.json").write_text(json.dumps({"n": len(pilot[0]), "lo_mean": net.lo_mean.tolist(), "lo_var": net.lo_var.tolist(), "gl_mean": net.gl_mean.tolist(), "gl_var": net.gl_var.tolist(), "seeds": [ep["seed"] for ep in pilot[7]]}))
-    for u in range(updates):
+    for u in range(u0, updates):
         batch = collect(net, scale, conns, gamma, lam, scale_c, timed)
+        episodes += 1
         if u == 0 and not resume:     # the critics' units are fixed once, from the first returns
             scale = max(float(batch[5].std()), 1e-3)
             if lagr:
                 scale_c = max(float(batch[9].std()), 1e-3)
-        st = update(net, opt, batch, scale, rng, lam_dual or 0.0, scale_c)
+        st = update(net, opt, batch, scale, rng, lam_dual or 0.0, scale_c, small_batch)
         if net.n_seen:
             net.observe(batch[0], batch[1])
         lam_used, j = lam_dual, None
@@ -485,12 +555,11 @@ def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | Non
                 lam_dual, j = dual_step(lam_dual, [x for r in ratios[-cfg_l["window"]:] for x in r], cfg_l)
         tb_scalars(w, u, st, batch, scale, time.time() - t0, lam_used, j, scale_c if lagr else None)
         if (u + 1) % 50 == 0:
-            torch.save({"net": net.state_dict(), "scale": scale, "u": u + 1, **meta, **({"scale_c": scale_c, "lambda": lam_dual} if lagr else {})}, out / f"{name}_u{u + 1}.pt")
+            torch.save(checkpoint(u + 1), out / f"{name}_u{u + 1}.pt")
     w.close()
     f = out / f"{name}_final.pt"
-    torch.save({"net": net.state_dict(), "scale": scale, "u": updates, **meta, **({"scale_c": scale_c, "lambda": lam_dual} if lagr else {})}, f)
-    (out / f"{name}_config.json").write_text(json.dumps({"learner": learner, "updates": updates, "n_envs": n_envs, "env": {**ENV, **env_kw}, "gamma": gamma, "lam": lam, "levels": levels, "seed": seed, "inputs": INPUT_NORM,
-                                                         "workers": [FIRST_WORKER + learner * n_envs + i for i in range(n_envs)], "lagr": cfg_l if lagr else None, "log": "tensorboard"}))
+    torch.save(checkpoint(updates), f)
+    (out / f"{name}_config.json").write_text(json.dumps({**record, "finished": True}))
     for c in conns:
         c.send(("close", None))
     for p in procs:
@@ -510,7 +579,8 @@ def _const(env, level: int, track: list | None = None) -> dict:
 
 def smoke(out: Path) -> list:
     """V231: level 0 reproduces the zone env exactly; a level reaches SUMO; levels move at the allowed rate; rewards and
-    observations are finite and sized; a short PPO run saves a model that drives an evaluation row."""
+    observations are finite and sized; a short PPO run saves a model that drives an evaluation row. That run is too short for a
+    minibatch (2 environments, 100 s), so it checks the wiring and takes no gradient step."""
     import libsumo as ls
     from v5b2.freeway import train_merge_coordinator as bt
     bad = []
@@ -567,7 +637,7 @@ def smoke(out: Path) -> list:
     if np.std(list(rew.values())) <= 0 or not t.stats:
         bad.append("per-vehicle reward is absent in training mode")
     t.close()
-    f = train(out / "ppo", 0, 2, 2, {"episode": 100.0, "warm": 120.0})
+    f = train(out / "ppo", 0, 2, 2, {"episode": 100.0, "warm": 120.0}, small_batch=True)
     row = bt._eval_one(({"pt": str(f)}, 0.5, 4600.0, s, str(out / "rd"), {**ENV, "episode": 100.0, "warm": 120.0}, True))
     if not row["alks_s"]:
         bad.append("evaluation row empty")
@@ -588,6 +658,7 @@ def main(argv: list) -> int:
     ap.add_argument("--levels", default=json.dumps(LEVELS))
     ap.add_argument("--net-seed", type=int, default=20261103, help="network seed of learner 0")
     ap.add_argument("--lagr", default="", help="2C: JSON with ref per level, overrides of LAGR")
+    ap.add_argument("--allow-small-batch", action="store_true", help="let an update of fewer than BATCH samples pass without a gradient step")
     a = ap.parse_args(argv)
     out = Path(a.out)
     if a.phase == "smoke":
@@ -595,7 +666,8 @@ def main(argv: list) -> int:
         bad = smoke(out)
         print("smoke:", "ok" if not bad else bad, flush=True)
         return 1 if bad else 0
-    print("model:", train(out, a.learner, a.updates, a.n_envs, json.loads(a.env), a.resume, a.gamma, a.lam, tuple(json.loads(a.levels)), a.net_seed, json.loads(a.lagr) if a.lagr else None), flush=True)
+    print("model:", train(out, a.learner, a.updates, a.n_envs, json.loads(a.env), a.resume, a.gamma, a.lam, tuple(json.loads(a.levels)), a.net_seed, json.loads(a.lagr) if a.lagr else None,
+                          a.allow_small_batch), flush=True)
     return 0
 
 

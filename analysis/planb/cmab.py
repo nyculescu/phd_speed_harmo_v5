@@ -31,11 +31,11 @@ ROOT = HERE.parent.parent
 for p in (ROOT, ROOT / "analysis/round1", ROOT / "analysis/round2"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
-import cma2  # noqa: E402
-from common1 import COND, OPPONENTS, rule_cfg  # noqa: E402
+import cma2 # noqa: E402
+from common1 import COND, OPPONENTS, healthy, rule_cfg, val # noqa: E402
 
 sys.path.insert(0, str(HERE))
-import pb  # noqa: E402
+import pb # noqa: E402
 
 CELLS = ("SURGE", "TRUCK")
 Q = 5300.0
@@ -58,7 +58,9 @@ LABEL_OK, LABEL_NOT, LABEL_CEIL = "met the plateau criterion", "not converged at
 
 
 def slim(row: dict) -> dict:
-    return {"q": row["q"], "seed": row["seed"], **{k: float(row.get(k) or 0.0) for k in KEYS}}
+    """As pb.slim, with this file's keys: a fatal health code stops the search, and the keys are read by common.val."""
+    healthy(row)
+    return {"q": row["q"], "seed": row["seed"], **{k: val(row, k) for k in KEYS}}
 
 
 def run_cfg(a: tuple) -> dict:
@@ -80,6 +82,8 @@ def run_jobs(jobs: list, workers: int):
             except BrokenProcessPool:
                 raise
             except Exception as x:
+                if isinstance(x, RuntimeError) and str(x).startswith("HEALTH FAIL "): # a health refusal is not run again (V740)
+                    raise
                 failed.append(j[0])
                 print("FAILED", j[0], j[2], j[3], repr(x)[:300], flush=True)
                 continue

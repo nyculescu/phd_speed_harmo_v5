@@ -9,6 +9,15 @@ from common import ENVS, FIRST_WORKER, LEARNERS, LEVELS, NET_SEED, UPDATES
 from v5b2.freeway import train_per_cav as ct
 
 
+def need_json_logs(d: Path) -> None:
+    """Stop at the start unless d holds the JSON-lines logs of every learner."""
+    missing = [f"C{i}_{k}.jsonl" for i in range(LEARNERS) for k in ("updates", "episodes") if not (d / f"C{i}_{k}.jsonl").is_file()]
+    if missing:
+        raise SystemExit(f"{d} holds no {missing[0]} ({len(missing)} of {2 * LEARNERS} log files missing): this script reads the JSON-lines training logs "
+                         "that the trainer wrote up to tag baseline-v3 (c6ab487) and replaced by TensorBoard event files at be01900 (V394), so run it on "
+                         "baseline-v3's stored train folder or from that tag")
+
+
 def stat(rows: list) -> tuple:
     """Rows of one attempt, one per update, in order."""
     r = np.array([x["r"] for x in rows])
@@ -27,6 +36,7 @@ def settings_differ(cfg: dict, i: int, env: dict) -> list:
 
 if __name__ == "__main__":
     d, env = Path(sys.argv[1]), json.load(open(sys.argv[2]))
+    need_json_logs(d)
     failed, wrong = [], []
     for i in range(LEARNERS):
         rows = [json.loads(x) for x in open(d / f"C{i}_updates.jsonl")]

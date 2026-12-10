@@ -1,0 +1,68 @@
+[
+ {
+  "manifest": "conf3",
+  "checksums": "/home/catalin/work/phd/v5b1_runs/baseline_v3/SHA256SUMS",
+  "prefix": "conf3/",
+  "checksums_file_time": "2026-11-05T21:08:01-07:00",
+  "in_manifest": 220,
+  "in_checksums": 127,
+  "in_both": 127,
+  "equal": 127,
+  "only_in_manifest": 93
+ },
+ {
+  "manifest": "conf3b",
+  "checksums": "/home/catalin/work/phd/v5b1_runs/baseline_v3/SHA256SUMS",
+  "prefix": "conf3b/",
+  "checksums_file_time": "2026-11-05T21:08:01-07:00",
+  "in_manifest": 3,
+  "in_checksums": 3,
+  "in_both": 3,
+  "equal": 3,
+  "only_in_manifest": 0
+ },
+ {
+  "manifest": "planb_remote",
+  "checksums": "/home/catalin/work/phd/v5b1_runs/baseline_v5/SHA256SUMS",
+  "prefix": "runs/planb_remote/",
+  "checksums_file_time": "2026-11-10T16:37:57-07:00",
+  "in_manifest": 663,
+  "in_checksums": 663,
+  "in_both": 663,
+  "equal": 663,
+  "only_in_manifest": 0
+ },
+ {
+  "manifest": "planb_s34_remote",
+  "checksums": "/home/catalin/work/phd/v5b1_runs/baseline_v5/SHA256SUMS",
+  "prefix": "runs/planb_s34_remote/",
+  "checksums_file_time": "2026-11-10T16:37:57-07:00",
+  "in_manifest": 101,
+  "in_checksums": 101,
+  "in_both": 101,
+  "equal": 101,
+  "only_in_manifest": 0
+ },
+ {
+  "manifest": "planb_s56_remote",
+  "checksums": "/home/catalin/work/phd/v5b1_runs/baseline_v5/SHA256SUMS",
+  "prefix": "runs/planb_s56_remote/",
+  "checksums_file_time": "2026-11-10T16:37:57-07:00",
+  "in_manifest": 28448,
+  "in_checksums": 28448,
+  "in_both": 28448,
+  "equal": 28448,
+  "only_in_manifest": 0
+ },
+ {
+  "manifest": "round2_evalremote",
+  "checksums": "/home/catalin/work/phd/v5b1_runs/round2_evalremote.local_sums",
+  "prefix": "",
+  "checksums_file_time": "2026-11-07T21:15:21-07:00",
+  "in_manifest": 73,
+  "in_checksums": 23,
+  "in_both": 23,
+  "equal": 23,
+  "only_in_manifest": 50
+ }
+]

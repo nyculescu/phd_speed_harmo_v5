@@ -20,3 +20,5 @@ Found while building S0. None changes a cell, opponent, measure, margin, n or m 
 | 2026-11-08 | 1 | 7,480,000 | the placeholder ASCH in TRUCK again, with an input diagnostic | inputs read at 300 decisions (empty bins only at the first); no switch. Seen in passing: the diagnostic's zone minimum speeds (78.7, 63.8, 59.6 km/h) for this one run; no gate quantity was computed |
 
 The runs sum to 21 (7 + 7 + 6 + 1), as V481 records. Seed 7,480,000 is the S1/S5 smoke seed (§6); running it in S0 departs from §7.1 ("no simulation except unit tests"), which V481 noted as logged but no V# records as a deviation yet (review F26).
+
+Added 2026-11-27 (audit finding D10): the last clause is out of date. V482 (2026-11-08, item F26) records it: "S0's 21 simulations (3 crashed), including seed 7,480,000 (the S1/S5 smoke seed, kept), are a logged deviation from §7.1/§6". This file's last content commit (`0b87f7f`, 17:30) is earlier than the protocol commit that carries V482 (`b6dbea6`, 19:30), and the sentence was not updated afterwards.

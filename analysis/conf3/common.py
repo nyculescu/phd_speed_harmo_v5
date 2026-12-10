@@ -48,13 +48,16 @@ def cfg(ctrl: dict, cond: str, plant: dict | None = None) -> dict:
 
 
 def load(*files) -> dict:
-    """(name, q) -> seed -> row. Plain or gzipped JSON lines."""
+    """(name, q) -> seed -> row. Plain or gzipped JSON lines. A row given twice stops the reading."""
     T = defaultdict(dict)
     for f in files:
         with (gzip.open(f, "rt") if str(f).endswith(".gz") else open(f)) as h:
             for line in h:
                 r = json.loads(line)
-                T[(r["name"], r["q"])][r["seed"]] = r
+                A = T[(r["name"], r["q"])]
+                if r["seed"] in A:
+                    raise ValueError(f"duplicate row {r['name']} {r['q']} {r['seed']} in {f}")
+                A[r["seed"]] = r
     return T
 
 
@@ -70,10 +73,24 @@ def check_rows(T: dict, n: int) -> None:
                 assert r.get(k) is not None, (name, q, r["seed"], k)
 
 
+# evaluate.run_one writes these counts on their first hit only, so an absent one reads 0. end_stop2 exists only on plants with lane 4a,
+# and tau_* and lv_* only where the environment has levels (CavEnv): in a no-control row they are not measured, and prerun.py reads
+# them there as 0. The split and ramp-2 instrument counts are left out, as absent there can mean the instrument was off.
+COUNTERS = ("ttc3", "ttc2", "ttc15", "sev3", "b3_step", "b45_step", "b7_step", "alks_b3_step", "alks_b45_step", "alks_b7_step", "alks_full_events", "alks_full_moving",
+            "alks_full_creep", "free_brake_alks", "free_brake_alks_step", "undertakes", "pass_merging", "pass_lane_change", "pass_straight", "pass_side_by_side",
+            "end_stop2", "tau_mismatch", "tau_on_n", "tau_on_match")
+COUNTER_PREFIXES = ("ttc3_", "ttc2_", "ttc15_", "sev3_", "lv_sum_", "lv_n_")
+
+
 def val(row: dict, key: str) -> float:
-    """A counter that never fired is absent from the row."""
-    v = row.get(key)
-    return 0.0 if v is None else float(v)
+    """A counter that never fired is absent from the row and reads 0. A None, or any other absent key, stops the reading."""
+    if key in row:
+        if row[key] is None:
+            raise ValueError(f"{key} is None in row {row.get('name')} {row.get('q')} {row.get('seed')}")
+        return float(row[key])
+    if key in COUNTERS or key.startswith(COUNTER_PREFIXES):
+        return 0.0
+    raise ValueError(f"{key} is absent from row {row.get('name')} {row.get('q')} {row.get('seed')} and is not a first-hit counter")
 
 
 def raw(A: dict, B: dict, key: str, sign: int = -1, pct=(1.25, 98.75)) -> tuple:

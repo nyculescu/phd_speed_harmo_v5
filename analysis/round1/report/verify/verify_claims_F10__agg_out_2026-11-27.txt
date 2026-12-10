@@ -1,0 +1,13 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F10__agg.py /home/catalin/work/phd/v5b1_runs/round1_remote/out/test/test.jsonl (arguments chosen at the re-run)
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+['a4400_10_1', 'copy', 'd0', 'd1', 'd2', 'd3', 'd4', 'f0', 'f1', 'f2', 'f3', 'f4', 'lr1000_10_1', 'lr1000_16_2', 'lr400_13_2', 'lr400_16_1', 'nc', 'os0_10_10', 'os1_10_0', 'os1_15_10', 'p333', 'r4a1', 'w0', 'w1', 'w2', 'w3', 'w4', 'z33133']
+X1 v3w {'ttc2': (264.4, 40), 'ttc15': (57.9, 40), 'ttc_net': (1825.2, 40)}
+X1 p333 {'ttc2': (760.0, 40), 'ttc15': (146.0, 40), 'ttc_net': (3067.5, 40)}
+X1 os1_15_10 {'ttc2': (594.5, 40), 'ttc15': (87.0, 40), 'ttc_net': (2605.5, 40)}
+X1 nc {'ttc2': (191.0, 40), 'ttc15': (40.0, 40), 'ttc_net': (1435.5, 40)}
+X2 v3w {'ttc2': (225.0, 40), 'ttc15': (49.4, 40), 'ttc_net': (1504.2, 40)}
+X2 p333 {'ttc2': (588.5, 40), 'ttc15': (121.5, 40), 'ttc_net': (2449.0, 40)}
+X2 os1_15_10 {'ttc2': (424.0, 40), 'ttc15': (82.0, 40), 'ttc_net': (1902.0, 40)}
+X2 nc {'ttc2': (212.0, 40), 'ttc15': (53.5, 40), 'ttc_net': (1436.0, 40)}

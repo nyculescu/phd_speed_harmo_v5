@@ -1,0 +1,171 @@
+{
+ "label": "post hoc, audit 2026-11-26, report-only",
+ "tolerance_m_s2": 0.01,
+ "runs_root": "/home/catalin/work/phd/v5b1_runs",
+ "code_sha256": {
+  "analysis/planb/read6.py": "9c8f25c070609528f0903e3e201dc118aef92220c91af49f91b44e9dabef4264",
+  "analysis/c1/read_c1.py": "b4a49b533bc8165bb2ad22293dd261d650e553200a5e412cada2649b711b1d93",
+  "analysis/c1/read_cf.py": "357c2dcb2bc448bbc06e0637839681bbff45665e8b2d5f8c1b4819870b7fce15",
+  "v5b2/freeway/evaluate.py": "b1c9b0da4c8e0aca15411a518248e00340106d0955ae167e30c32334061a827f",
+  "analysis/audit1/metrics.py": "b89f936b513f22a95a1410b7ac3c87ee5a030a013b7901cd24dbe8d727f59c75",
+  "analysis/v505/read_m2.py": "11251a43b930908e47942373b98a199cc2c0ee93a22d9d2b6c8445d73ab9ed6a",
+  "analysis/vv/read_vv.py": "d4430134c3452c346bb6ddea6f9731809689117e576de68602c8a2e30923718b",
+  "analysis/conf3/decide3.py": "dfde1d50b7ae2ef045d0323ba1091c9d0ac5dfd2465138f4196cbce3ece833ae",
+  "analysis/conf3/common.py": "2fb39034d6583fb24925931a4fc3721596fb494bf5a917afead1add55ac1656d"
+ },
+ "stored": {
+  "label": "SENSITIVE",
+  "null_rate": 0.0485,
+  "tests": {
+   "SL450|nc|ttc_merge2": {
+    "pt": -34.59937565036421,
+    "ci": [
+     -60.97814776274714,
+     -15.244536940686785
+    ],
+    "sensitive": true
+   },
+   "SL450|nc|b45_merge2": {
+    "pt": -42.07949872723896,
+    "ci": [
+     -63.16820050910545,
+     -28.020364205992905
+    ],
+    "sensitive": true
+   },
+   "SL450|p333|ttc_merge2": {
+    "pt": -80.41733547351524,
+    "ci": [
+     -155.0561797752809,
+     -34.06776685393288
+    ],
+    "sensitive": true
+   },
+   "SL450|p333|b45_merge2": {
+    "pt": -68.97790055248625,
+    "ci": [
+     -139.50276243093919,
+     -39.060773480663855
+    ],
+    "sensitive": true
+   },
+   "SL600|nc|ttc_merge2": {
+    "pt": -66.18106139438085,
+    "ci": [
+     -95.42143600416233,
+     -45.05723204994797
+    ],
+    "sensitive": true
+   },
+   "SL600|nc|b45_merge2": {
+    "pt": -70.80477775602192,
+    "ci": [
+     -87.66399060113565,
+     -54.063050714705824
+    ],
+    "sensitive": true
+   },
+   "SL600|p333|ttc_merge2": {
+    "pt": -98.15409309791332,
+    "ci": [
+     -170.62600321027287,
+     -48.15409309791332
+    ],
+    "sensitive": true
+   },
+   "SL600|p333|b45_merge2": {
+    "pt": -92.87292817679536,
+    "ci": [
+     -150.20899516574866,
+     -57.73480662983502
+    ],
+    "sensitive": true
+   }
+  }
+ },
+ "ev_reach45_m2": {
+  "label": "SENSITIVE",
+  "null_rate": 0.0415,
+  "tests": {
+   "SL450|nc|b45_merge2": {
+    "pt": -3.41833966359197,
+    "ci": [
+     -14.378730330982096,
+     1.9533369506239826
+    ],
+    "sensitive": false
+   },
+   "SL450|p333|b45_merge2": {
+    "pt": -25.44837615123606,
+    "ci": [
+     -40.814348036839554,
+     -12.845067862336474
+    ],
+    "sensitive": true
+   },
+   "SL600|nc|b45_merge2": {
+    "pt": -6.7281606077048295,
+    "ci": [
+     -16.223548562126965,
+     3.6353771025501898
+    ],
+    "sensitive": false
+   },
+   "SL600|p333|b45_merge2": {
+    "pt": -26.223945710130877,
+    "ci": [
+     -47.115850702859916,
+     -16.1415414444983
+    ],
+    "sensitive": true
+   }
+  },
+  "changes": false,
+  "tests_changed": [
+   "SL450|nc|b45_merge2",
+   "SL600|nc|b45_merge2"
+  ]
+ },
+ "ev_beyond45_m2": {
+  "label": "SENSITIVE",
+  "null_rate": 0.043,
+  "tests": {
+   "SL450|nc|b45_merge2": {
+    "pt": -14.285714285714285,
+    "ci": [
+     -50.79365079365079,
+     3.1746031746031744
+    ],
+    "sensitive": false
+   },
+   "SL450|p333|b45_merge2": {
+    "pt": -60.714285714285715,
+    "ci": [
+     -112.5,
+     -30.357142857142854
+    ],
+    "sensitive": true
+   },
+   "SL600|nc|b45_merge2": {
+    "pt": -50.79365079365079,
+    "ci": [
+     -82.53968253968253,
+     -9.523809523809524
+    ],
+    "sensitive": true
+   },
+   "SL600|p333|b45_merge2": {
+    "pt": -68.75,
+    "ci": [
+     -116.07142857142858,
+     -40.17857142857143
+    ],
+    "sensitive": true
+   }
+  },
+  "changes": false,
+  "tests_changed": [
+   "SL450|nc|b45_merge2"
+  ]
+ }
+}

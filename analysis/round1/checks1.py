@@ -1,8 +1,10 @@
 """Round 1 pre-run checks (protocol, "Order and checks before the run", items 3-6). Each prints PASS or FAIL lines and exits 1 on a failure.
-usage: checks1.py identity|rows|smoke OUT_DIR [OLD_CODE_DIR]
-  identity: the old frozen trainer and this one give identical weights after one update in baseline-v3's mode (needs OLD_CODE_DIR)
-  rows:     stored rows reproduce on every key (T3), and a zero-offset residual reproduces the stored os1_15_10 row (3B)
-  smoke:    two updates of each candidate in training mode on the smoke seed; costs, charges, offsets, TensorBoard read-back"""
+usage: checks1.py identity|rows|smoke OUT_DIR [OLD_CODE_DIR [ENVS]]
+  identity: the old frozen trainer and this one give identical weights after one pilot and one update in baseline-v3's mode (needs
+    OLD_CODE_DIR), on ENVS environments, 3 by default so that the update takes gradient steps. ENVS 1 repeats round 1's run (V424),
+    whose update of 1,860 samples held no minibatch of 4,096: it covered rollouts, input statistics and the critic scale.
+  rows: stored rows reproduce on every key (T3), and a zero-offset residual reproduces the stored os1_15_10 row (3B)
+  smoke: two updates of each candidate in training mode on the smoke seed; costs, charges, offsets, TensorBoard read-back"""
 import gzip
 import json
 import os
@@ -16,12 +18,15 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from common1 import BASE, CANDIDATES, ENV_V3, GAMMA, LAM, LEVELS, NET_SEED, OPPONENTS, Q, RULE, ROOT, SEEDS_SMOKE, env_for, incumbent, pt_cfg, rule_cfg
+from common1 import BASE, CANDIDATES, DATA, ENV_V3, GAMMA, LAM, LEVELS, NET_SEED, OPPONENTS, Q, RULE, ROOT, SEEDS_SMOKE, env_for, healthy, incumbent, pt_cfg, rule_cfg
 from v5b2.freeway import environments as be, train_per_cav as ct, evaluate as ps
 
 PY = sys.executable
 SKIP = {"name", "cfg"}     # the arm label and the config, which names a policy path
 SHORT = {"episode": 150.0, "warm": 120.0, "seeds": [SEEDS_SMOKE]}
+IDENTITY_ENVS = 3
+# The trainer's file in a code tree, newest first: baseline-v3's frozen tree (d2b2ecc) predates the renames of ac6e0fb and 3fc3ed4.
+TRAINERS = ("v5b2/freeway/train_per_cav.py", "v5b2/fleet/c_train.py", "v5b/fleet/c_train.py")
 
 
 def compare(new: dict, old: dict) -> list:
@@ -39,7 +44,7 @@ def stored(name: str, seed: int, q: float = Q) -> dict:
 
 
 def stored_p0d(seed: int = 7_440_045, q: float = 5300.0) -> dict:
-    for line in gzip.open(ROOT / "docs/local/research/p0c/check2_rows.jsonl.gz", "rt"):
+    for line in gzip.open(DATA / "research/p0c/check2_rows.jsonl.gz", "rt"):
         r = json.loads(line)
         if r["name"] == "r2_p0d" and r["seed"] == seed and r["q"] == q:
             return r
@@ -64,7 +69,7 @@ def rows(out: Path, w: int = 4) -> list:
             ("X2|res0", pt_cfg(zero_residual(out / "res0.pt"), "X2"), Q, s, rd),
             ("r2_p0d", p0d["cfg"], 5300.0, 7_440_045, rd)]
     with ProcessPoolExecutor(w, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as ex:
-        got = {r["name"]: r for r in ex.map(ps.run_one, jobs)}
+        got = {r["name"]: healthy(r) for r in ex.map(ps.run_one, jobs)}
     bad = []
     for name, ref in (("X2|os1_15_10", stored("X2|os1_15_10", s)), ("X2|d0", stored("X2|d0", s)), ("X2|res0", stored("X2|os1_15_10", s)), ("r2_p0d", p0d)):
         diff = compare(got[name], ref)
@@ -75,16 +80,32 @@ def rows(out: Path, w: int = 4) -> list:
     return bad
 
 
-def identity(out: Path, old: Path) -> list:
-    """One pilot and one update in baseline-v3's mode, old and new code, same seeds: the weights must match exactly."""
-    env = json.dumps({**ENV_V3, **SHORT})
+def identity_cmd(code: Path, d: Path, envs: int) -> list:
+    """The training command of one tree, with that tree's trainer module."""
+    f = next((f for f in TRAINERS if (code / f).is_file()), None)
+    if f is None:
+        raise SystemExit(f"no trainer in {code}: looked for {', '.join(TRAINERS)}")
+    cmd = [PY, "-m", f.removesuffix(".py").replace("/", "."), "train", "--out", str(d), "--learner", "0", "--updates", "1", "--n-envs", str(envs),
+           "--env", json.dumps({**ENV_V3, **SHORT}), "--levels", json.dumps([Q]), "--gamma", str(GAMMA), "--lam", str(LAM), "--net-seed", str(NET_SEED)]
+    # Today's trainer refuses an update under one minibatch unless told; a trainer from before the refusal has no such option.
+    if envs == 1 and "--allow-small-batch" in (code / f).read_text():
+        cmd.append("--allow-small-batch")
+    return cmd
+
+
+def identity(out: Path, old: Path, envs: int = IDENTITY_ENVS) -> list:
+    """One pilot and one update in baseline-v3's mode, old and new code, same seeds: the weights must match exactly. On 3 environments
+    the update holds at least one minibatch of 4,096, or this tree's trainer refuses it, so a PASS includes the gradient steps. Round 1's
+    run (V424, envs 1) had 1,860 samples and no minibatch: it covered rollouts, input statistics and the critic scale, not a step."""
     res = {}
     for tag, code in (("old", old), ("new", ROOT)):
         d = out / f"identity_{tag}"
         shutil.rmtree(d, ignore_errors=True)
-        cmd = [PY, "-m", "v5b2.freeway.train_per_cav", "train", "--out", str(d), "--learner", "0", "--updates", "1", "--n-envs", "1", "--env", env,
-               "--levels", json.dumps([Q]), "--gamma", str(GAMMA), "--lam", str(LAM), "--net-seed", str(NET_SEED)]
-        subprocess.run(cmd, cwd=code, env={**os.environ, "PYTHONPATH": str(code), "PYTHONDONTWRITEBYTECODE": "1"}, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = subprocess.run(identity_cmd(code, d, envs), cwd=code, env={**os.environ, "PYTHONPATH": str(code), "PYTHONDONTWRITEBYTECODE": "1"},
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        if p.returncode:
+            print(f"FAIL identity: the {tag} trainer exited {p.returncode}: {p.stderr.strip()[-800:]}", flush=True)
+            return ["identity"]
         res[tag] = torch.load(d / "C0_final.pt", map_location="cpu")
         res[tag + "_pilot"] = json.loads((d / "C0_pilot.json").read_text())
     a, b = res["old"]["net"], res["new"]["net"]
@@ -165,6 +186,6 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     mode, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    bad = {"identity": lambda: identity(out, Path(sys.argv[3])), "rows": lambda: rows(out), "smoke": lambda: smoke(out)}[mode]()
+    bad = {"identity": lambda: identity(out, Path(sys.argv[3]), *map(int, sys.argv[4:5])), "rows": lambda: rows(out), "smoke": lambda: smoke(out)}[mode]()
     print("ALL PASS" if not bad else f"FAILED: {bad}", flush=True)
     sys.exit(1 if bad else 0)

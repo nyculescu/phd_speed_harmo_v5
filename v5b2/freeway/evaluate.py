@@ -5,9 +5,11 @@ demand ladder. The author picks from D; a frozen plant is then checked on unused
 
 Usage: python -m v5b2.freeway.evaluate stages --out DIR --workers 28
 
-A row's last field, `health`, is a check of the run, not a traffic value: the runner's checks at the end of the run (sim/runner.py
-`row_health`). `health.fatal` lists the FAIL codes other than H-R4 (collisions, which this plant measures); `matrix` refuses a row
-that has any.
+Two row fields that are checks of the run, not traffic values:
+- `teleports`: a 1-Hz sample of SUMO's teleport count. Teleporting is off on this plant (`health.time_to_teleport` is -1), so it is 0 in every row and tests nothing.
+- A stuck vehicle stays stuck instead: read `health.stuck_max`, `health.stuck_end`, `end_stop`, `end_stop2`.
+- `health`: the runner's checks at the end of the run (sim/runner.py `row_health`).
+- `health.fatal` lists the FAIL codes other than H-R4 (collisions, which this plant measures); `matrix` refuses a row that has any.
 """
 from __future__ import annotations
 
@@ -40,9 +42,50 @@ CLIP = 30.0     # no single metric may decide the score
 REF_SPEED = 100.0 / 3.6
 ST_DT, ST_DX, ST_T, ST_X = 10.0, 100.0, 150, 65
 ST_OFFSET = {"1": 0.0, "2": 3000.0, "3a": 3498.3, "3": 3793.02, "4": 4989.02, "5": 5989.02}
+PLANT_KEYS = frozenset(LC) | {
+    "tau_scale", "asl_scale", "sigma_scale", "accel_len", "accel2_len", "limit_kmh", "accel", "model", "human_undertake", "smooth", "ease",
+    "ease_max", "smooth_s", "tau_rise", "taper_fast", "fix_x", "x_remap", "geom", "alks_undertake", "x_built", "fresh_obs",
+    "hdv_tune", "weather", "truck_share", "ramp_shares"}
+RUN_KEYS = frozenset({"ctrl", "share", "ramp2_assertive", "m2_counts", "trace_end", "t0_event", "split", "measure", "vv_count", "vv_trace", "vv_log", "vv_meter", "vv_obs",
+                      "ramp", "t1107", "readback", "time_rule", "trace_coll", "trace_over"})
+RULE_KEYS = ("cav_rule", "local_rule", "pattern", "adaptive_4a", "own_state", "road_levels", "pt", "zone_own_state", "pts", "switch", "asch", "mpcf", "told", "detect",
+             "approach")
+CTRL_KEYS = frozenset(RULE_KEYS) | {"env", "speed", "zones", "meter", "st", "attrib", "per_car_clock", "cap_ahead", "keep_left"} # the last two wrap a rule
+# Braking at 4.5 m/s² sits on the service-braking cap, so rounding decides the existing counts; these pairs clear it (B1, audit 2026-11-26).
+WIDE_BRAKE = ("b445", "b455", "alks_b445", "alks_b455", "b445_step", "b455_step", "alks_b445_step", "alks_b455_step")
+
+
+def check_cfg(c: dict, name: str = "") -> None:
+    """A key the code does not read would be dropped, and a misspelt controller would run as no control under its arm's name."""
+    bad = sorted(set(c) - PLANT_KEYS - RUN_KEYS)
+    if bad:
+        raise ValueError(f"{name}: unknown configuration key(s) {bad}; known: {sorted(PLANT_KEYS | RUN_KEYS)}")
+    ctrl = c.get("ctrl", {})
+    if not isinstance(ctrl, dict):
+        raise ValueError(f"{name}: ctrl must be a dict, got {type(ctrl).__name__}")
+    bad = sorted(set(ctrl) - CTRL_KEYS)
+    if bad:
+        raise ValueError(f"{name}: unknown controller key(s) {bad}; known: {sorted(CTRL_KEYS)}")
+    rules = [k for k in RULE_KEYS if k in ctrl]
+    if len(rules) > 1:
+        raise ValueError(f"{name}: one controller per run, got {rules}")
+    if "speed" in ctrl and rules != ["cav_rule"]:
+        raise ValueError(f"{name}: speed is an option of cav_rule")
+    if "zones" in ctrl and rules:
+        raise ValueError(f"{name}: zones would be ignored beside {rules[0]}")
+    if ctrl.get("per_car_clock") and not rules:
+        raise ValueError(f"{name}: per_car_clock is an option of a per-vehicle controller")
+    pert = (ctrl.get("env") or {}).get("perturb") or {}
+    reads = [k for k, on in (("st", ctrl.get("st")), ("oracle", pert.get("oracle")), ("hw_oracle", pert.get("hw_oracle"))) if on]
+    if reads and not c.get("x_built"):
+        from v5b2.freeway.environments import old_tables_fit
+        if not old_tables_fit(c):
+            raise ValueError(f"{name}: {reads} place roads by m32's table, not this road's (geom {c.get('geom')!r}, accel_len "
+                             f"{c.get('accel_len', 300.0)}); set x_built")
 
 
 def to_plant(c: dict) -> dict:
+    check_cfg(c)
     p = {"lc": {k: v for k, v in c.items() if k in LC}}
     for k in ("tau_scale", "asl_scale", "sigma_scale", "accel_len", "accel2_len"):
         if k in c:
@@ -65,7 +108,7 @@ def to_plant(c: dict) -> dict:
         p["smooth"] = True
     if c.get("ease"):
         p["ease"] = True
-    for k in ("ease_max", "smooth_s", "tau_rise", "taper_fast", "fix_x", "x_remap"):
+    for k in ("ease_max", "smooth_s", "tau_rise", "taper_fast", "fix_x", "x_remap", "x_built", "fresh_obs"):
         if k in c:
             p[k] = c[k]
     if "geom" in c:
@@ -81,7 +124,7 @@ def geometry_guard(c: dict, kw: dict) -> None:
     if c.get("accel_len", 300.0) == 300.0 and c.get("accel2_len", 300.0) == 300.0:
         return
     ctrl = c.get("ctrl", {})
-    kind = set(ctrl) - {"env"}
+    kind = set(ctrl) - {"env", "per_car_clock"} # per_car_clock times the controller and reads no geometry (E1)
     ok = (not kind or (kind == {"cav_rule"} and len(set(ctrl["cav_rule"])) == 1 and not ctrl.get("speed")) or kind in ({"local_rule"}, {"approach"})
           or (kind == {"pt"} and c.get("fix_x") and c.get("x_remap") and not kw.get("base_rule")))
     if not ok:
@@ -94,10 +137,11 @@ def log_tag(name: str, q: float) -> str:
 
 def run_one(a: tuple) -> dict:
     name, c, q, seed, rd = a
+    check_cfg(c, name)
     import libsumo as ls
     from v5b2.freeway import environments as be, controllers as ct, vehicles as fl
     ctrl = c.get("ctrl", {})     # V332: rules on the frozen plant: {"cav_rule": [u, m, d]}, {"zones": [u, m, d]} or {"meter": {"setpoint": %}}
-    kw = {"cav": True, "decision": 5.0} if {"cav_rule", "pt", "local_rule", "pattern", "road_levels", "adaptive_4a", "own_state", "zone_own_state", "pts", "switch", "asch", "mpcf", "told", "detect", "approach"} & set(ctrl) else {"zones": True, "decision": 10.0, "w_change": 0.1}
+    kw = {"cav": True, "decision": 5.0} if set(RULE_KEYS) & set(ctrl) else {"zones": True, "decision": 10.0, "w_change": 0.1}
     kw |= ctrl.get("env", {})
     if "pt" in ctrl:     # round 1: a policy brings the environment options it acts through, e.g. 3B's base rule
         from v5b2.freeway.train_per_cav import act_env
@@ -157,6 +201,9 @@ def run_one(a: tuple) -> dict:
         rule = build_rule(env, x.pop("base"), bool(c.get("fix_x")))
         sw = env.hw_switch = (Told if k == "told" else Detect)(env, **x)
     meter = bank = None
+    clock = bool(ctrl.get("per_car_clock")) # E1: the rule acts for a vehicle only when its 10-s decision clock is due, as the policy does
+    W = dict.fromkeys(WIDE_BRAKE, 0.0)
+    st_x = ST_OFFSET
     S, arr, prev, left, prev_a = defaultdict(float), {}, {}, {}, {}
     road_lane, lane_t, accel_t = {}, {}, {}
     flow_min, v20_min = defaultdict(int), defaultdict(list)
@@ -166,7 +213,7 @@ def run_one(a: tuple) -> dict:
     meas = None     # V468: report-only measurement pack, created after reset; reads only
     vv = None     # merge V&V instruments (V532), created after reset; reads only
     # V508 D3 (variant V-A): ramp-2 cars merge with lcAssertive = a while on 4a_0; the hook runs every 0.1-s step, so a merged car
-    # is reset within one step. The base value is the plant's own, which fleet.py:179 writes last into every vType.
+    # is reset within one step. The base value is the plant's own, which vehicles.VehSpec.vtype_xml writes last into every vType.
     from v5b2.freeway.merge_variants import Ramp2Assertive
     r2 = Ramp2Assertive(ls, c.get("ramp2_assertive"), c.get("lcAssertive", 1.0)) if "ramp2_assertive" in c or c.get("m2_counts") else None
     etrace = [] if c.get("trace_end") else None
@@ -269,6 +316,12 @@ def run_one(a: tuple) -> dict:
                     lead = ls.vehicle.getLeader(v, 200.0)
                     if not (lead and lead[0]) or lead[1] / max(s, 1.0) > 3.0:
                         S["free_brake_alks_step"] += dt
+            if a <= -4.45:
+                W["b445_step"] += dt
+                W["b455_step"] += dt * (a < -4.55)
+                if alks:
+                    W["alks_b445_step"] += dt
+                    W["alks_b455_step"] += dt * (a < -4.55)
             prev_a[v] = a
             if half:
                 lead = ls.vehicle.getLeader(v, 200.0)
@@ -392,6 +445,11 @@ def run_one(a: tuple) -> dict:
                 S["alks_b449"] += x <= -B_LIMIT
                 S["alks_b451"] += x < -B_OVER
             S["b7"] += x <= -7.0
+            W["b445"] += x <= -4.45
+            W["b455"] += x < -4.55
+            if v in env.alks_all:
+                W["alks_b445"] += x <= -4.45
+                W["alks_b455"] += x < -4.55
             if attr is not None:
                 sp = env.dem.by_id[v]
                 lead = ls.vehicle.getLeader(v, 200.0)
@@ -404,10 +462,13 @@ def run_one(a: tuple) -> dict:
                         c[1] += dv > 0 and gap / dv < 3.0
                         c[2] += x <= -3.0
             if st is not None:
-                off = ST_OFFSET.get(ls.vehicle.getRoadID(v))
+                off = st_x.get(ls.vehicle.getRoadID(v))
                 if off is not None:
                     i, j = int((env.sim.t - env.warm) // ST_DT), int((off + ls.vehicle.getLanePosition(v)) // ST_DX)
-                    if i < ST_T and j < ST_X:
+                    if j >= st.shape[2]:
+                        raise RuntimeError(f"st: {ls.vehicle.getRoadID(v)} at {ls.vehicle.getLanePosition(v):.2f} m lies beyond the "
+                                           f"{st.shape[2]}-cell grid")
+                    if i < ST_T:
                         st[0, i, j] += s
                         st[1, i, j] += 1
             if v in env.alks_all:
@@ -442,7 +503,7 @@ def run_one(a: tuple) -> dict:
             S["end_stop2"] += sum(ls.vehicle.getSpeed(v) < 1.0 and ls.vehicle.getLanePosition(v) > l4a - 30.0 for v in ls.lane.getLastStepVehicleIDs("4a_0"))
         if vv is not None:
             vv.second(env.sim.t, lanes)
-        S["teleports"] += ls.simulation.getStartingTeleportNumber()
+        S["teleports"] += ls.simulation.getStartingTeleportNumber() # 0 by construction, see the module docstring; the key stays for old readers
         if r2 is not None:
             r2.read_back(S)
             r2.counts(S)
@@ -452,6 +513,11 @@ def run_one(a: tuple) -> dict:
 
     env._sim_step, env._second = step, sec
     o = env.reset()[0]
+    if c.get("x_built"): # F8: cells from the built lanes, 4a included; ST_OFFSET is m32's road
+        st_x = be.main_starts(env.cfg.geom)
+        if st is not None: # the grid spans the built main route, which a second merge or a longer lane makes longer than 65 cells
+            end = max(st_x, key=st_x.get)
+            st = np.zeros((2, ST_T, int((st_x[end] + ls.lane.getLength(end + "_0")) // ST_DX) + 1))
     trucks = {v.vid for v in env.dem.veh if v.cls == "truck" or v.truck_body}
     c1_t0 = None
     if split:     # C1 §10 T0: the realised share, which vehicles are automated, and the lane lengths the run was built with
@@ -481,6 +547,9 @@ def run_one(a: tuple) -> dict:
             t0 = perf_counter_ns()
             act = rule(o)
             tns.append((perf_counter_ns() - t0, int(o[3].sum())))
+        if clock:
+            due = {v for v, d in zip(o[0], o[3]) if d}
+            act = {v: a for v, a in act.items() if v in due}
         if meas is not None and meas.cav and isinstance(act, dict) and act:
             from v5b2.freeway.measures import policy_probs
             before, probs, roads = dict(env.lvl), policy_probs(rule, o), {v: ls.vehicle.getRoadID(v) for v in act}
@@ -530,6 +599,8 @@ def run_one(a: tuple) -> dict:
         row["attrib"] = dict(attr)
     if st is not None:     # mean speed x 10 and vehicle-seconds per 10-s, 100-m cell along the mainline
         row |= {"st_v": np.round(10.0 * st[0] / np.maximum(st[1], 1.0)).astype(int).ravel().tolist(), "st_n": st[1].astype(int).ravel().tolist()}
+        if c.get("x_built"):
+            row["st_cells"] = st.shape[2] # cells per 10-s row; without x_built always ST_X
     if etrace is not None:
         row["end_trace"] = etrace
     if otr is not None:
@@ -556,6 +627,7 @@ def run_one(a: tuple) -> dict:
     row |= mrow
     if vv is not None:
         row |= vv.finish(f"{name.replace('|', '__')}__{q:.0f}__{seed}")
+    row |= {k: float(W[k]) for k in WIDE_BRAKE}
     return with_health(row, env)
 
 
@@ -572,8 +644,18 @@ def health_fatal(row: dict) -> list:
     return list(row["health"]["fatal"]) if "health" in row else []
 
 
+def same_cfg(a, b) -> bool:
+    """Equal after the JSON round trip a stored row went through (tuples become lists)."""
+    return json.loads(json.dumps(a)) == json.loads(json.dumps(b))
+
+
 def matrix(cfgs: dict, levels: tuple, seeds, f: Path, workers: int, rd: str) -> list:
-    done = {(r["name"], r["q"], r["seed"]) for r in map(json.loads, f.read_text().splitlines())} if f.exists() else set()
+    for n, c in cfgs.items():
+        check_cfg(c, n)
+    done = {(r["name"], r["q"], r["seed"]): r for r in map(json.loads, f.read_text().splitlines())} if f.exists() else {}
+    other = [(n, q, s) for n, c in cfgs.items() for q in levels for s in seeds if (n, q, s) in done and not same_cfg(done[(n, q, s)].get("cfg"), c)]
+    if other: # a resume skips stored rows, so they must be this call's runs
+        raise ValueError(f"{f.name}: {len(other)} stored row(s) were made with another configuration than this call's, first {other[0]}; not resumed")
     jobs = [(n, c, q, s, rd) for n, c in cfgs.items() for q in levels for s in seeds if (n, q, s) not in done]
     print(f.name, len(jobs), "jobs", flush=True)
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as ex, f.open("a") as w:

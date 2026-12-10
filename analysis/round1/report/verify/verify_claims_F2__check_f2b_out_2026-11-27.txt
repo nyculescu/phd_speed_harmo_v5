@@ -1,0 +1,12 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F2__check_f2b.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+finalists ['v3w'] bonferroni(m) (1.25, 98.75)
+stored pct [1.25, 98.75]
+pct=(1.25, 98.75) two-sided=97.5% X1 T1 delay=(3.4624, 1.1537, 5.3223) ttc=(4.1535, 0.8039, 8.2641) better=True | T2 v3w 5/5 won=True counts=['p333'] | inc 2/5
+pct=(1.25, 98.75) two-sided=97.5% X2 T1 delay=(3.3565, 0.9571, 4.8423) ttc=(0.8412, -5.0337, 5.8816) better=True | T2 v3w 5/5 won=True counts=['p333', 'os1_15_10'] | inc 4/5
+pct=(0.625, 99.375) two-sided=98.75% X1 T1 delay=(3.4624, 1.0637, 5.3592) ttc=(4.1535, 0.6967, 8.8) better=True | T2 v3w 5/5 won=True counts=['p333'] | inc 2/5
+pct=(0.625, 99.375) two-sided=98.75% X2 T1 delay=(3.3565, 0.7934, 5.048) ttc=(0.8412, -5.234, 6.2755) better=True | T2 v3w 5/5 won=True counts=['p333', 'os1_15_10'] | inc 4/5
+stored X1 T1 [3.4624, 1.1537, 5.3223] [4.1535, 0.8039, 8.2641] T2 5 inc 2
+stored X2 T1 [3.3565, 0.9571, 4.8423] [0.8412, -5.0337, 5.8816] T2 5 inc 4

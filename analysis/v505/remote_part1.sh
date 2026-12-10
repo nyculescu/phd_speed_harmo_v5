@@ -55,6 +55,9 @@ stage() {     # stage NAME [--a A]: plan the job file, check the cap, run it
   fi
 }
 
+# The code must still be the shipped snapshot (MANIFEST), however the chain was started.
+m=$($PY toolchain/remote/manifest.py .) || { say "STOPPED: $m"; exit 1; }
+say "$m"
 say "code $(cat COMMIT), workers $W, price $PRICE/h, cap $CAP, rate ${COST_PER_RUN:-not yet measured}"
 sha256sum -c --quiet $D/data.sha256 >> "$R/run.log" 2>&1 || { say "STOPPED: data missing or changed (data.sha256)"; exit 1; }
 

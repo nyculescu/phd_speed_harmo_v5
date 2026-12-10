@@ -1,0 +1,3260 @@
+{
+ "label": "post hoc, audit 2026-11-26, report-only",
+ "tolerance_m_s2": 0.01,
+ "runs_root": "/home/catalin/work/phd/v5b1_runs",
+ "code_sha256": {
+  "analysis/planb/read6.py": "9c8f25c070609528f0903e3e201dc118aef92220c91af49f91b44e9dabef4264",
+  "analysis/c1/read_c1.py": "b4a49b533bc8165bb2ad22293dd261d650e553200a5e412cada2649b711b1d93",
+  "analysis/c1/read_cf.py": "357c2dcb2bc448bbc06e0637839681bbff45665e8b2d5f8c1b4819870b7fce15",
+  "v5b2/freeway/evaluate.py": "b1c9b0da4c8e0aca15411a518248e00340106d0955ae167e30c32334061a827f",
+  "analysis/audit1/metrics.py": "b89f936b513f22a95a1410b7ac3c87ee5a030a013b7901cd24dbe8d727f59c75",
+  "analysis/v505/read_m2.py": "11251a43b930908e47942373b98a199cc2c0ee93a22d9d2b6c8445d73ab9ed6a",
+  "analysis/vv/read_vv.py": "d4430134c3452c346bb6ddea6f9731809689117e576de68602c8a2e30923718b",
+  "analysis/conf3/decide3.py": "dfde1d50b7ae2ef045d0323ba1091c9d0ac5dfd2465138f4196cbce3ece833ae",
+  "analysis/conf3/common.py": "2fb39034d6583fb24925931a4fc3721596fb494bf5a917afead1add55ac1656d"
+ },
+ "n": 500,
+ "pairs": {
+  "V0 vs lr400_16_1": {
+   "verdict": "no win",
+   "failed": [
+    "collisions"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.9325715310608211,
+     "lo": 0.393094796750428,
+     "hi": 1.5888379642304713,
+     "totals": false,
+     "den": 119041.43153502487
+    },
+    "TTC < 3 s": {
+     "e": 10.362694300518134,
+     "lo": 4.792746113989637,
+     "hi": 16.580310880829018,
+     "totals": false,
+     "den": 386.0
+    },
+    "served": {
+     "e": 0.0461361014994233,
+     "lo": 0.0,
+     "hi": 0.0922722029988466,
+     "totals": false,
+     "den": 2167.5
+    },
+    "braking harder than the limit": {
+     "e": 7.6923076923076925,
+     "lo": 3.8461538461538463,
+     "hi": 11.538461538461538,
+     "totals": false,
+     "den": 26.0
+    },
+    "squared acceleration": {
+     "e": 0.018301142677235663,
+     "lo": -0.864600817616289,
+     "hi": 0.7710406205677139,
+     "totals": false,
+     "den": 0.4120765962134352
+    },
+    "jerk": {
+     "e": -0.17805823731251713,
+     "lo": -0.5063488232609732,
+     "hi": 0.10655312515862608,
+     "totals": false,
+     "den": 0.37518514892717636
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 10.529514579906705,
+     "lo": 4.9153071018231405,
+     "hi": 16.87198620056361,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 10.571406728841245,
+     "lo": 4.983067396328035,
+     "hi": 17.149378520398812,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 7.942137996203227,
+     "lo": 4.009249545476857,
+     "hi": 12.076079852939127,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 7.758075992621354,
+     "lo": 3.906152480145054,
+     "hi": 12.066473081858991,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -0.4964832436905255,
+     "lo": -1.9031857674803476,
+     "hi": 0.5792304509722797,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": 4.4692737430167595,
+     "lo": -1.1173184357541899,
+     "hi": 10.05586592178771,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 1.0509915803771526,
+     "lo": 0.4392469811488766,
+     "hi": 1.7943057464126277,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.9627950225979176,
+     "lo": 0.40473581066879416,
+     "hi": 1.6394456588383979,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": 9.001209607741488,
+     "lo": 2.3464921375496846,
+     "hi": 15.749110074304465,
+     "totals": true,
+     "den": 1157.4
+    },
+    "b7_net": {
+     "e": 7.643610785463071,
+     "lo": -10.71535756154748,
+     "hi": 26.378194607268348,
+     "totals": true,
+     "den": 853.0
+    },
+    "alks_b451_step": {
+     "e": 5.07614213197973,
+     "lo": 1.5228426395939192,
+     "hi": 8.883248730964528,
+     "totals": false,
+     "den": 39.40000000000029
+    },
+    "alks_b449_step": {
+     "e": 0.1482833352344249,
+     "lo": -1.5170525835521673,
+     "hi": 1.8364891068783433,
+     "totals": false,
+     "den": 438.3500000000312
+    },
+    "alks_b45_step": {
+     "e": 4.2480301473108995,
+     "lo": -0.20554984583760955,
+     "hi": 9.660842754368336,
+     "totals": false,
+     "den": 145.949999999996
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 1.0815269880669525,
+     "lo": 0.3640154872159633,
+     "hi": 1.9471436967248654
+    },
+    "delay_p95": {
+     "e": 0.9361301923416042,
+     "lo": 0.0934697737695845,
+     "hi": 1.8056471584167773
+    },
+    "finished_pct": {
+     "e": 0.05887035072642351,
+     "lo": 0.0,
+     "hi": 0.12043003189370928
+    }
+   }
+  },
+  "V0 vs 3ex1": {
+   "verdict": "no win",
+   "failed": [
+    "collisions"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.9637099537025693,
+     "lo": 0.4334495839535492,
+     "hi": 1.4760704924668444,
+     "totals": false,
+     "den": 120602.23841783861
+    },
+    "TTC < 3 s": {
+     "e": 9.866017052375152,
+     "lo": 4.872107186358099,
+     "hi": 17.661388550548114,
+     "totals": false,
+     "den": 410.5
+    },
+    "served": {
+     "e": 0.045998160073597055,
+     "lo": 0.0,
+     "hi": 0.045998160073597055,
+     "totals": false,
+     "den": 2174.0
+    },
+    "braking harder than the limit": {
+     "e": 26.47058823529412,
+     "lo": 20.588235294117645,
+     "hi": 32.35294117647059,
+     "totals": false,
+     "den": 34.0
+    },
+    "squared acceleration": {
+     "e": -0.8090932733297763,
+     "lo": -1.467831220673964,
+     "hi": -0.14826446932482532,
+     "totals": false,
+     "den": 0.4040357769383369
+    },
+    "jerk": {
+     "e": -0.3577252011621593,
+     "lo": -0.6298630511692136,
+     "hi": -0.041453635608010804,
+     "totals": false,
+     "den": 0.3773986410968302
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 10.399414581345946,
+     "lo": 4.879780990084674,
+     "hi": 18.65379185566938,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 10.793799530872967,
+     "lo": 5.56946758702828,
+     "hi": 18.823857545198074,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 27.204110955759543,
+     "lo": 21.32051976792852,
+     "hi": 31.978368055978656,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 27.254676327417158,
+     "lo": 21.627088823164353,
+     "hi": 32.376593477471694,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -1.4291719209751996,
+     "lo": -2.606137032366541,
+     "hi": -0.25220680958385877,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": -3.571428571428571,
+     "lo": -8.928571428571429,
+     "hi": 2.380952380952381,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 1.1122912180614137,
+     "lo": 0.48849506000337567,
+     "hi": 1.6748260179536456,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.9992535836388866,
+     "lo": 0.4467136098130692,
+     "hi": 1.5234449240288435,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": -8.244604316546766,
+     "lo": -16.00209660842754,
+     "hi": -0.11715313463515512,
+     "totals": true,
+     "den": 973.0
+    },
+    "b7_net": {
+     "e": 7.31764705882353,
+     "lo": -10.941176470588236,
+     "hi": 26.071529411764555,
+     "totals": true,
+     "den": 850.0
+    },
+    "alks_b451_step": {
+     "e": 18.589025755879174,
+     "lo": 14.557670772676461,
+     "hi": 23.068868980963096,
+     "totals": false,
+     "den": 44.65000000000036
+    },
+    "alks_b449_step": {
+     "e": -2.648704189976283,
+     "lo": -4.612398675648626,
+     "hi": -0.6279255622788972,
+     "totals": false,
+     "den": 437.9500000000311
+    },
+    "alks_b45_step": {
+     "e": -0.8253094910591594,
+     "lo": -6.189821182943421,
+     "hi": 3.4387895460796782,
+     "totals": false,
+     "den": 145.39999999999603
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 1.0816105846936714,
+     "lo": 0.4336261154294323,
+     "hi": 1.8380770326958396
+    },
+    "delay_p95": {
+     "e": 1.2268393958587618,
+     "lo": 0.6872118699855392,
+     "hi": 1.985920513035101
+    },
+    "finished_pct": {
+     "e": 0.057440590906067325,
+     "lo": 0.0,
+     "hi": 0.1135890190636381
+    }
+   }
+  },
+  "V0 vs 3ex2": {
+   "verdict": "win",
+   "failed": [],
+   "per": {
+    "delay": {
+     "e": 0.37404859825865705,
+     "lo": -0.19702923682603782,
+     "hi": 1.029375166015284,
+     "totals": false,
+     "den": 118347.87827201115
+    },
+    "TTC < 3 s": {
+     "e": 13.002364066193852,
+     "lo": 7.5644208037825065,
+     "hi": 20.803782505910164,
+     "totals": false,
+     "den": 423.0
+    },
+    "served": {
+     "e": 0.046061722708429294,
+     "lo": 0.0,
+     "hi": 0.046061722708429294,
+     "totals": false,
+     "den": 2171.0
+    },
+    "braking harder than the limit": {
+     "e": 25.0,
+     "lo": 21.875,
+     "hi": 31.25,
+     "totals": false,
+     "den": 32.0
+    },
+    "squared acceleration": {
+     "e": -0.3968650781253392,
+     "lo": -1.1261946837249561,
+     "hi": 0.4378621413266445,
+     "totals": false,
+     "den": 0.4050446615509854
+    },
+    "jerk": {
+     "e": -0.15488173948699624,
+     "lo": -0.4876229697881222,
+     "hi": 0.1295068527100896,
+     "totals": false,
+     "den": 0.37820517945543125
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 13.325602712920048,
+     "lo": 7.627808604042297,
+     "hi": 21.126820982415904,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 13.945516064138028,
+     "lo": 8.378146279956509,
+     "hi": 21.596761133109908,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 25.74042343418667,
+     "lo": 21.64075142610191,
+     "hi": 31.06036385507752,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 26.183696329154028,
+     "lo": 21.959885066982636,
+     "hi": 31.065448374965086,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -1.9717102443206174,
+     "lo": -3.3433347621088725,
+     "hi": -0.6000857265323617,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": -0.5882352941176471,
+     "lo": -6.470588235294119,
+     "hi": 4.705882352941177,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 0.42905434963041444,
+     "lo": -0.21973380652828856,
+     "hi": 1.1876927562617956,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.38576964928837415,
+     "lo": -0.2033292332197725,
+     "hi": 1.0641243907569682,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": 1.7335323754431804,
+     "lo": -5.393338309386076,
+     "hi": 9.182916588915802,
+     "totals": true,
+     "den": 1071.8000000000002
+    },
+    "b7_net": {
+     "e": -3.521681997371879,
+     "lo": -24.179894875164255,
+     "hi": 17.47700394218134,
+     "totals": true,
+     "den": 761.0
+    },
+    "alks_b451_step": {
+     "e": 17.451205510907112,
+     "lo": 13.088404133180331,
+     "hi": 21.35476463834686,
+     "totals": false,
+     "den": 43.55000000000035
+    },
+    "alks_b449_step": {
+     "e": -2.6609051626112854,
+     "lo": -4.548555833523565,
+     "hi": -0.7050261541961526,
+     "totals": false,
+     "den": 439.7000000000315
+    },
+    "alks_b45_step": {
+     "e": -0.2760524499654853,
+     "lo": -4.762077294685849,
+     "hi": 4.071773636991197,
+     "totals": false,
+     "den": 144.89999999999606
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.4742143721011229,
+     "lo": -0.11615811472889342,
+     "hi": 1.1977913785363
+    },
+    "delay_p95": {
+     "e": 0.45998722825940874,
+     "lo": -0.175319178861618,
+     "hi": 1.1833718966082463
+    },
+    "finished_pct": {
+     "e": 0.05499987741545714,
+     "lo": 0.0,
+     "hi": 0.10732079494505618
+    }
+   }
+  },
+  "V0 vs MPC-F2": {
+   "verdict": "no win",
+   "failed": [
+    "collisions"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.44344798545213104,
+     "lo": -0.145286631208694,
+     "hi": 1.078431497234062,
+     "totals": false,
+     "den": 119337.42790054495
+    },
+    "TTC < 3 s": {
+     "e": 12.517385257301807,
+     "lo": 6.397774687065369,
+     "hi": 19.472183588316994,
+     "totals": false,
+     "den": 359.5
+    },
+    "served": {
+     "e": 0.0,
+     "lo": 0.0,
+     "hi": 0.045998160073597055,
+     "totals": false,
+     "den": 2174.0
+    },
+    "braking harder than the limit": {
+     "e": 20.689655172413794,
+     "lo": 13.793103448275861,
+     "hi": 24.137931034482758,
+     "totals": false,
+     "den": 29.0
+    },
+    "squared acceleration": {
+     "e": 0.07559399330129192,
+     "lo": -0.6823583395300611,
+     "hi": 0.7114260151364145,
+     "totals": false,
+     "den": 0.4069783661888679
+    },
+    "jerk": {
+     "e": 0.036798658618848394,
+     "lo": -0.3023141666810232,
+     "hi": 0.3480649049546845,
+     "totals": false,
+     "den": 0.3769006372878957
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 13.073433567857737,
+     "lo": 6.535570029116322,
+     "hi": 20.229315330707326,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 13.454423052069696,
+     "lo": 6.77812235300024,
+     "hi": 20.46612453497381,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 20.369852670572985,
+     "lo": 14.847497193953812,
+     "hi": 25.534046642595534,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 20.026399670003368,
+     "lo": 15.525720096687252,
+     "hi": 25.59581945531879,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -1.0797342192691028,
+     "lo": -2.4916943521594686,
+     "hi": 0.41528239202657813,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": -1.1695906432748537,
+     "lo": -6.432748538011696,
+     "hi": 3.508771929824561,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 0.4969990356656138,
+     "lo": -0.1591273604214978,
+     "hi": 1.2277650623223137,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.4550208633489482,
+     "lo": -0.14818256748477884,
+     "hi": 1.1138837156509134,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": 3.7452019740449627,
+     "lo": -3.4565344543959005,
+     "hi": 11.18260829830013,
+     "totals": true,
+     "den": 1094.2000000000003
+    },
+    "b7_net": {
+     "e": -1.9146183699870634,
+     "lo": -21.165200517464424,
+     "hi": 18.655109961190085,
+     "totals": true,
+     "den": 773.0
+    },
+    "alks_b451_step": {
+     "e": 12.817412333736025,
+     "lo": 8.706166868198363,
+     "hi": 16.928657799274596,
+     "totals": false,
+     "den": 41.35000000000032
+    },
+    "alks_b449_step": {
+     "e": -1.9914322102585074,
+     "lo": -4.19150167882433,
+     "hi": 0.41681139284480384,
+     "totals": false,
+     "den": 431.8500000000297
+    },
+    "alks_b45_step": {
+     "e": -0.8234872896526779,
+     "lo": -6.588077336198377,
+     "hi": 5.012531328320648,
+     "totals": false,
+     "den": 139.64999999999634
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.6318634334469357,
+     "lo": -0.1938434363949189,
+     "hi": 1.498592380103421
+    },
+    "delay_p95": {
+     "e": 0.7134053010314503,
+     "lo": -0.177023464437027,
+     "hi": 1.4747592657413156
+    },
+    "finished_pct": {
+     "e": 0.0,
+     "lo": -0.05568025195976895,
+     "hi": 0.06337249637099683
+    }
+   }
+  },
+  "V0 vs nc": {
+   "verdict": "no win",
+   "failed": [
+    "TTC < 3 s",
+    "braking harder than the limit"
+   ],
+   "per": {
+    "delay": {
+     "e": 18.111899985416834,
+     "lo": 16.109912420940823,
+     "hi": 20.836157074339138,
+     "totals": false,
+     "den": 148575.73094674412
+    },
+    "TTC < 3 s": {
+     "e": 2.1604938271604937,
+     "lo": -1.8518518518518516,
+     "hi": 8.025077160493765,
+     "totals": false,
+     "den": 648.0
+    },
+    "served": {
+     "e": 0.7001166861143524,
+     "lo": 0.5134189031505251,
+     "hi": 0.9801633605600932,
+     "totals": false,
+     "den": 2142.5
+    },
+    "braking harder than the limit": {
+     "e": -24.712747761344197,
+     "lo": -29.980903511419662,
+     "hi": -19.611530335043785,
+     "totals": true,
+     "den": 9939.0
+    },
+    "squared acceleration": {
+     "e": -0.272017652010577,
+     "lo": -1.0555537414110436,
+     "hi": 0.8063409288487986,
+     "totals": false,
+     "den": 0.4139967925503015
+    },
+    "jerk": {
+     "e": 1.0025663978076158,
+     "lo": 0.4418565503976359,
+     "hi": 1.550943967926935,
+     "totals": false,
+     "den": 0.3774925517688581
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 2.621437531898015,
+     "lo": -1.8604520651204068,
+     "hi": 8.889446369880645,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": -0.24678641018660766,
+     "lo": -4.231097957325982,
+     "hi": 3.9629605816952935,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": -23.47036886912336,
+     "lo": -28.523036823949568,
+     "hi": -18.427121849449172,
+     "totals": true,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": -30.70334312584926,
+     "lo": -35.86583875559285,
+     "hi": -25.418776895672533,
+     "totals": true,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": 2.814636107760354,
+     "lo": 1.6083634901487736,
+     "hi": 4.0209087253719344,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": 3.1818181818181817,
+     "lo": -1.8181818181818181,
+     "hi": 9.090909090909092,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 20.169262786816006,
+     "lo": 17.98858735183308,
+     "hi": 23.181520346652064,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 18.56544088612359,
+     "lo": 16.521514421998653,
+     "hi": 21.35398296567187,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": -22.824489795918357,
+     "lo": -31.05826239067054,
+     "hi": -14.43255976676386,
+     "totals": true,
+     "den": 857.5000000000001
+    },
+    "b7_net": {
+     "e": 11.780515117581187,
+     "lo": -6.204255319148935,
+     "hi": 30.750951847704265,
+     "totals": true,
+     "den": 893.0
+    },
+    "alks_b451_step": {
+     "e": -112.32962128093989,
+     "lo": -121.13103769247321,
+     "hi": -104.00487949848178,
+     "totals": true,
+     "den": 8916.9
+    },
+    "alks_b449_step": {
+     "e": 4.820651047066827,
+     "lo": 2.7990877047484797,
+     "hi": 6.697076508398214,
+     "totals": false,
+     "den": 482.30000000004117
+    },
+    "alks_b45_step": {
+     "e": -2.9653552554315166,
+     "lo": -7.63358778626152,
+     "hi": 2.114210217263552,
+     "totals": false,
+     "den": 170.2999999999946
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 19.816962440024888,
+     "lo": 17.398083108870452,
+     "hi": 22.70033142511733
+    },
+    "delay_p95": {
+     "e": 18.581617934422727,
+     "lo": 15.522668634538942,
+     "hi": 22.133279171242606
+    },
+    "finished_pct": {
+     "e": 1.4199151071939227,
+     "lo": 1.1676885730061948,
+     "hi": 1.6838271421692104
+    }
+   }
+  },
+  "M5 vs lr400_16_1": {
+   "verdict": "no win",
+   "failed": [
+    "collisions"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.8737856793890046,
+     "lo": 0.2765046783087819,
+     "hi": 1.5464434652773154,
+     "totals": false,
+     "den": 119041.43153502487
+    },
+    "TTC < 3 s": {
+     "e": 10.362694300518134,
+     "lo": 4.66321243523316,
+     "hi": 17.875647668393782,
+     "totals": false,
+     "den": 386.0
+    },
+    "served": {
+     "e": 0.0461361014994233,
+     "lo": 0.0,
+     "hi": 0.0922722029988466,
+     "totals": false,
+     "den": 2167.5
+    },
+    "braking harder than the limit": {
+     "e": 7.6923076923076925,
+     "lo": 3.8461538461538463,
+     "hi": 15.384615384615385,
+     "totals": false,
+     "den": 26.0
+    },
+    "squared acceleration": {
+     "e": -0.12055866594915647,
+     "lo": -0.9252130535110571,
+     "hi": 0.49298596767928254,
+     "totals": false,
+     "den": 0.4120765962134352
+    },
+    "jerk": {
+     "e": -0.20261486693174272,
+     "lo": -0.5473230506708904,
+     "hi": 0.11391177998491302,
+     "totals": false,
+     "den": 0.37518514892717636
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 10.786873654046381,
+     "lo": 5.220262566822475,
+     "hi": 18.487651068244944,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 10.60288988328857,
+     "lo": 4.2836595915188695,
+     "hi": 18.347449556747172,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 8.259636336254026,
+     "lo": 3.9846916598852573,
+     "hi": 14.604649030332231,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 8.506379229465818,
+     "lo": 3.874485464711741,
+     "hi": 13.54682607336959,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -0.9102192800992966,
+     "lo": -2.3169218038891186,
+     "hi": 0.5792304509722797,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": 3.910614525139665,
+     "lo": -0.5586592178770949,
+     "hi": 8.379888268156424,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 0.9903663247130678,
+     "lo": 0.31915269737365887,
+     "hi": 1.7584975980468607,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.9010151696949886,
+     "lo": 0.28549350552768293,
+     "hi": 1.5988044923264815,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": 9.189562813201999,
+     "lo": 2.766338344565403,
+     "hi": 15.607404527388967,
+     "totals": true,
+     "den": 1157.4
+    },
+    "b7_net": {
+     "e": 15.404454865181712,
+     "lo": -1.4772567409144195,
+     "hi": 32.91957796014061,
+     "totals": true,
+     "den": 853.0
+    },
+    "alks_b451_step": {
+     "e": 6.598984771573649,
+     "lo": 3.8071065989847974,
+     "hi": 9.644670050761487,
+     "totals": false,
+     "den": 39.40000000000029
+    },
+    "alks_b449_step": {
+     "e": -0.4676628265085189,
+     "lo": -2.440971826166687,
+     "hi": 1.6539295083839702,
+     "totals": false,
+     "den": 438.3500000000312
+    },
+    "alks_b45_step": {
+     "e": 4.042480301472988,
+     "lo": -0.34258307639601593,
+     "hi": 9.318259677971914,
+     "totals": false,
+     "den": 145.949999999996
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.8567822032992704,
+     "lo": 0.24673965300246734,
+     "hi": 1.7637199066779128
+    },
+    "delay_p95": {
+     "e": 0.9470154223123566,
+     "lo": 0.2835064932757285,
+     "hi": 1.6905861759342822
+    },
+    "finished_pct": {
+     "e": 0.060184421055127016,
+     "lo": 0.0,
+     "hi": 0.12010194785272373
+    }
+   }
+  },
+  "M5 vs 3ex1": {
+   "verdict": "no win",
+   "failed": [
+    "collisions"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.9404544749254484,
+     "lo": 0.3485340617357877,
+     "hi": 1.6018830510794952,
+     "totals": false,
+     "den": 120602.23841783861
+    },
+    "TTC < 3 s": {
+     "e": 11.449451887941535,
+     "lo": 6.333739342265529,
+     "hi": 18.758221680876883,
+     "totals": false,
+     "den": 410.5
+    },
+    "served": {
+     "e": 0.045998160073597055,
+     "lo": 0.0,
+     "hi": 0.09199632014719411,
+     "totals": false,
+     "den": 2174.0
+    },
+    "braking harder than the limit": {
+     "e": 26.47058823529412,
+     "lo": 20.588235294117645,
+     "hi": 32.35294117647059,
+     "totals": false,
+     "den": 34.0
+    },
+    "squared acceleration": {
+     "e": -0.7544408853052318,
+     "lo": -1.4864945523376614,
+     "hi": -0.15206838535087808,
+     "totals": false,
+     "den": 0.4040357769383369
+    },
+    "jerk": {
+     "e": -0.412330051782104,
+     "lo": -0.7125256541876499,
+     "hi": -0.09901856902976554,
+     "totals": false,
+     "den": 0.3773986410968302
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 12.222854080733324,
+     "lo": 6.591834219057611,
+     "hi": 20.399669873631062,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 12.360272428406782,
+     "lo": 6.781959384205339,
+     "hi": 20.37225790943835,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 26.518790867932523,
+     "lo": 21.27222162366343,
+     "hi": 32.14266438146408,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 27.20726617490351,
+     "lo": 21.87739301450274,
+     "hi": 33.10793831094303,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -1.8495166036149642,
+     "lo": -3.1946195880622112,
+     "hi": -0.6721311475410509,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": -3.869047619047619,
+     "lo": -8.333333333333332,
+     "hi": 1.7857142857142856,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 1.0731594618781257,
+     "lo": 0.38766410121601164,
+     "hi": 1.835369255012399,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.9714810899627186,
+     "lo": 0.357736320622091,
+     "hi": 1.6558011803863542,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": -8.020554984583761,
+     "lo": -15.761603288797538,
+     "hi": -0.33704008221995646,
+     "totals": true,
+     "den": 973.0
+    },
+    "b7_net": {
+     "e": 15.105882352941178,
+     "lo": -2.376470588235294,
+     "hi": 33.31835294117636,
+     "totals": true,
+     "den": 850.0
+    },
+    "alks_b451_step": {
+     "e": 19.260918253079627,
+     "lo": 15.677491601343881,
+     "hi": 23.516237402015822,
+     "totals": false,
+     "den": 44.65000000000036
+    },
+    "alks_b449_step": {
+     "e": -2.5916200479510847,
+     "lo": -5.0919054686616025,
+     "hi": -0.684895536020219,
+     "totals": false,
+     "den": 437.9500000000311
+    },
+    "alks_b45_step": {
+     "e": -1.2379642365888601,
+     "lo": -5.811554332874656,
+     "hi": 2.7510316368637424,
+     "totals": false,
+     "den": 145.39999999999603
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 1.0304751165150368,
+     "lo": 0.32334329291055064,
+     "hi": 1.8994268293191354
+    },
+    "delay_p95": {
+     "e": 1.3320184837572717,
+     "lo": 0.5161727184330642,
+     "hi": 2.0796935314384766
+    },
+    "finished_pct": {
+     "e": 0.057549741728019195,
+     "lo": 0.0,
+     "hi": 0.11741368188854756
+    }
+   }
+  },
+  "M5 vs 3ex2": {
+   "verdict": "win",
+   "failed": [],
+   "per": {
+    "delay": {
+     "e": 0.4222986133304077,
+     "lo": -0.2701831088266373,
+     "hi": 0.9943505951485043,
+     "totals": false,
+     "den": 118347.87827201115
+    },
+    "TTC < 3 s": {
+     "e": 11.82033096926714,
+     "lo": 6.1465721040189125,
+     "hi": 18.67612293144208,
+     "totals": false,
+     "den": 423.0
+    },
+    "served": {
+     "e": 0.046061722708429294,
+     "lo": 0.0,
+     "hi": 0.046061722708429294,
+     "totals": false,
+     "den": 2171.0
+    },
+    "braking harder than the limit": {
+     "e": 25.0,
+     "lo": 21.875,
+     "hi": 31.25,
+     "totals": false,
+     "den": 32.0
+    },
+    "squared acceleration": {
+     "e": -0.48298288508244025,
+     "lo": -1.2085206472953547,
+     "hi": 0.14480735884558088,
+     "totals": false,
+     "den": 0.4050446615509854
+    },
+    "jerk": {
+     "e": -0.2560616823792974,
+     "lo": -0.5285176932628417,
+     "hi": 0.03605696342627307,
+     "totals": false,
+     "den": 0.37820517945543125
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 12.404647833837814,
+     "lo": 6.533057696120741,
+     "hi": 19.601687313758923,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 13.151306257833228,
+     "lo": 6.883963589440368,
+     "hi": 20.00064236463797,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 25.9939536846435,
+     "lo": 20.628227112522204,
+     "hi": 31.24680426648532,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 25.76480667134593,
+     "lo": 20.4216584312987,
+     "hi": 31.06830066679159,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -2.400342906129447,
+     "lo": -3.6862408915559364,
+     "hi": -1.2001714530647234,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": -2.941176470588235,
+     "lo": -7.647058823529412,
+     "hi": 1.7647058823529411,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 0.48318616998897007,
+     "lo": -0.2976202666758282,
+     "hi": 1.1437700410082074,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.4365256292299267,
+     "lo": -0.2735353181641247,
+     "hi": 1.031070338052613,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": 1.9369285314424354,
+     "lo": -4.838831871617836,
+     "hi": 9.003704049262895,
+     "totals": true,
+     "den": 1071.8000000000002
+    },
+    "b7_net": {
+     "e": 5.1773981603153745,
+     "lo": -13.009329829172142,
+     "hi": 24.44165571616292,
+     "totals": true,
+     "den": 761.0
+    },
+    "alks_b451_step": {
+     "e": 17.451205510907112,
+     "lo": 13.777267508610876,
+     "hi": 22.043628013777404,
+     "totals": false,
+     "den": 43.55000000000035
+    },
+    "alks_b449_step": {
+     "e": -3.1385035251312603,
+     "lo": -4.91244030020545,
+     "hi": -0.9095974528088931,
+     "totals": false,
+     "den": 439.7000000000315
+    },
+    "alks_b45_step": {
+     "e": -2.3119392684609394,
+     "lo": -6.211180124223419,
+     "hi": 1.8633540372670256,
+     "totals": false,
+     "den": 144.89999999999606
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.40477429590233804,
+     "lo": -0.6072712985699424,
+     "hi": 1.2190158881927031
+    },
+    "delay_p95": {
+     "e": 0.37324321052467097,
+     "lo": -0.4334650785128901,
+     "hi": 1.1538403379694537
+    },
+    "finished_pct": {
+     "e": 0.054163837842257194,
+     "lo": 0.0,
+     "hi": 0.11286865882919571
+    }
+   }
+  },
+  "M5 vs MPC-F2": {
+   "verdict": "no win",
+   "failed": [
+    "collisions"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.33720721405797854,
+     "lo": -0.3000365870973135,
+     "hi": 0.9262218984274636,
+     "totals": false,
+     "den": 119337.42790054495
+    },
+    "TTC < 3 s": {
+     "e": 13.073713490959666,
+     "lo": 5.285118219749652,
+     "hi": 20.86230876216968,
+     "totals": false,
+     "den": 359.5
+    },
+    "served": {
+     "e": 0.0,
+     "lo": 0.0,
+     "hi": 0.045998160073597055,
+     "totals": false,
+     "den": 2174.0
+    },
+    "braking harder than the limit": {
+     "e": 20.689655172413794,
+     "lo": 13.793103448275861,
+     "hi": 27.586206896551722,
+     "totals": false,
+     "den": 29.0
+    },
+    "squared acceleration": {
+     "e": 0.20836549937753657,
+     "lo": -0.6083946170356744,
+     "hi": 0.8087141964829669,
+     "totals": false,
+     "den": 0.4069783661888679
+    },
+    "jerk": {
+     "e": 0.032241486765517705,
+     "lo": -0.2931273536891114,
+     "hi": 0.3167233062859064,
+     "totals": false,
+     "den": 0.3769006372878957
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 13.504808960146997,
+     "lo": 5.486822333208836,
+     "hi": 21.629284391890874,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 13.77473251358209,
+     "lo": 6.297406020290967,
+     "hi": 21.724252554785124,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 19.771028091488116,
+     "lo": 14.820765911707408,
+     "hi": 26.142025927428403,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 20.02496455355834,
+     "lo": 14.982662555362573,
+     "hi": 25.396098783460708,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -1.2043189368770766,
+     "lo": -2.3255813953488373,
+     "hi": 0.08305647840531562,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": 0.5847953216374269,
+     "lo": -5.557017543859647,
+     "hi": 5.263157894736842,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 0.38702200109349694,
+     "lo": -0.34254255698354574,
+     "hi": 1.0648240129419542,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.34840126742054917,
+     "lo": -0.3080311715818254,
+     "hi": 0.9578442491497821,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": 3.944434289892155,
+     "lo": -2.858718698592578,
+     "hi": 11.075077682324931,
+     "totals": true,
+     "den": 1094.2000000000003
+    },
+    "b7_net": {
+     "e": 6.649417852522639,
+     "lo": -11.772703751617076,
+     "hi": 26.31319534282016,
+     "totals": true,
+     "den": 773.0
+    },
+    "alks_b451_step": {
+     "e": 13.542926239419675,
+     "lo": 10.157194679564757,
+     "hi": 17.412333736396725,
+     "totals": false,
+     "den": 41.35000000000032
+    },
+    "alks_b449_step": {
+     "e": -2.0609007757326414,
+     "lo": -4.098645362973905,
+     "hi": -0.15045733472273778,
+     "totals": false,
+     "den": 431.8500000000297
+    },
+    "alks_b45_step": {
+     "e": 0.35803795202290345,
+     "lo": -4.6544933762982135,
+     "hi": 4.511278195488583,
+     "totals": false,
+     "den": 139.64999999999634
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.4108802789143141,
+     "lo": -0.3458565042182004,
+     "hi": 1.1820499865536485
+    },
+    "delay_p95": {
+     "e": 0.6537084285376148,
+     "lo": -0.07661313323443315,
+     "hi": 1.4387058551578014
+    },
+    "finished_pct": {
+     "e": 0.0,
+     "lo": -0.054847886357758,
+     "hi": 0.06249072599620665
+    }
+   }
+  },
+  "M5 vs nc": {
+   "verdict": "no win",
+   "failed": [
+    "TTC < 3 s",
+    "braking harder than the limit"
+   ],
+   "per": {
+    "delay": {
+     "e": 18.254847264512637,
+     "lo": 16.086402062317426,
+     "hi": 21.135599730129005,
+     "totals": false,
+     "den": 148575.73094674412
+    },
+    "TTC < 3 s": {
+     "e": 2.314814814814815,
+     "lo": -1.0802469135802468,
+     "hi": 7.4074074074074066,
+     "totals": false,
+     "den": 648.0
+    },
+    "served": {
+     "e": 0.7001166861143524,
+     "lo": 0.5134189031505251,
+     "hi": 1.0268378063010501,
+     "totals": false,
+     "den": 2142.5
+    },
+    "braking harder than the limit": {
+     "e": -24.137237146594227,
+     "lo": -28.88829862159171,
+     "hi": -19.482835295301342,
+     "totals": true,
+     "den": 9939.0
+    },
+    "squared acceleration": {
+     "e": -0.21244118938624135,
+     "lo": -1.1578602351015013,
+     "hi": 0.5814830846613253,
+     "totals": false,
+     "den": 0.4139967925503015
+    },
+    "jerk": {
+     "e": 0.9523779661313162,
+     "lo": 0.4445077264855296,
+     "hi": 1.5037645633700132,
+     "totals": false,
+     "den": 0.3774925517688581
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 2.8182631273193395,
+     "lo": -0.6854577514283136,
+     "hi": 8.492661851537436,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": -1.1686710841797636,
+     "lo": -3.9532489651707476,
+     "hi": 3.1435829225841663,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": -22.896232959648984,
+     "lo": -27.502352435405708,
+     "hi": -18.33213869372076,
+     "totals": true,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": -30.10341364672764,
+     "lo": -35.01939063304749,
+     "hi": -25.3192243880408,
+     "totals": true,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": 2.734217933252915,
+     "lo": 1.3671089666264575,
+     "hi": 4.101326899879373,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": 3.6363636363636362,
+     "lo": -0.0,
+     "hi": 8.181818181818182,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 20.329642034067884,
+     "lo": 17.922217823981697,
+     "hi": 23.547573278979073,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 18.70982545223299,
+     "lo": 16.50142436212553,
+     "hi": 21.67867653840603,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": -22.570262390670557,
+     "lo": -30.537632653061213,
+     "hi": -14.336979591836736,
+     "totals": true,
+     "den": 857.5000000000001
+    },
+    "b7_net": {
+     "e": 19.193729003359465,
+     "lo": 2.3963045912653977,
+     "hi": 37.290481522956256,
+     "totals": true,
+     "den": 893.0
+    },
+    "alks_b451_step": {
+     "e": -109.1872736040566,
+     "lo": -116.67869999663708,
+     "hi": -101.98028238513521,
+     "totals": true,
+     "den": 8916.9
+    },
+    "alks_b449_step": {
+     "e": 4.768816089571484,
+     "lo": 2.7679348952935032,
+     "hi": 6.697076508398214,
+     "totals": false,
+     "den": 482.30000000004117
+    },
+    "alks_b45_step": {
+     "e": -2.9359953024075467,
+     "lo": -6.870229007635367,
+     "hi": 1.1156782149148283,
+     "totals": false,
+     "den": 170.2999999999946
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 19.719019055432764,
+     "lo": 17.535917684898017,
+     "hi": 23.419829049187996
+    },
+    "delay_p95": {
+     "e": 18.391347263836064,
+     "lo": 15.61697092644056,
+     "hi": 22.497186637002525
+    },
+    "finished_pct": {
+     "e": 1.4264627338341032,
+     "lo": 1.1999698843225701,
+     "hi": 1.7268248225355387
+    }
+   }
+  },
+  "MPC-F2 vs lr400_16_1": {
+   "verdict": "no win",
+   "failed": [
+    "TTC < 3 s",
+    "braking harder than the limit"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.4033218192949333,
+     "lo": -0.2731624828832918,
+     "hi": 1.0721234564054267,
+     "totals": false,
+     "den": 119041.43153502487
+    },
+    "TTC < 3 s": {
+     "e": -1.5544041450777202,
+     "lo": -8.290155440414509,
+     "hi": 3.6269430051813467,
+     "totals": false,
+     "den": 386.0
+    },
+    "served": {
+     "e": 0.0461361014994233,
+     "lo": 0.0,
+     "hi": 0.0922722029988466,
+     "totals": false,
+     "den": 2167.5
+    },
+    "braking harder than the limit": {
+     "e": -15.384615384615385,
+     "lo": -23.076923076923077,
+     "hi": -11.538461538461538,
+     "totals": false,
+     "den": 26.0
+    },
+    "squared acceleration": {
+     "e": -0.30959774533250556,
+     "lo": -1.1158264789515515,
+     "hi": 0.4986883203705016,
+     "totals": false,
+     "den": 0.4120765962134352
+    },
+    "jerk": {
+     "e": -0.3392278637028701,
+     "lo": -0.6302070386684204,
+     "hi": 0.013685238000389092,
+     "totals": false,
+     "den": 0.37518514892717636
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": -1.5880331026937096,
+     "lo": -8.395923998020828,
+     "hi": 4.124020345377394,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": -1.8520952098511945,
+     "lo": -8.303922675332238,
+     "hi": 4.069402711913276,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": -15.931174969484188,
+     "lo": -22.288887833557,
+     "hi": -11.225362873319886,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": -16.088342172680985,
+     "lo": -23.38870474051732,
+     "hi": -11.36114919430388,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": 0.04137360364087712,
+     "lo": -1.737691352916839,
+     "hi": 1.8204385601985933,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": 5.58659217877095,
+     "lo": 0.8379888268156425,
+     "hi": 8.938547486033519,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 0.4465953844906704,
+     "lo": -0.3069191177916032,
+     "hi": 1.209799598497464,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.4139554931110211,
+     "lo": -0.28207264075201194,
+     "hi": 1.1042702805037758,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": 5.460514947295664,
+     "lo": -1.7456367720753332,
+     "hi": 12.355279073786072,
+     "totals": true,
+     "den": 1157.4
+    },
+    "b7_net": {
+     "e": 9.378663540445487,
+     "lo": -11.723915592028137,
+     "hi": 30.128956623681123,
+     "totals": true,
+     "den": 853.0
+    },
+    "alks_b451_step": {
+     "e": -8.375634517766555,
+     "lo": -12.182741116751354,
+     "hi": -5.07614213197973,
+     "totals": false,
+     "den": 39.40000000000029
+    },
+    "alks_b449_step": {
+     "e": 1.5056461731495452,
+     "lo": -0.775692939432082,
+     "hi": 3.821147484887103,
+     "totals": false,
+     "den": 438.3500000000312
+    },
+    "alks_b45_step": {
+     "e": 4.590613223706735,
+     "lo": 1.1647824597464542,
+     "hi": 9.146968139773628,
+     "totals": false,
+     "den": 145.949999999996
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.41030109010611326,
+     "lo": -0.39057335509751895,
+     "hi": 1.425413561660504
+    },
+    "delay_p95": {
+     "e": 0.14615040969455348,
+     "lo": -0.5794884050684892,
+     "hi": 1.0168438401177793
+    },
+    "finished_pct": {
+     "e": 0.055916700376893294,
+     "lo": -0.050960580767084714,
+     "hi": 0.1272488650730504
+    }
+   }
+  },
+  "MPC-F2 vs 3ex1": {
+   "verdict": "no win",
+   "failed": [
+    "TTC < 3 s"
+   ],
+   "per": {
+    "delay": {
+     "e": 0.6867041808317514,
+     "lo": -0.011104754957243616,
+     "hi": 1.2508585588169288,
+     "totals": false,
+     "den": 120602.23841783861
+    },
+    "TTC < 3 s": {
+     "e": 0.9744214372716199,
+     "lo": -4.6285018270401945,
+     "hi": 5.9683313032886725,
+     "totals": false,
+     "den": 410.5
+    },
+    "served": {
+     "e": 0.045998160073597055,
+     "lo": 0.0,
+     "hi": 0.045998160073597055,
+     "totals": false,
+     "den": 2174.0
+    },
+    "braking harder than the limit": {
+     "e": 8.823529411764707,
+     "lo": 2.941176470588235,
+     "hi": 13.23529411764706,
+     "totals": false,
+     "den": 34.0
+    },
+    "squared acceleration": {
+     "e": -0.7222693283952865,
+     "lo": -1.4946489208984903,
+     "hi": -0.02499797647266881,
+     "totals": false,
+     "den": 0.4040357769383369
+    },
+    "jerk": {
+     "e": -0.4365778638142627,
+     "lo": -0.8127225824188046,
+     "hi": -0.08149248189400035,
+     "totals": false,
+     "den": 0.3773986410968302
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 0.8183354794618254,
+     "lo": -5.149198435203583,
+     "hi": 6.256826626716192,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 0.7859635868804804,
+     "lo": -4.221787320277408,
+     "hi": 6.646632757664335,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 8.435771091947068,
+     "lo": 3.117802647570485,
+     "hi": 13.113645886736755,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 8.901903086980976,
+     "lo": 3.492929965595467,
+     "hi": 13.49923062535105,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -0.5884825556956704,
+     "lo": -1.639344262295082,
+     "hi": 0.6725514922236233,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": -2.083333333333333,
+     "lo": -7.142857142857142,
+     "hi": 3.571428571428571,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 0.7910122372675373,
+     "lo": 0.0031578372074148723,
+     "hi": 1.4246831035636272,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 0.711245886114436,
+     "lo": -0.006290359420716322,
+     "hi": 1.2910572518334154,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": -12.456320657759507,
+     "lo": -21.0792394655704,
+     "hi": -3.555652620760594,
+     "totals": true,
+     "den": 973.0
+    },
+    "b7_net": {
+     "e": 9.058823529411764,
+     "lo": -12.000588235294117,
+     "hi": 29.52941176470588,
+     "totals": true,
+     "den": 850.0
+    },
+    "alks_b451_step": {
+     "e": 5.711086226203842,
+     "lo": 3.3594624860021414,
+     "hi": 8.28667413213891,
+     "totals": false,
+     "den": 44.65000000000036
+    },
+    "alks_b449_step": {
+     "e": -0.30825436693691316,
+     "lo": -2.317616166229065,
+     "hi": 1.4727708642541406,
+     "totals": false,
+     "den": 437.9500000000311
+    },
+    "alks_b45_step": {
+     "e": -0.06877579092159357,
+     "lo": -5.089580467675227,
+     "hi": 4.5392022008253345,
+     "totals": false,
+     "den": 145.39999999999603
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.6204091175852885,
+     "lo": -0.14618854074332552,
+     "hi": 1.3716812635553635
+    },
+    "delay_p95": {
+     "e": 0.8099071926737487,
+     "lo": -0.10176760918268114,
+     "hi": 1.7573505674911147
+    },
+    "finished_pct": {
+     "e": 0.055104378436216774,
+     "lo": 0.0,
+     "hi": 0.11606409933809834
+    }
+   }
+  },
+  "MPC-F2 vs 3ex2": {
+   "verdict": "no win",
+   "failed": [
+    "TTC < 3 s"
+   ],
+   "per": {
+    "delay": {
+     "e": -0.006792523115798193,
+     "lo": -0.5904000184106346,
+     "hi": 0.6876100359890268,
+     "totals": false,
+     "den": 118347.87827201115
+    },
+    "TTC < 3 s": {
+     "e": 1.8912529550827424,
+     "lo": -3.0732860520094563,
+     "hi": 5.4373522458628845,
+     "totals": false,
+     "den": 423.0
+    },
+    "served": {
+     "e": 0.0,
+     "lo": -0.046061722708429294,
+     "hi": 0.046061722708429294,
+     "totals": false,
+     "den": 2171.0
+    },
+    "braking harder than the limit": {
+     "e": 6.25,
+     "lo": 3.125,
+     "hi": 12.5,
+     "totals": false,
+     "den": 32.0
+    },
+    "squared acceleration": {
+     "e": -0.8346262288570137,
+     "lo": -1.5156323943790113,
+     "hi": 0.15784864368972684,
+     "totals": false,
+     "den": 0.4050446615509854
+    },
+    "jerk": {
+     "e": -0.16882975873152575,
+     "lo": -0.6387243985077452,
+     "hi": 0.1366512360066139,
+     "totals": false,
+     "den": 0.37820517945543125
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": 2.112953152328836,
+     "lo": -3.3470571503104263,
+     "hi": 5.657872250661844,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": 1.7416152291498188,
+     "lo": -3.3332102318731858,
+     "hi": 5.643244374330776,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": 6.233082540054535,
+     "lo": 2.933627978810212,
+     "hi": 12.403418713475876,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": 6.902158741796752,
+     "lo": 2.8611415358398102,
+     "hi": 12.940383005832079,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": -0.9429918559794257,
+     "lo": -2.400342906129447,
+     "hi": 0.42863266180882986,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": -2.3529411764705883,
+     "lo": -7.0588235294117645,
+     "hi": 2.0588235294117645,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": true,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": -0.021259720779698513,
+     "lo": -0.6732706341803778,
+     "hi": 0.796905057566071,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": -0.005259428066359037,
+     "lo": -0.6072869020626878,
+     "hi": 0.7127207807748256,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": -2.0899421533868217,
+     "lo": -9.432776637432347,
+     "hi": 5.430164209740608,
+     "totals": true,
+     "den": 1071.8000000000002
+    },
+    "b7_net": {
+     "e": -1.5768725361366622,
+     "lo": -23.52168199737188,
+     "hi": 19.579500657030223,
+     "totals": true,
+     "den": 761.0
+    },
+    "alks_b451_step": {
+     "e": 3.444316877152719,
+     "lo": 0.2290470723306401,
+     "hi": 7.003444316877196,
+     "totals": false,
+     "den": 43.55000000000035
+    },
+    "alks_b449_step": {
+     "e": -0.9551967250399487,
+     "lo": -2.8429042529001474,
+     "hi": 1.0234250625428023,
+     "totals": false,
+     "den": 439.7000000000315
+    },
+    "alks_b45_step": {
+     "e": -1.2077294685991844,
+     "lo": -5.659075224292448,
+     "hi": 2.346445824707292,
+     "totals": false,
+     "den": 144.89999999999606
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 0.028727993958122693,
+     "lo": -0.9420503564070577,
+     "hi": 0.6223213470357394
+    },
+    "delay_p95": {
+     "e": -0.24745249320245064,
+     "lo": -1.0296299478994924,
+     "hi": 0.699272411954353
+    },
+    "finished_pct": {
+     "e": 0.056114311365430415,
+     "lo": 0.0,
+     "hi": 0.11602037083585104
+    }
+   }
+  },
+  "MPC-F2 vs nc": {
+   "verdict": "loss",
+   "failed": [
+    "TTC < 3 s",
+    "braking harder than the limit"
+   ],
+   "per": {
+    "delay": {
+     "e": 18.19755158732448,
+     "lo": 15.944465027390416,
+     "hi": 20.788612465103558,
+     "totals": false,
+     "den": 148575.73094674412
+    },
+    "TTC < 3 s": {
+     "e": -5.324074074074074,
+     "lo": -8.641975308641975,
+     "hi": -1.9290123456790123,
+     "totals": false,
+     "den": 648.0
+    },
+    "served": {
+     "e": 0.7234539089848309,
+     "lo": 0.5367561260210035,
+     "hi": 1.0268378063010501,
+     "totals": false,
+     "den": 2142.5
+    },
+    "braking harder than the limit": {
+     "e": -70.69121642016299,
+     "lo": -80.3501861354261,
+     "hi": -60.95165509608615,
+     "totals": true,
+     "den": 9939.0
+    },
+    "squared acceleration": {
+     "e": -0.9394134377316319,
+     "lo": -1.6294212091248694,
+     "hi": -0.06445242118700643,
+     "totals": false,
+     "den": 0.4139967925503015
+    },
+    "jerk": {
+     "e": 0.7384672927570425,
+     "lo": 0.13166599394958,
+     "hi": 1.421276733277097,
+     "totals": false,
+     "den": 0.3774925517688581
+    }
+   },
+   "alternatives": {
+    "ttc_net_km": {
+     "replaces": "TTC < 3 s",
+     "e": -5.3091646408269355,
+     "lo": -9.133312810442606,
+     "hi": -1.5421496437993307,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "ttc_net_vs": {
+     "replaces": "TTC < 3 s",
+     "e": -7.618637070231249,
+     "lo": -12.716625515058261,
+     "hi": -3.6961254830456105,
+     "totals": false,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_km": {
+     "replaces": "braking harder than the limit",
+     "e": -67.52011641287687,
+     "lo": -76.59922824607752,
+     "hi": -58.37012372737964,
+     "totals": true,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b451_vs": {
+     "replaces": "braking harder than the limit",
+     "e": -74.31020476246564,
+     "lo": -83.36716503330845,
+     "hi": -65.14461441722176,
+     "totals": true,
+     "line_ok": false,
+     "stored_line_ok": false,
+     "changes": false
+    },
+    "b449": {
+     "replaces": "braking harder than the limit",
+     "e": 3.900281463610776,
+     "lo": 2.734217933252915,
+     "hi": 5.146763168476076,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "b45_net": {
+     "replaces": "braking harder than the limit",
+     "e": 4.090909090909091,
+     "lo": -1.8181818181818181,
+     "hi": 8.181818181818182,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": false,
+     "changes": true
+    },
+    "all_delay_cls": {
+     "replaces": "delay",
+     "e": 20.291693482652917,
+     "lo": 17.753540051147134,
+     "hi": 23.166387957444947,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    },
+    "all_delay_cap": {
+     "replaces": "delay",
+     "e": 18.66670492540676,
+     "lo": 16.345007766207697,
+     "hi": 21.31626156384934,
+     "totals": false,
+     "line_ok": true,
+     "stored_line_ok": true,
+     "changes": false
+    }
+   },
+   "far_class": {
+    "b7_step": {
+     "e": -27.603498542274046,
+     "lo": -37.0149854227405,
+     "hi": -18.390670553935852,
+     "totals": true,
+     "den": 857.5000000000001
+    },
+    "b7_net": {
+     "e": 13.437849944008958,
+     "lo": -6.607502799552071,
+     "hi": 32.811310190369454,
+     "totals": true,
+     "den": 893.0
+    },
+    "alks_b451_step": {
+     "e": -159.0608843880731,
+     "lo": -171.3050667832999,
+     "hi": -147.57583352959114,
+     "totals": true,
+     "den": 8916.9
+    },
+    "alks_b449_step": {
+     "e": 5.494505494506275,
+     "lo": 4.26083350611713,
+     "hi": 7.298362015344184,
+     "totals": false,
+     "den": 482.30000000004117
+    },
+    "alks_b45_step": {
+     "e": -4.903112155020429,
+     "lo": -9.395184967704061,
+     "hi": -0.7633587786259434,
+     "totals": false,
+     "den": 170.2999999999946
+    }
+   },
+   "censoring": {
+    "delay": {
+     "e": 19.978961456636174,
+     "lo": 16.75765719704492,
+     "hi": 22.426814221856276
+    },
+    "delay_p95": {
+     "e": 18.240241183969495,
+     "lo": 15.005783663365746,
+     "hi": 21.93232109437459
+    },
+    "finished_pct": {
+     "e": 1.4355544838383003,
+     "lo": 1.185246262985919,
+     "hi": 1.711111378269167
+    }
+   }
+  }
+ },
+ "deciding_measures": {
+  "delay": "all_delay",
+  "TTC < 3 s": "ttc_net",
+  "served": "passed",
+  "braking harder than the limit": "b451",
+  "squared acceleration": "a2v",
+  "jerk": "jerkv",
+  "collisions": "totals"
+ },
+ "changed_lines": {
+  "ttc_net_km": [],
+  "ttc_net_vs": [],
+  "b451_km": [],
+  "b451_vs": [],
+  "b449": [
+   "V0 vs nc",
+   "M5 vs nc",
+   "MPC-F2 vs lr400_16_1",
+   "MPC-F2 vs nc"
+  ],
+  "b45_net": [
+   "V0 vs 3ex1",
+   "V0 vs 3ex2",
+   "V0 vs MPC-F2",
+   "V0 vs nc",
+   "M5 vs 3ex1",
+   "M5 vs 3ex2",
+   "M5 vs MPC-F2",
+   "M5 vs nc",
+   "MPC-F2 vs lr400_16_1",
+   "MPC-F2 vs 3ex1",
+   "MPC-F2 vs 3ex2",
+   "MPC-F2 vs nc"
+  ],
+  "all_delay_cls": [],
+  "all_delay_cap": []
+ },
+ "collisions_trace": {
+  "events": 38,
+  "before_300_s": 0,
+  "earliest_s": 532.0
+ },
+ "slowdown_split": {
+  "with a slowdown": {
+   "n": 342,
+   "medians": {
+    "lr400_16_1": {
+     "b451": 28.0,
+     "b449": 1226.0,
+     "b45_net": 193.5,
+     "b7_step": 2.1000000000000005
+    },
+    "3ex1": {
+     "b451": 37.0,
+     "b449": 1213.5,
+     "b45_net": 191.5,
+     "b7_step": 1.7500000000000004
+    },
+    "3ex2": {
+     "b451": 34.5,
+     "b449": 1195.0,
+     "b45_net": 193.5,
+     "b7_step": 2.0000000000000004
+    },
+    "MPC-F2": {
+     "b451": 30.5,
+     "b449": 1221.0,
+     "b45_net": 183.5,
+     "b7_step": 2.0000000000000004
+    },
+    "nc": {
+     "b451": 21.0,
+     "b449": 1275.0,
+     "b45_net": 226.0,
+     "b7_step": 1.5000000000000002
+    },
+    "V0": {
+     "b451": 26.0,
+     "b449": 1228.0,
+     "b45_net": 185.5,
+     "b7_step": 1.9000000000000006
+    },
+    "M5": {
+     "b451": 26.0,
+     "b449": 1238.0,
+     "b45_net": 188.0,
+     "b7_step": 1.9000000000000006
+    }
+   },
+   "means": {
+    "lr400_16_1": {
+     "b451": 28.695906432748536,
+     "b449": 1244.423976608187,
+     "b45_net": 243.76608187134502,
+     "b7_step": 2.3473684210526318
+    },
+    "3ex1": {
+     "b451": 39.546783625730995,
+     "b449": 1239.8625730994152,
+     "b45_net": 226.83625730994152,
+     "b7_step": 2.008771929824561
+    },
+    "3ex2": {
+     "b451": 38.219298245614034,
+     "b449": 1230.8859649122808,
+     "b45_net": 223.1549707602339,
+     "b7_step": 2.1807017543859653
+    },
+    "MPC-F2": {
+     "b451": 35.41520467836257,
+     "b449": 1242.2748538011697,
+     "b45_net": 228.48830409356725,
+     "b7_step": 2.276900584795322
+    },
+    "nc": {
+     "b451": 21.64327485380117,
+     "b449": 1286.0672514619882,
+     "b45_net": 243.24269005847952,
+     "b7_step": 1.7292397660818717
+    },
+    "V0": {
+     "b451": 26.51988304093567,
+     "b449": 1259.7070175438596,
+     "b45_net": 230.77894736842106,
+     "b7_step": 2.1497660818713453
+    },
+    "M5": {
+     "b451": 26.341520467836258,
+     "b449": 1263.1052631578948,
+     "b45_net": 233.61812865497075,
+     "b7_step": 2.174619883040936
+    }
+   },
+   "stored_reading_braking_line": {
+    "V0 vs lr400_16_1": {
+     "e": 7.142857142857142,
+     "lo": 3.571428571428571,
+     "hi": 10.714285714285714,
+     "totals": false,
+     "den": 28.0
+    },
+    "V0 vs 3ex1": {
+     "e": 27.027027027027028,
+     "lo": 21.62162162162162,
+     "hi": 35.13513513513514,
+     "totals": false,
+     "den": 37.0
+    },
+    "V0 vs 3ex2": {
+     "e": 26.08695652173913,
+     "lo": 20.28985507246377,
+     "hi": 31.88405797101449,
+     "totals": false,
+     "den": 34.5
+    },
+    "V0 vs MPC-F2": {
+     "e": 19.672131147540984,
+     "lo": 13.114754098360656,
+     "hi": 26.229508196721312,
+     "totals": false,
+     "den": 30.5
+    },
+    "V0 vs nc": {
+     "e": -23.809523809523807,
+     "lo": -28.57142857142857,
+     "hi": -19.047619047619047,
+     "totals": false,
+     "den": 21.0
+    },
+    "M5 vs lr400_16_1": {
+     "e": 7.142857142857142,
+     "lo": 3.571428571428571,
+     "hi": 14.285714285714285,
+     "totals": false,
+     "den": 28.0
+    },
+    "M5 vs 3ex1": {
+     "e": 27.027027027027028,
+     "lo": 21.62162162162162,
+     "hi": 32.432432432432435,
+     "totals": false,
+     "den": 37.0
+    },
+    "M5 vs 3ex2": {
+     "e": 26.08695652173913,
+     "lo": 20.28985507246377,
+     "hi": 31.88405797101449,
+     "totals": false,
+     "den": 34.5
+    },
+    "M5 vs MPC-F2": {
+     "e": 19.672131147540984,
+     "lo": 13.114754098360656,
+     "hi": 26.229508196721312,
+     "totals": false,
+     "den": 30.5
+    },
+    "M5 vs nc": {
+     "e": -23.809523809523807,
+     "lo": -28.57142857142857,
+     "hi": -14.285714285714285,
+     "totals": false,
+     "den": 21.0
+    },
+    "MPC-F2 vs lr400_16_1": {
+     "e": -14.285714285714285,
+     "lo": -23.214285714285715,
+     "hi": -10.714285714285714,
+     "totals": false,
+     "den": 28.0
+    },
+    "MPC-F2 vs 3ex1": {
+     "e": 10.81081081081081,
+     "lo": 2.7027027027027026,
+     "hi": 16.216216216216218,
+     "totals": false,
+     "den": 37.0
+    },
+    "MPC-F2 vs 3ex2": {
+     "e": 8.695652173913043,
+     "lo": 2.898550724637681,
+     "hi": 13.043478260869565,
+     "totals": false,
+     "den": 34.5
+    },
+    "MPC-F2 vs nc": {
+     "e": -47.61904761904761,
+     "lo": -57.14285714285714,
+     "hi": -38.095238095238095,
+     "totals": false,
+     "den": 21.0
+    }
+   },
+   "stored_verdicts": {
+    "V0 vs lr400_16_1": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "V0 vs 3ex1": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "V0 vs 3ex2": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "V0 vs MPC-F2": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "V0 vs nc": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit",
+      "collisions"
+     ]
+    ],
+    "M5 vs lr400_16_1": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "M5 vs 3ex1": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "M5 vs 3ex2": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "M5 vs MPC-F2": [
+     "no win",
+     [
+      "collisions"
+     ]
+    ],
+    "M5 vs nc": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit",
+      "collisions"
+     ]
+    ],
+    "MPC-F2 vs lr400_16_1": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit"
+     ]
+    ],
+    "MPC-F2 vs 3ex1": [
+     "no win",
+     [
+      "TTC < 3 s"
+     ]
+    ],
+    "MPC-F2 vs 3ex2": [
+     "no win",
+     [
+      "TTC < 3 s"
+     ]
+    ],
+    "MPC-F2 vs nc": [
+     "loss",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit",
+      "squared acceleration"
+     ]
+    ]
+   }
+  },
+  "no slowdown": {
+   "n": 158,
+   "medians": {
+    "lr400_16_1": {
+     "b451": 24.0,
+     "b449": 1140.5,
+     "b45_net": 145.0,
+     "b7_step": 1.8000000000000005
+    },
+    "3ex1": {
+     "b451": 25.0,
+     "b449": 1082.0,
+     "b45_net": 112.5,
+     "b7_step": 1.5000000000000002
+    },
+    "3ex2": {
+     "b451": 26.0,
+     "b449": 1095.0,
+     "b45_net": 122.0,
+     "b7_step": 1.7500000000000004
+    },
+    "MPC-F2": {
+     "b451": 25.0,
+     "b449": 1145.5,
+     "b45_net": 138.5,
+     "b7_step": 1.7000000000000004
+    },
+    "nc": {
+     "b451": 16.0,
+     "b449": 1199.0,
+     "b45_net": 205.0,
+     "b7_step": 1.6500000000000004
+    },
+    "V0": {
+     "b451": 20.0,
+     "b449": 1139.0,
+     "b45_net": 133.0,
+     "b7_step": 1.8000000000000005
+    },
+    "M5": {
+     "b451": 20.0,
+     "b449": 1131.0,
+     "b45_net": 127.0,
+     "b7_step": 1.7000000000000004
+    }
+   },
+   "means": {
+    "lr400_16_1": {
+     "b451": 24.082278481012658,
+     "b449": 1187.5189873417721,
+     "b45_net": 222.73417721518987,
+     "b7_step": 2.2443037974683544
+    },
+    "3ex1": {
+     "b451": 32.08227848101266,
+     "b449": 1150.0632911392406,
+     "b45_net": 183.45569620253164,
+     "b7_step": 1.8101265822784811
+    },
+    "3ex2": {
+     "b451": 32.01898734177215,
+     "b449": 1157.6012658227849,
+     "b45_net": 187.373417721519,
+     "b7_step": 2.0632911392405067
+    },
+    "MPC-F2": {
+     "b451": 30.71518987341772,
+     "b449": 1171.9620253164558,
+     "b45_net": 196.65822784810126,
+     "b7_step": 1.9968354430379753
+    },
+    "nc": {
+     "b451": 16.056962025316455,
+     "b449": 1221.2088607594937,
+     "b45_net": 219.7594936708861,
+     "b7_step": 1.684177215189874
+    },
+    "V0": {
+     "b451": 21.046835443037974,
+     "b449": 1178.079746835443,
+     "b45_net": 195.58227848101265,
+     "b7_step": 2.0126582278481013
+    },
+    "M5": {
+     "b451": 21.070886075949367,
+     "b449": 1177.0443037974683,
+     "b45_net": 192.04683544303796,
+     "b7_step": 1.945063291139241
+    }
+   },
+   "stored_reading_braking_line": {
+    "V0 vs lr400_16_1": {
+     "e": 12.5,
+     "lo": 4.166666666666666,
+     "hi": 16.666666666666664,
+     "totals": false,
+     "den": 24.0
+    },
+    "V0 vs 3ex1": {
+     "e": 24.0,
+     "lo": 12.0,
+     "hi": 40.0,
+     "totals": false,
+     "den": 25.0
+    },
+    "V0 vs 3ex2": {
+     "e": 26.923076923076923,
+     "lo": 19.230769230769234,
+     "hi": 40.38461538461539,
+     "totals": false,
+     "den": 26.0
+    },
+    "V0 vs MPC-F2": {
+     "e": 20.0,
+     "lo": 12.0,
+     "hi": 32.0,
+     "totals": false,
+     "den": 25.0
+    },
+    "V0 vs nc": {
+     "e": -31.07607410327158,
+     "lo": -40.953921955065034,
+     "hi": -22.104256996452595,
+     "totals": true,
+     "den": 2537.0
+    },
+    "M5 vs lr400_16_1": {
+     "e": 8.333333333333332,
+     "lo": -0.0,
+     "hi": 20.833333333333336,
+     "totals": false,
+     "den": 24.0
+    },
+    "M5 vs 3ex1": {
+     "e": 24.0,
+     "lo": 16.0,
+     "hi": 40.0,
+     "totals": false,
+     "den": 25.0
+    },
+    "M5 vs 3ex2": {
+     "e": 23.076923076923077,
+     "lo": 15.384615384615385,
+     "hi": 38.46153846153847,
+     "totals": false,
+     "den": 26.0
+    },
+    "M5 vs MPC-F2": {
+     "e": 20.0,
+     "lo": 12.0,
+     "hi": 32.0,
+     "totals": false,
+     "den": 25.0
+    },
+    "M5 vs nc": {
+     "e": -31.225857311785575,
+     "lo": -40.70957824201813,
+     "hi": -22.475167520693766,
+     "totals": true,
+     "den": 2537.0
+    },
+    "MPC-F2 vs lr400_16_1": {
+     "e": -14.583333333333334,
+     "lo": -25.0,
+     "hi": -4.166666666666666,
+     "totals": false,
+     "den": 24.0
+    },
+    "MPC-F2 vs 3ex1": {
+     "e": 6.0,
+     "lo": -8.0,
+     "hi": 16.0,
+     "totals": false,
+     "den": 25.0
+    },
+    "MPC-F2 vs 3ex2": {
+     "e": 3.8461538461538463,
+     "lo": -5.769230769230769,
+     "hi": 15.384615384615385,
+     "totals": false,
+     "den": 26.0
+    },
+    "MPC-F2 vs nc": {
+     "e": -91.28892392589673,
+     "lo": -116.31848640126132,
+     "hi": -68.42707922743399,
+     "totals": true,
+     "den": 2537.0
+    }
+   },
+   "stored_verdicts": {
+    "V0 vs lr400_16_1": [
+     "win",
+     []
+    ],
+    "V0 vs 3ex1": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "squared acceleration"
+     ]
+    ],
+    "V0 vs 3ex2": [
+     "no win",
+     [
+      "TTC < 3 s"
+     ]
+    ],
+    "V0 vs MPC-F2": [
+     "no win",
+     [
+      "delay"
+     ]
+    ],
+    "V0 vs nc": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit"
+     ]
+    ],
+    "M5 vs lr400_16_1": [
+     "win",
+     []
+    ],
+    "M5 vs 3ex1": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "squared acceleration"
+     ]
+    ],
+    "M5 vs 3ex2": [
+     "win",
+     []
+    ],
+    "M5 vs MPC-F2": [
+     "win",
+     []
+    ],
+    "M5 vs nc": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit"
+     ]
+    ],
+    "MPC-F2 vs lr400_16_1": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit"
+     ]
+    ],
+    "MPC-F2 vs 3ex1": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit",
+      "squared acceleration"
+     ]
+    ],
+    "MPC-F2 vs 3ex2": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit"
+     ]
+    ],
+    "MPC-F2 vs nc": [
+     "no win",
+     [
+      "TTC < 3 s",
+      "braking harder than the limit"
+     ]
+    ]
+   }
+  }
+ },
+ "rounding_by_speed": {
+  "0.5-1 m/s": {
+   "a<=-4.5 on the cap step": 0.9,
+   "a<-4.51 on the limit step": 0.0
+  },
+  "1-2 m/s": {
+   "a<=-4.5 on the cap step": 0.0,
+   "a<-4.51 on the limit step": 0.0
+  },
+  "2-4 m/s": {
+   "a<=-4.5 on the cap step": 0.775,
+   "a<-4.51 on the limit step": 0.775
+  },
+  "4-8 m/s": {
+   "a<=-4.5 on the cap step": 1.0,
+   "a<-4.51 on the limit step": 1.0
+  },
+  "8-16 m/s": {
+   "a<=-4.5 on the cap step": 0.05625,
+   "a<-4.51 on the limit step": 0.05625
+  },
+  "16-32 m/s": {
+   "a<=-4.5 on the cap step": 0.0,
+   "a<-4.51 on the limit step": 0.97125
+  },
+  "32-40 m/s": {
+   "a<=-4.5 on the cap step": 0.94375,
+   "a<-4.51 on the limit step": 1.0
+  }
+ },
+ "fleet_share_assumption": "all_delay_cls and all_delay_cap use the fleet shares for the class shares of distance (no class distances in these rows)"
+}

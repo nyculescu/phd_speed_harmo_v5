@@ -104,7 +104,10 @@ def trace(T: dict, seeds: list, names: list | None = None) -> dict:
                         count[lane] += 1
                         waits[(lane, v)] += 1
             diff = v5.same_row({k: x for k, x in r.items() if k != "end_trace"}, {**twin, "arm": twin["arm"].removesuffix(TWIN)}, read6_skip())
-            res = {"end_stop": [count["3a_0"], r.get("end_stop", 0.0)], "end_stop2": [count["4a_0"], r.get("end_stop2", 0.0)],
+            for k in ("end_stop", "end_stop2"):
+                if r.get(k) is None:
+                    raise SystemExit(f"{cond}|{arm} {s}: {k} is {'None' if k in r else 'absent'}, so there is no count to recount")
+            res = {"end_stop": [count["3a_0"], r["end_stop"]], "end_stop2": [count["4a_0"], r["end_stop2"]],
                    "cars_waiting": {ln: sum(1 for (x, _) in waits if x == ln) for ln in count},
                    "wait_s_max": {ln: max([n for (x, _), n in waits.items() if x == ln], default=0) for ln in count}, "traced_differs": diff}
             res["count_ok"] = count["3a_0"] == res["end_stop"][1] and count["4a_0"] == res["end_stop2"][1]
@@ -139,8 +142,21 @@ def boot_ratio(st: read6.Stat, num: np.ndarray, den: np.ndarray, how: str) -> tu
     return (pt, *read6.ci(b, read6.P95))
 
 
+COUNTERS = ("alks_full_moving", "b45_step", "alks_b45_step", "r2_lc_4a", "r2_lc_4", "r2_lc_5") # evaluate.run_one writes these on their first hit only
+
+
 def arr(T: dict, cond: str, arm: str, seeds: list, key: str) -> np.ndarray:
-    return np.array([float(T[(cond, arm)][s].get(key) or 0.0) for s in seeds])
+    """Per-seed values of one arm. A counter that never fired is absent and reads 0; a None, or any other absent key, stops the reading."""
+    out = []
+    for s in seeds:
+        r = T[(cond, arm)][s]
+        if key in r and r[key] is not None:
+            out.append(float(r[key]))
+        elif key not in r and key in COUNTERS:
+            out.append(0.0)
+        else:
+            raise SystemExit(f"{cond}|{arm} {s}: {key} is {'None' if key in r else 'absent and is not a first-hit counter'}")
+    return np.array(out)
 
 
 def pick_one(T: dict, a: float, seeds: list, st: read6.Stat) -> dict:
@@ -193,7 +209,7 @@ def brake_null(S6: dict, n: int = 60, studies: int = 1000, seed: int = 505_201) 
     rng = np.random.default_rng(seed)
     seeds = sorted(S6[("S", "p333")])
     pairs = (("p333", "3E-D_TRUCK"), ("lr1000_16_2", "os0_10_10"))
-    vals = {(r, k): np.array([float(S6[("S", r)][s].get(k) or 0.0) for s in seeds]) for p in pairs for r in p for k in ("b45_step", "alks_b45_step")}
+    vals = {(r, k): arr(S6, "S", r, seeds, k) for p in pairs for r in p for k in ("b45_step", "alks_b45_step")}
     per_key, level = defaultdict(int), 0
     for _ in range(studies):
         i = rng.choice(len(seeds), n, replace=False)

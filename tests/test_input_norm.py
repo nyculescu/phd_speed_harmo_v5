@@ -1,13 +1,9 @@
 """V388: policy inputs are normalised by statistics saved with the weights."""
-from pathlib import Path
-
 import numpy as np
 import pytest
 import torch
 
 from v5b2.freeway import environments as be, train_per_cav as ct
-
-OLD = Path(__file__).resolve().parent.parent / "docs/local/research/phase3/shot_policies/C1_final.pt"
 
 
 def data(n=4000, seed=1):
@@ -19,10 +15,10 @@ def data(n=4000, seed=1):
     return lo, gl
 
 
-def net_with_stats():
+def net_with_stats(n=4000):
     torch.manual_seed(3)
     net = ct.Net()
-    lo, gl = data()
+    lo, gl = data(n)
     net.observe(lo, gl)
     return net, lo, gl
 
@@ -75,7 +71,7 @@ def test_restore_refuses_a_checkpoint_without_weights():
 
 
 def test_update_keeps_statistics_and_starts_from_ratio_one():
-    net, lo, gl = net_with_stats()
+    net, lo, gl = net_with_stats(ct.BATCH + 904) # one whole minibatch per epoch: below BATCH no gradient step would run (audit 2026-11-26, F10)
     n = len(lo)
     r = np.random.default_rng(2)
     a = r.integers(0, len(be.HEADWAYS_S), n)
@@ -84,10 +80,13 @@ def test_update_keeps_statistics_and_starts_from_ratio_one():
         again = net.dist(torch.from_numpy(lo)).log_prob(torch.from_numpy(a))
     assert (lp - again).abs().max().item() == 0.0
     adv, ret = r.normal(size=n).astype(np.float32), r.normal(size=n).astype(np.float32)
-    before = {k: v.clone() for k, v in net.state_dict().items() if k in ct.NORM_KEYS}
+    before = {k: v.clone() for k, v in net.state_dict().items()}
     opt = torch.optim.Adam(net.parameters(), lr=ct.LR, eps=1e-5)
     st = ct.update(net, opt, (lo, gl, a, lp.numpy(), adv, ret, adv, []), 1.0, r)
-    assert all(torch.equal(before[k], net.state_dict()[k]) for k in before)
+    after = net.state_dict()
+    assert all(torch.equal(before[k], after[k]) for k in ct.NORM_KEYS)
+    assert st["minibatches"] == ct.EPOCHS and all(not torch.equal(before[k], after[k]) for k in after if k not in ct.NORM_KEYS)
+    assert st["entropy"] > 0.0 and st["value_loss"] > 0.0 and st["kl"] != 0.0
     assert all(k in st for k in ("kl", "clipfrac", "ev")) and np.isfinite([st["kl"], st["clipfrac"], st["ev"]]).all()
 
 

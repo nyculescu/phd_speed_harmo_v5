@@ -1,0 +1,22 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F3__check_f3.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+X1 nc medians {'ttc_net': 1435.5, 'all_delay': 325288.8, 'b3_step': 3143.5, 'b7_step': 3.0, 'sev3': 87.0}
+X1 v3w arm medians {'ttc_net': 1825.2, 'all_delay': 227631.0, 'b3_step': 3649.5, 'b7_step': 4.0, 'sev3': 94.7}
+X1 arm vs nc 95 {'ttc_net': (-24.4, -33.1, -15.4), 'all_delay': (28.0, 25.4, 30.6), 'b3_step': (-15.7, -18.5, -14.1), 'b7_step': (-25.7, -43.0, -9.7), 'sev3': (-9.1, -20.0, -1.8)}
+X1 arm vs nc 98.75 {'ttc_net': (-24.4, -34.4, -13.7), 'all_delay': (28.0, 24.9, 30.9), 'b3_step': (-15.7, -18.9, -13.6), 'b7_step': (-25.7, -48.7, -9.3), 'sev3': (-9.1, -21.5, 2.3)}
+X1 w0 vs nc 98.75 {'ttc_net': (-21.0, -34.4, -14.7), 'all_delay': (27.0, 23.0, 30.6), 'b3_step': (-15.7, -18.5, -10.2), 'b7_step': (-36.7, -55.0, -1.7)}
+X1 w1 vs nc 98.75 {'ttc_net': (-34.1, -43.3, -26.1), 'all_delay': (27.2, 23.2, 32.1), 'b3_step': (-18.8, -23.0, -14.9), 'b7_step': (-30.0, -56.7, -20.0)}
+X1 w2 vs nc 98.75 {'ttc_net': (-22.3, -29.6, -7.6), 'all_delay': (27.9, 25.6, 32.4), 'b3_step': (-15.6, -17.6, -13.3), 'b7_step': (-25.0, -53.3, 6.7)}
+X1 w3 vs nc 98.75 {'ttc_net': (-17.2, -25.7, -10.3), 'all_delay': (27.3, 24.9, 31.0), 'b3_step': (-14.0, -18.0, -11.7), 'b7_step': (-31.7, -60.0, 0.0)}
+X1 w4 vs nc 98.75 {'ttc_net': (-24.7, -36.9, -13.9), 'all_delay': (27.8, 22.5, 34.2), 'b3_step': (-18.6, -20.8, -12.5), 'b7_step': (-33.3, -53.3, -6.7)}
+X2 nc medians {'ttc_net': 1436.0, 'all_delay': 279918.5, 'b3_step': 3210.4, 'b7_step': 3.4, 'sev3': 92.0}
+X2 v3w arm medians {'ttc_net': 1504.2, 'all_delay': 218702.4, 'b3_step': 3368.5, 'b7_step': 3.5, 'sev3': 76.9}
+X2 arm vs nc 95 {'ttc_net': (-1.9, -7.1, 9.2), 'all_delay': (23.2, 20.5, 25.6), 'b3_step': (-4.8, -8.1, -0.9), 'b7_step': (-6.0, -26.6, 10.7), 'sev3': (18.2, 9.1, 24.9)}
+X2 arm vs nc 98.75 {'ttc_net': (-1.9, -8.5, 9.9), 'all_delay': (23.2, 20.4, 25.7), 'b3_step': (-4.8, -8.2, 0.7), 'b7_step': (-6.0, -28.1, 12.2), 'sev3': (18.2, 7.9, 25.5)}
+X2 w0 vs nc 98.75 {'ttc_net': (2.2, -8.5, 8.5), 'all_delay': (24.2, 19.4, 27.0), 'b3_step': (-1.9, -6.4, 0.9), 'b7_step': (3.0, -20.9, 16.4)}
+X2 w1 vs nc 98.75 {'ttc_net': (-2.5, -20.4, 8.4), 'all_delay': (22.2, 19.1, 25.6), 'b3_step': (-5.4, -9.8, 1.0), 'b7_step': (-1.5, -28.4, 16.4)}
+X2 w2 vs nc 98.75 {'ttc_net': (0.8, -12.1, 14.6), 'all_delay': (23.1, 19.8, 26.2), 'b3_step': (-3.3, -6.6, 3.6), 'b7_step': (0.0, -22.4, 22.4)}
+X2 w3 vs nc 98.75 {'ttc_net': (1.4, -6.5, 15.0), 'all_delay': (23.5, 21.0, 26.3), 'b3_step': (-2.0, -8.7, 3.2), 'b7_step': (-9.0, -28.4, 23.9)}
+X2 w4 vs nc 98.75 {'ttc_net': (0.2, -14.8, 8.1), 'all_delay': (23.1, 21.5, 25.6), 'b3_step': (-1.7, -10.1, 2.2), 'b7_step': (-7.5, -29.9, 19.4)}

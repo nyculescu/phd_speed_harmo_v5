@@ -1,0 +1,3158 @@
+{
+ "label": "post hoc, audit 2026-11-26, report-only",
+ "runs_root": "/home/catalin/work/phd/v5b1_runs",
+ "code_sha256": {
+  "analysis/audit1/metrics2.py": "8c71f3b82db22f633553c66d74a4c2cc1fdcbb4f789439ac5e1fbf41694c2304",
+  "analysis/audit1/metrics.py": "b89f936b513f22a95a1410b7ac3c87ee5a030a013b7901cd24dbe8d727f59c75",
+  "analysis/c1/read_c1.py": "b4a49b533bc8165bb2ad22293dd261d650e553200a5e412cada2649b711b1d93",
+  "analysis/planb/read6.py": "9c8f25c070609528f0903e3e201dc118aef92220c91af49f91b44e9dabef4264"
+ },
+ "n": 500,
+ "exposure": {
+  "km": "per 1,000 vehicle-km, 1-Hz metres (dist)",
+  "vh": "per vehicle-hour, 1-Hz vehicle samples in the network (vs / 3,600)"
+ },
+ "mode_rule": "the count's mode: totals when the opponent's median count is under 20 per run",
+ "pairs": {
+  "V0 vs lr400_16_1": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 10.362694300518134,
+     "lo": 4.792746113989637,
+     "hi": 16.580310880829018,
+     "totals": false,
+     "den": 386.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 10.529514579906705,
+     "lo": 4.9153071018231405,
+     "hi": 16.87198620056361,
+     "totals": false,
+     "den": 32.14926878563431,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 10.571406728841252,
+     "lo": 4.9830673963280345,
+     "hi": 17.149378520398823,
+     "totals": false,
+     "den": 2.5278808844270193,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 7.6923076923076925,
+     "lo": 3.8461538461538463,
+     "hi": 11.538461538461538,
+     "totals": false,
+     "den": 26.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 7.942137996203227,
+     "lo": 4.009249545476857,
+     "hi": 12.076079852939127,
+     "totals": false,
+     "den": 2.1509654599574763,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 7.758075992621361,
+     "lo": 3.906152480145051,
+     "hi": 12.066473081858982,
+     "totals": false,
+     "den": 0.16461730832462113,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 18.421052631578945,
+     "lo": 10.526315789473683,
+     "hi": 32.89473684210527,
+     "totals": false,
+     "den": 76.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 19.17488219914096,
+     "lo": 11.02480020265404,
+     "hi": 32.98101723977083,
+     "totals": false,
+     "den": 6.300898388361919,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 19.007967808513726,
+     "lo": 10.66513902823603,
+     "hi": 31.522511687448944,
+     "totals": false,
+     "den": 0.5131343124115175,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 0.7280598189689099,
+     "lo": -0.6099960645415191,
+     "hi": 2.40082644628096,
+     "totals": false,
+     "den": 2541.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 0.874741660711032,
+     "lo": -0.6290698757386889,
+     "hi": 2.583796900080051,
+     "totals": false,
+     "den": 205.77240116623648,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 0.4790962302816672,
+     "lo": -0.996961244447425,
+     "hi": 2.0396897917925574,
+     "totals": false,
+     "den": 16.27149730157312,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -0.4964832436905255,
+     "lo": -1.9031857674803476,
+     "hi": 0.5792304509722797,
+     "totals": false,
+     "den": 1208.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -0.4432904592752385,
+     "lo": -1.8120864867727469,
+     "hi": 0.7790611561172464,
+     "totals": false,
+     "den": 97.67068513429996,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -1.0812238525369486,
+     "lo": -2.2991023931683987,
+     "hi": 0.1345634865069432,
+     "totals": false,
+     "den": 7.482376960484501,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": 4.4692737430167595,
+     "lo": -1.1173184357541899,
+     "hi": 10.05586592178771,
+     "totals": false,
+     "den": 179.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": 4.9359941042271585,
+     "lo": -0.6990866764635429,
+     "hi": 10.24229698251959,
+     "totals": false,
+     "den": 14.60777225010262,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": 4.615520313970249,
+     "lo": -1.4748028305252439,
+     "hi": 9.918972504019116,
+     "totals": false,
+     "den": 1.1480309028642643,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 7.643610785463071,
+     "lo": -10.71535756154748,
+     "hi": 26.378194607268348,
+     "totals": true,
+     "den": 853.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 7.473759934866356,
+     "lo": -10.827452967751972,
+     "hi": 26.27431702547527,
+     "totals": true,
+     "den": 67.75989248503211,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 6.306058505225128,
+     "lo": -12.255767922685079,
+     "hi": 24.922910674349097,
+     "totals": true,
+     "den": 4.994192097913352,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "V0 vs 3ex1": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 9.866017052375152,
+     "lo": 4.872107186358099,
+     "hi": 17.661388550548114,
+     "totals": false,
+     "den": 410.5,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 10.399414581345946,
+     "lo": 4.879780990084674,
+     "hi": 18.65379185566938,
+     "totals": false,
+     "den": 32.368786257699,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 10.793799530872967,
+     "lo": 5.569467587028281,
+     "hi": 18.82385754519807,
+     "totals": false,
+     "den": 2.6178231411408426,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 26.47058823529412,
+     "lo": 20.588235294117645,
+     "hi": 32.35294117647059,
+     "totals": false,
+     "den": 34.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 27.204110955759543,
+     "lo": 21.32051976792852,
+     "hi": 31.978368055978656,
+     "totals": false,
+     "den": 2.810182644472,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 27.254676327417165,
+     "lo": 21.62708882316435,
+     "hi": 32.376593477471694,
+     "totals": false,
+     "den": 0.21460084203353447,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 19.101123595505616,
+     "lo": 11.235955056179774,
+     "hi": 32.58426966292135,
+     "totals": false,
+     "den": 89.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 19.9766154970587,
+     "lo": 11.827631833130557,
+     "hi": 33.058520751993996,
+     "totals": false,
+     "den": 7.155212059165641,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 20.63103354779204,
+     "lo": 12.308012306776218,
+     "hi": 32.91159743132763,
+     "totals": false,
+     "den": 0.5729249956341891,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 1.317628269115592,
+     "lo": 0.03982830904372139,
+     "hi": 2.635256538231184,
+     "totals": false,
+     "den": 2504.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 1.398806593907413,
+     "lo": 0.035383623498186786,
+     "hi": 2.6875240550081463,
+     "totals": false,
+     "den": 205.95088067822599,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 1.2126490010893227,
+     "lo": -0.17973975015888902,
+     "hi": 2.468432777645944,
+     "totals": false,
+     "den": 16.08441833683037,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": [
+     "brake_net/vh"
+    ]
+   },
+   "b449": {
+    "b449": {
+     "e": -1.4291719209751996,
+     "lo": -2.606137032366541,
+     "hi": -0.25220680958385877,
+     "totals": false,
+     "den": 1189.5,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -1.4327630749136788,
+     "lo": -2.541214070202434,
+     "hi": -0.26422681332156284,
+     "totals": false,
+     "den": 96.56803102202403,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -1.9180977939155524,
+     "lo": -3.1471818973627106,
+     "hi": -0.894696249078186,
+     "totals": false,
+     "den": 7.439244466391346,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": -3.571428571428571,
+     "lo": -8.928571428571429,
+     "hi": 2.380952380952381,
+     "totals": false,
+     "den": 168.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": -3.2092261477521986,
+     "lo": -8.50584973536847,
+     "hi": 2.602443123248908,
+     "totals": false,
+     "den": 13.644297869457311,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -4.047014510469811,
+     "lo": -9.24955102248174,
+     "hi": 1.4990871054914747,
+     "totals": false,
+     "den": 1.081266493719375,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 7.31764705882353,
+     "lo": -10.941176470588236,
+     "hi": 26.071529411764555,
+     "totals": true,
+     "den": 850.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 7.376810448091023,
+     "lo": -10.733275230028658,
+     "hi": 25.911055047066753,
+     "totals": true,
+     "den": 67.68896762450683,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 6.387018382717883,
+     "lo": -11.565801244799044,
+     "hi": 24.509650857261256,
+     "totals": true,
+     "den": 4.998511255079773,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "V0 vs 3ex2": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 13.002364066193852,
+     "lo": 7.5644208037825065,
+     "hi": 20.803782505910164,
+     "totals": false,
+     "den": 423.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 13.325602712920048,
+     "lo": 7.627808604042297,
+     "hi": 21.126820982415904,
+     "totals": false,
+     "den": 34.241964304545974,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 13.945516064138033,
+     "lo": 8.378146279956509,
+     "hi": 21.5967611331099,
+     "totals": false,
+     "den": 2.6903440883630743,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 25.0,
+     "lo": 21.875,
+     "hi": 31.25,
+     "totals": false,
+     "den": 32.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 25.74042343418667,
+     "lo": 21.64075142610191,
+     "hi": 31.06036385507752,
+     "totals": false,
+     "den": 2.6328035181779184,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 26.18369632915402,
+     "lo": 21.959885066982633,
+     "hi": 31.065448374965086,
+     "totals": false,
+     "den": 0.20490676005278854,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 23.036649214659686,
+     "lo": 12.56544502617801,
+     "hi": 36.64921465968586,
+     "totals": false,
+     "den": 95.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 23.606006478217857,
+     "lo": 13.276799094531667,
+     "hi": 35.968212689226185,
+     "totals": false,
+     "den": 7.8728263637444815,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 25.00942961200941,
+     "lo": 14.520511703155387,
+     "hi": 38.69763937244487,
+     "totals": false,
+     "den": 0.5995479056850845,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 1.6132284734825568,
+     "lo": -0.0,
+     "hi": 3.2466223028836456,
+     "totals": false,
+     "den": 2479.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 1.598441287030206,
+     "lo": 0.01825203302053808,
+     "hi": 3.336140349946116,
+     "totals": false,
+     "den": 202.50675202414732,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 1.5261260800752579,
+     "lo": 0.150838099127216,
+     "hi": 3.2974907009074745,
+     "totals": false,
+     "den": 16.052940501204162,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": [
+     "brake_net/km",
+     "brake_net/vh"
+    ]
+   },
+   "b449": {
+    "b449": {
+     "e": -1.9717102443206174,
+     "lo": -3.3433347621088725,
+     "hi": -0.6000857265323617,
+     "totals": false,
+     "den": 1166.5,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -1.9931738125463998,
+     "lo": -3.375358375101535,
+     "hi": -0.46597820981337523,
+     "totals": false,
+     "den": 95.2032061022569,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -2.1919573289880243,
+     "lo": -3.553491326063771,
+     "hi": -0.9508957628613148,
+     "totals": false,
+     "den": 7.44281653034439,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": -0.5882352941176471,
+     "lo": -6.470588235294119,
+     "hi": 4.705882352941177,
+     "totals": false,
+     "den": 170.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": -0.6336012745296266,
+     "lo": -6.547507914820964,
+     "hi": 4.952733683197606,
+     "totals": false,
+     "den": 13.778762373590347,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -1.1409535385900276,
+     "lo": -7.062064814670801,
+     "hi": 4.847096722396574,
+     "totals": false,
+     "den": 1.0954122801073987,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": -3.521681997371879,
+     "lo": -24.179894875164255,
+     "hi": 17.47700394218134,
+     "totals": true,
+     "den": 761.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": -2.9109565703644336,
+     "lo": -23.50941279970208,
+     "hi": 17.98335405278169,
+     "totals": true,
+     "den": 60.922260250986646,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": -2.5515022409456547,
+     "lo": -22.606201683528674,
+     "hi": 18.14685300991402,
+     "totals": true,
+     "den": 4.562834595403249,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "V0 vs MPC-F2": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 12.517385257301807,
+     "lo": 6.397774687065369,
+     "hi": 19.472183588316994,
+     "totals": false,
+     "den": 359.5,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 13.073433567857737,
+     "lo": 6.535570029116322,
+     "hi": 20.229315330707326,
+     "totals": false,
+     "den": 29.27317300170032,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 13.454423052069696,
+     "lo": 6.77812235300024,
+     "hi": 20.466124534973808,
+     "totals": false,
+     "den": 2.352263483436796,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 20.689655172413794,
+     "lo": 13.793103448275861,
+     "hi": 24.137931034482758,
+     "totals": false,
+     "den": 29.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 20.369852670572985,
+     "lo": 14.847497193953812,
+     "hi": 25.534046642595534,
+     "totals": false,
+     "den": 2.3940238024794884,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 20.026399670003357,
+     "lo": 15.525720096687248,
+     "hi": 25.595819455318793,
+     "totals": false,
+     "den": 0.18829461703327433,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 26.08695652173913,
+     "lo": 15.942028985507244,
+     "hi": 40.57971014492754,
+     "totals": false,
+     "den": 69.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 26.275812901921537,
+     "lo": 15.579695499564075,
+     "hi": 40.82431891992165,
+     "totals": false,
+     "den": 5.746996928162193,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 26.1728440589645,
+     "lo": 15.98305414221051,
+     "hi": 40.44454026720968,
+     "totals": false,
+     "den": 0.4631435190579505,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 1.7561566410981024,
+     "lo": 0.12111425111021397,
+     "hi": 3.270084779975777,
+     "totals": false,
+     "den": 2477.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 1.7753889959039995,
+     "lo": 0.09284614884917261,
+     "hi": 3.2459930276932067,
+     "totals": false,
+     "den": 200.63966990481754,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 1.5648974980134056,
+     "lo": 0.2267989504847058,
+     "hi": 2.8684236428179424,
+     "totals": false,
+     "den": 15.9983380573961,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -1.0797342192691028,
+     "lo": -2.4916943521594686,
+     "hi": 0.41528239202657813,
+     "totals": false,
+     "den": 1204.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -1.123330172523309,
+     "lo": -2.5517185299338387,
+     "hi": 0.3802228805044901,
+     "totals": false,
+     "den": 97.1938611975672,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -1.3633774739074926,
+     "lo": -2.7765195172156747,
+     "hi": -0.10484990547383005,
+     "totals": false,
+     "den": 7.52292176458344,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b449/vh"
+    ]
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": -1.1695906432748537,
+     "lo": -6.432748538011696,
+     "hi": 3.508771929824561,
+     "totals": false,
+     "den": 171.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": -1.188006444365951,
+     "lo": -6.3623710865042895,
+     "hi": 3.706354759581331,
+     "totals": false,
+     "den": 13.934026211585241,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -1.7409942758255965,
+     "lo": -6.649246095060509,
+     "hi": 3.170551941799423,
+     "totals": false,
+     "den": 1.1045194589215446,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": -1.9146183699870634,
+     "lo": -21.165200517464424,
+     "hi": 18.655109961190085,
+     "totals": true,
+     "den": 773.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": -1.5957436099962516,
+     "lo": -20.938458518509417,
+     "hi": 18.74883504615202,
+     "totals": true,
+     "den": 61.71093252612256,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": -2.165921441282901,
+     "lo": -21.49262376611726,
+     "hi": 18.219816852412478,
+     "totals": true,
+     "den": 4.580055028471389,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "V0 vs nc": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 2.1604938271604937,
+     "lo": -1.8518518518518516,
+     "hi": 8.025077160493765,
+     "totals": false,
+     "den": 648.0,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/km": {
+     "e": 2.621437531898015,
+     "lo": -1.8604520651204068,
+     "hi": 8.889446369880645,
+     "totals": false,
+     "den": 52.15555444965161,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/vh": {
+     "e": -0.246786410186607,
+     "lo": -4.231097957325982,
+     "hi": 3.9629605816952864,
+     "totals": false,
+     "den": 3.867871664781957,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": -24.712747761344197,
+     "lo": -29.980903511419662,
+     "hi": -19.611530335043785,
+     "totals": true,
+     "den": 9939.0,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "b451/km": {
+     "e": -23.47036886912336,
+     "lo": -28.523036823949568,
+     "hi": -18.427121849449172,
+     "totals": true,
+     "den": 817.6649499996472,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "b451/vh": {
+     "e": -30.703343125849248,
+     "lo": -35.865838755592854,
+     "hi": -25.418776895672526,
+     "totals": true,
+     "den": 59.84998660855612,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 0.8064516129032258,
+     "lo": -1.6129032258064515,
+     "hi": 7.258064516129033,
+     "totals": false,
+     "den": 124.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 1.651674072492893,
+     "lo": -1.7532585385303692,
+     "hi": 8.38410842677436,
+     "totals": false,
+     "den": 10.220037638149536,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": -0.9587277342717591,
+     "lo": -3.863727229413251,
+     "hi": 3.7876390533882356,
+     "totals": false,
+     "den": 0.7425070198844179,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 3.7846775675179125,
+     "lo": 2.3148998713944513,
+     "hi": 5.4565496968583505,
+     "totals": false,
+     "den": 2721.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 4.402083703471436,
+     "lo": 2.9022477526640915,
+     "hi": 6.136546398337507,
+     "totals": false,
+     "den": 222.3008760283381,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": -0.2990103745020883,
+     "lo": -1.7072983661464356,
+     "hi": 1.2444274993577742,
+     "totals": false,
+     "den": 16.20097128979986,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": [
+     "brake_net/vh"
+    ]
+   },
+   "b449": {
+    "b449": {
+     "e": 2.814636107760354,
+     "lo": 1.6083634901487736,
+     "hi": 4.0209087253719344,
+     "totals": false,
+     "den": 1243.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": 3.510613845880143,
+     "lo": 2.2162402553637746,
+     "hi": 4.6455013556945906,
+     "totals": false,
+     "den": 101.96146882832551,
+     "label": "better",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -1.998645340871377,
+     "lo": -3.2403153982345505,
+     "hi": -0.8376746919091447,
+     "totals": false,
+     "den": 7.42515892598094,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b449/vh"
+    ]
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": 3.1818181818181817,
+     "lo": -1.8181818181818181,
+     "hi": 9.090909090909092,
+     "totals": false,
+     "den": 220.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": 3.8214425645197654,
+     "lo": -0.9286302673320755,
+     "hi": 9.765340578500354,
+     "totals": false,
+     "den": 18.515310489691505,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": 0.19121710460829044,
+     "lo": -4.844734777303063,
+     "hi": 4.41955546614139,
+     "totals": false,
+     "den": 1.38432851020986,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 11.780515117581187,
+     "lo": -6.204255319148935,
+     "hi": 30.750951847704265,
+     "totals": true,
+     "den": 893.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 12.85286277659497,
+     "lo": -4.934546776599437,
+     "hi": 31.687957586211535,
+     "totals": true,
+     "den": 71.94232970367631,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 6.479046149882536,
+     "lo": -11.575263911114298,
+     "hi": 25.44219308236192,
+     "totals": true,
+     "den": 5.00342995843998,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "M5 vs lr400_16_1": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 10.362694300518134,
+     "lo": 4.66321243523316,
+     "hi": 17.875647668393782,
+     "totals": false,
+     "den": 386.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 10.786873654046381,
+     "lo": 5.220262566822475,
+     "hi": 18.487651068244944,
+     "totals": false,
+     "den": 32.14926878563431,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 10.602889883288567,
+     "lo": 4.2836595915188695,
+     "hi": 18.347449556747165,
+     "totals": false,
+     "den": 2.5278808844270193,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 7.6923076923076925,
+     "lo": 3.8461538461538463,
+     "hi": 15.384615384615385,
+     "totals": false,
+     "den": 26.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 8.259636336254026,
+     "lo": 3.9846916598852573,
+     "hi": 14.604649030332231,
+     "totals": false,
+     "den": 2.1509654599574763,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 8.506379229465825,
+     "lo": 3.8744854647117437,
+     "hi": 13.546826073369592,
+     "totals": false,
+     "den": 0.16461730832462113,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 21.052631578947366,
+     "lo": 10.526315789473683,
+     "hi": 32.89473684210527,
+     "totals": false,
+     "den": 76.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 20.848738260463314,
+     "lo": 10.256718815376457,
+     "hi": 33.5973054821144,
+     "totals": false,
+     "den": 6.300898388361919,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 20.478007609531986,
+     "lo": 10.30519821572093,
+     "hi": 32.27451488472769,
+     "totals": false,
+     "den": 0.5131343124115175,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 0.7083825265643447,
+     "lo": -0.5509641873278237,
+     "hi": 2.046438410074774,
+     "totals": false,
+     "den": 2541.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 0.7505228597025411,
+     "lo": -0.43501896337423634,
+     "hi": 2.210621225259569,
+     "totals": false,
+     "den": 205.77240116623648,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 0.278332404646565,
+     "lo": -0.8523256178649297,
+     "hi": 1.5492469235114255,
+     "totals": false,
+     "den": 16.27149730157312,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -0.9102192800992966,
+     "lo": -2.3169218038891186,
+     "hi": 0.5792304509722797,
+     "totals": false,
+     "den": 1208.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -0.8113042540469765,
+     "lo": -2.28204424750645,
+     "hi": 0.7165966467750423,
+     "totals": false,
+     "den": 97.67068513429996,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -1.526141512914367,
+     "lo": -2.6496244579801935,
+     "hi": -0.18834828830195596,
+     "totals": false,
+     "den": 7.482376960484501,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b449/vh"
+    ]
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": 3.910614525139665,
+     "lo": -0.5586592178770949,
+     "hi": 8.379888268156424,
+     "totals": false,
+     "den": 179.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": 4.048251080046629,
+     "lo": -0.5448769633843659,
+     "hi": 8.719873439806385,
+     "totals": false,
+     "den": 14.60777225010262,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": 3.44135593366526,
+     "lo": -1.1719036697215248,
+     "hi": 8.001764725172311,
+     "totals": false,
+     "den": 1.1480309028642643,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 15.404454865181712,
+     "lo": -1.4772567409144195,
+     "hi": 32.91957796014061,
+     "totals": true,
+     "den": 853.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 15.261412981826439,
+     "lo": -1.5914173492745505,
+     "hi": 32.84226373521486,
+     "totals": true,
+     "den": 67.75989248503211,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 14.206523923683015,
+     "lo": -2.686075672750223,
+     "hi": 31.787130147414622,
+     "totals": true,
+     "den": 4.994192097913352,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "M5 vs 3ex1": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 11.449451887941535,
+     "lo": 6.333739342265529,
+     "hi": 18.758221680876883,
+     "totals": false,
+     "den": 410.5,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 12.222854080733324,
+     "lo": 6.591834219057611,
+     "hi": 20.399669873631062,
+     "totals": false,
+     "den": 32.368786257699,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 12.36027242840679,
+     "lo": 6.781959384205341,
+     "hi": 20.372257909438343,
+     "totals": false,
+     "den": 2.6178231411408426,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 26.47058823529412,
+     "lo": 20.588235294117645,
+     "hi": 32.35294117647059,
+     "totals": false,
+     "den": 34.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 26.518790867932523,
+     "lo": 21.27222162366343,
+     "hi": 32.14266438146408,
+     "totals": false,
+     "den": 2.810182644472,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 27.207266174903516,
+     "lo": 21.877393014502736,
+     "hi": 33.10793831094301,
+     "totals": false,
+     "den": 0.21460084203353447,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 21.34831460674157,
+     "lo": 11.235955056179774,
+     "hi": 37.07865168539326,
+     "totals": false,
+     "den": 89.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 22.278828447147852,
+     "lo": 12.671420203737728,
+     "hi": 37.40031578229603,
+     "totals": false,
+     "den": 7.155212059165641,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 22.862659953500156,
+     "lo": 12.96367537808257,
+     "hi": 36.65130665735154,
+     "totals": false,
+     "den": 0.5729249956341891,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 1.4374126572170094,
+     "lo": 0.2395687762028349,
+     "hi": 2.715112796965462,
+     "totals": false,
+     "den": 2504.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 1.5025972830186178,
+     "lo": 0.259050704998202,
+     "hi": 2.723866856336441,
+     "totals": false,
+     "den": 205.95088067822599,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 1.195973212712447,
+     "lo": 0.048624011480247975,
+     "hi": 2.5282960900957256,
+     "totals": false,
+     "den": 16.08441833683037,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -1.8495166036149642,
+     "lo": -3.1946195880622112,
+     "hi": -0.6721311475410509,
+     "totals": false,
+     "den": 1189.5,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -1.7452027176202936,
+     "lo": -3.1358207714347235,
+     "hi": -0.5685685937212378,
+     "totals": false,
+     "den": 96.56803102202403,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -2.2995404676137197,
+     "lo": -3.503158078956053,
+     "hi": -1.1891382704350082,
+     "totals": false,
+     "den": 7.439244466391346,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": -3.869047619047619,
+     "lo": -8.333333333333332,
+     "hi": 1.7857142857142856,
+     "totals": false,
+     "den": 168.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": -3.882338702699658,
+     "lo": -8.532211382246881,
+     "hi": 1.9542814690051187,
+     "totals": false,
+     "den": 13.644297869457311,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -4.641726368358895,
+     "lo": -9.079727652220589,
+     "hi": 1.1515740540547845,
+     "totals": false,
+     "den": 1.081266493719375,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 15.105882352941178,
+     "lo": -2.376470588235294,
+     "hi": 33.31835294117636,
+     "totals": true,
+     "den": 850.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 15.17262343936047,
+     "lo": -2.1502053693934666,
+     "hi": 33.52444346357533,
+     "totals": true,
+     "den": 67.68896762450683,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 14.280657098165847,
+     "lo": -2.808250641578784,
+     "hi": 32.200354414411755,
+     "totals": true,
+     "den": 4.998511255079773,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "M5 vs 3ex2": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 11.82033096926714,
+     "lo": 6.1465721040189125,
+     "hi": 18.67612293144208,
+     "totals": false,
+     "den": 423.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 12.404647833837814,
+     "lo": 6.533057696120741,
+     "hi": 19.601687313758923,
+     "totals": false,
+     "den": 34.241964304545974,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 13.151306257833228,
+     "lo": 6.883963589440368,
+     "hi": 20.000642364637972,
+     "totals": false,
+     "den": 2.6903440883630743,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 25.0,
+     "lo": 21.875,
+     "hi": 31.25,
+     "totals": false,
+     "den": 32.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 25.9939536846435,
+     "lo": 20.628227112522204,
+     "hi": 31.24680426648532,
+     "totals": false,
+     "den": 2.6328035181779184,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 25.764806671345937,
+     "lo": 20.42165843129871,
+     "hi": 31.068300666791593,
+     "totals": false,
+     "den": 0.20490676005278854,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 23.036649214659686,
+     "lo": 12.56544502617801,
+     "hi": 36.64921465968586,
+     "totals": false,
+     "den": 95.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 23.346997903395106,
+     "lo": 12.997879634346798,
+     "hi": 36.66937814689778,
+     "totals": false,
+     "den": 7.8728263637444815,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 25.12065422064761,
+     "lo": 14.467572300276728,
+     "hi": 38.289858131531496,
+     "totals": false,
+     "den": 0.5995479056850845,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 1.008267795926598,
+     "lo": -0.3629764065335753,
+     "hi": 2.4601734220608993,
+     "totals": false,
+     "den": 2479.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 1.0493613027963136,
+     "lo": -0.34628335476996314,
+     "hi": 2.631689277195164,
+     "totals": false,
+     "den": 202.50675202414732,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 0.9485665056633572,
+     "lo": -0.16520833289717132,
+     "hi": 2.35394733899441,
+     "totals": false,
+     "den": 16.052940501204162,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -2.400342906129447,
+     "lo": -3.6862408915559364,
+     "hi": -1.2001714530647234,
+     "totals": false,
+     "den": 1166.5,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -2.372449810997514,
+     "lo": -3.641353951776067,
+     "hi": -1.095151799931113,
+     "totals": false,
+     "den": 95.2032061022569,
+     "label": "worse",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -2.571658797292134,
+     "lo": -3.7448218632419787,
+     "hi": -1.3911696184882667,
+     "totals": false,
+     "den": 7.44281653034439,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": -2.941176470588235,
+     "lo": -7.647058823529412,
+     "hi": 1.7647058823529411,
+     "totals": false,
+     "den": 170.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": -2.593238542255776,
+     "lo": -7.758023756071592,
+     "hi": 1.840620286698528,
+     "totals": false,
+     "den": 13.778762373590347,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -3.654502271554931,
+     "lo": -7.820234637070506,
+     "hi": 1.1063849807801551,
+     "totals": false,
+     "den": 1.0954122801073987,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 5.1773981603153745,
+     "lo": -13.009329829172142,
+     "hi": 24.44165571616292,
+     "totals": true,
+     "den": 761.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 5.750746573917724,
+     "lo": -12.306783509495304,
+     "hi": 25.18499040251365,
+     "totals": true,
+     "den": 60.922260250986646,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 6.09585087644541,
+     "lo": -11.688924566035354,
+     "hi": 25.79000793571521,
+     "totals": true,
+     "den": 4.562834595403249,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "M5 vs MPC-F2": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 13.073713490959666,
+     "lo": 5.285118219749652,
+     "hi": 20.86230876216968,
+     "totals": false,
+     "den": 359.5,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/km": {
+     "e": 13.504808960146997,
+     "lo": 5.486822333208836,
+     "hi": 21.629284391890874,
+     "totals": false,
+     "den": 29.27317300170032,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "ttc_net/vh": {
+     "e": 13.774732513582075,
+     "lo": 6.297406020290965,
+     "hi": 21.72425255478513,
+     "totals": false,
+     "den": 2.352263483436796,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 20.689655172413794,
+     "lo": 13.793103448275861,
+     "hi": 27.586206896551722,
+     "totals": false,
+     "den": 29.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 19.771028091488116,
+     "lo": 14.820765911707408,
+     "hi": 26.142025927428403,
+     "totals": false,
+     "den": 2.3940238024794884,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 20.02496455355835,
+     "lo": 14.982662555362563,
+     "hi": 25.3960987834607,
+     "totals": false,
+     "den": 0.18829461703327433,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 28.26086956521739,
+     "lo": 15.942028985507244,
+     "hi": 42.028985507246375,
+     "totals": false,
+     "den": 69.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 28.17559057545134,
+     "lo": 16.127210509976596,
+     "hi": 41.614321662339854,
+     "totals": false,
+     "den": 5.746996928162193,
+     "label": "better",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 27.84098019474991,
+     "lo": 16.312224965947294,
+     "hi": 41.36196056226266,
+     "totals": false,
+     "den": 0.4631435190579505,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 1.6148566814695196,
+     "lo": 0.5450141299959629,
+     "hi": 3.0278562777553493,
+     "totals": false,
+     "den": 2477.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 1.774322306238969,
+     "lo": 0.5241912138716542,
+     "hi": 3.202414059039574,
+     "totals": false,
+     "den": 200.63966990481754,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": 1.5553685939188082,
+     "lo": 0.427592055058392,
+     "hi": 2.7188147497297246,
+     "totals": false,
+     "den": 15.9983380573961,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -1.2043189368770766,
+     "lo": -2.3255813953488373,
+     "hi": 0.08305647840531562,
+     "totals": false,
+     "den": 1204.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -1.1296060875228287,
+     "lo": -2.4497646126407693,
+     "hi": 0.08582472095734808,
+     "totals": false,
+     "den": 97.1938611975672,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -1.3212384819510452,
+     "lo": -2.4939318970405044,
+     "hi": -0.2680810808094029,
+     "totals": false,
+     "den": 7.52292176458344,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b449/vh"
+    ]
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": 0.5847953216374269,
+     "lo": -5.557017543859647,
+     "hi": 5.263157894736842,
+     "totals": false,
+     "den": 171.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": 0.4891866103684958,
+     "lo": -5.588382794346468,
+     "hi": 5.15196286689749,
+     "totals": false,
+     "den": 13.934026211585241,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -0.20368134421152603,
+     "lo": -5.688386913835497,
+     "hi": 4.424479562862948,
+     "totals": false,
+     "den": 1.1045194589215446,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 6.649417852522639,
+     "lo": -11.772703751617076,
+     "hi": 26.31319534282016,
+     "totals": true,
+     "den": 773.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 6.955262047702611,
+     "lo": -11.744618062665374,
+     "hi": 26.60831184001042,
+     "totals": true,
+     "den": 61.71093252612256,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 6.448918711820855,
+     "lo": -12.497880505407695,
+     "hi": 26.10331204317647,
+     "totals": true,
+     "den": 4.580055028471389,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "M5 vs nc": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 2.314814814814815,
+     "lo": -1.0802469135802468,
+     "hi": 7.4074074074074066,
+     "totals": false,
+     "den": 648.0,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/km": {
+     "e": 2.8182631273193395,
+     "lo": -0.6854577514283136,
+     "hi": 8.492661851537436,
+     "totals": false,
+     "den": 52.15555444965161,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/vh": {
+     "e": -1.1686710841797612,
+     "lo": -3.9532489651707476,
+     "hi": 3.143582922584165,
+     "totals": false,
+     "den": 3.867871664781957,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": -24.137237146594227,
+     "lo": -28.88829862159171,
+     "hi": -19.482835295301342,
+     "totals": true,
+     "den": 9939.0,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "b451/km": {
+     "e": -22.896232959648984,
+     "lo": -27.502352435405708,
+     "hi": -18.33213869372076,
+     "totals": true,
+     "den": 817.6649499996472,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "b451/vh": {
+     "e": -30.103413646727635,
+     "lo": -35.0193906330475,
+     "hi": -25.3192243880408,
+     "totals": true,
+     "den": 59.84998660855612,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 1.6129032258064515,
+     "lo": -1.6129032258064515,
+     "hi": 6.451612903225806,
+     "totals": false,
+     "den": 124.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 2.425585187105063,
+     "lo": -0.8756219915640387,
+     "hi": 7.486035172897393,
+     "totals": false,
+     "den": 10.220037638149536,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": -0.7412191784921872,
+     "lo": -3.216918393667663,
+     "hi": 3.665127179357803,
+     "totals": false,
+     "den": 0.7425070198844179,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 3.7846775675179125,
+     "lo": 2.278155428991365,
+     "hi": 5.0707330516259415,
+     "totals": false,
+     "den": 2721.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 4.435485911574869,
+     "lo": 3.0320942028107423,
+     "hi": 5.762500580039978,
+     "totals": false,
+     "den": 222.3008760283381,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": -0.2113263001274318,
+     "lo": -1.655117263921461,
+     "hi": 1.236277903452521,
+     "totals": false,
+     "den": 16.20097128979986,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": [
+     "brake_net/vh"
+    ]
+   },
+   "b449": {
+    "b449": {
+     "e": 2.734217933252915,
+     "lo": 1.3671089666264575,
+     "hi": 4.101326899879373,
+     "totals": false,
+     "den": 1243.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": 3.342735725162994,
+     "lo": 1.9842508476846314,
+     "hi": 4.71806438091986,
+     "totals": false,
+     "den": 101.96146882832551,
+     "label": "better",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -2.1566825567910195,
+     "lo": -3.4497350839191268,
+     "hi": -0.7344576987241185,
+     "totals": false,
+     "den": 7.42515892598094,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b449/vh"
+    ]
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": 3.6363636363636362,
+     "lo": -0.0,
+     "hi": 8.181818181818182,
+     "totals": false,
+     "den": 220.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": 4.244783213691185,
+     "lo": 0.5122770642242963,
+     "hi": 8.78696254409204,
+     "totals": false,
+     "den": 18.515310489691505,
+     "label": "better",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": 0.043614349228141565,
+     "lo": -4.460508901653347,
+     "hi": 3.844046091152437,
+     "totals": false,
+     "den": 1.38432851020986,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b45_net/km"
+    ]
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 19.193729003359465,
+     "lo": 2.3963045912653977,
+     "hi": 37.290481522956256,
+     "totals": true,
+     "den": 893.0,
+     "label": "better",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 20.187773049118192,
+     "lo": 3.3001888903686982,
+     "hi": 38.185416759672044,
+     "totals": true,
+     "den": 71.94232970367631,
+     "label": "better",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 14.364924895150754,
+     "lo": -2.7717753490721475,
+     "hi": 32.11094149794951,
+     "totals": true,
+     "den": 5.00342995843998,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": [
+     "b7_net/vh"
+    ]
+   }
+  },
+  "MPC-F2 vs lr400_16_1": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": -1.5544041450777202,
+     "lo": -8.290155440414509,
+     "hi": 3.6269430051813467,
+     "totals": false,
+     "den": 386.0,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/km": {
+     "e": -1.5880331026937096,
+     "lo": -8.395923998020828,
+     "hi": 4.124020345377394,
+     "totals": false,
+     "den": 32.14926878563431,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/vh": {
+     "e": -1.8520952098511942,
+     "lo": -8.303922675332238,
+     "hi": 4.069402711913278,
+     "totals": false,
+     "den": 2.5278808844270193,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": -15.384615384615385,
+     "lo": -23.076923076923077,
+     "hi": -11.538461538461538,
+     "totals": false,
+     "den": 26.0,
+     "label": "worse",
+     "mode": "median",
+     "line_ok": false
+    },
+    "b451/km": {
+     "e": -15.931174969484188,
+     "lo": -22.288887833557,
+     "hi": -11.225362873319886,
+     "totals": false,
+     "den": 2.1509654599574763,
+     "label": "worse",
+     "mode": "median",
+     "line_ok": false
+    },
+    "b451/vh": {
+     "e": -16.088342172680974,
+     "lo": -23.388704740517312,
+     "hi": -11.361149194303888,
+     "totals": false,
+     "den": 0.16461730832462113,
+     "label": "worse",
+     "mode": "median",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": -2.631578947368421,
+     "lo": -10.526315789473683,
+     "hi": 1.3157894736842104,
+     "totals": false,
+     "den": 76.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": -2.820262475371779,
+     "lo": -10.582988215777265,
+     "hi": 1.4461760147412155,
+     "totals": false,
+     "den": 6.300898388361919,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": -4.001813756748315,
+     "lo": -12.134122011663003,
+     "hi": 1.2798117301059906,
+     "totals": false,
+     "den": 0.5131343124115175,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": -0.8264462809917356,
+     "lo": -2.2825659189295555,
+     "hi": 0.6099960645415191,
+     "totals": false,
+     "den": 2541.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": -0.812270279146737,
+     "lo": -2.3022507904722205,
+     "hi": 0.6157582059132546,
+     "totals": false,
+     "den": 205.77240116623648,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": -1.0680053451108429,
+     "lo": -2.5057469256409646,
+     "hi": 0.3027437548022358,
+     "totals": false,
+     "den": 16.27149730157312,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": 0.04137360364087712,
+     "lo": -1.737691352916839,
+     "hi": 1.8204385601985933,
+     "totals": false,
+     "den": 1208.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": 0.10530970436241666,
+     "lo": -1.7076844123924944,
+     "hi": 1.7751961825075997,
+     "totals": false,
+     "den": 97.67068513429996,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -0.1557542399359286,
+     "lo": -1.7507922610533726,
+     "hi": 1.2042078796284732,
+     "totals": false,
+     "den": 7.482376960484501,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": 5.58659217877095,
+     "lo": 0.8379888268156425,
+     "hi": 8.938547486033519,
+     "totals": false,
+     "den": 179.0,
+     "label": "better",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": 5.667575939853217,
+     "lo": 1.1310658318981737,
+     "hi": 9.468998005675186,
+     "totals": false,
+     "den": 14.60777225010262,
+     "label": "better",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": 5.254508003612137,
+     "lo": 1.2122127665661269,
+     "hi": 9.323438421093185,
+     "totals": false,
+     "den": 1.1480309028642643,
+     "label": "better",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 9.378663540445487,
+     "lo": -11.723915592028137,
+     "hi": 30.128956623681123,
+     "totals": true,
+     "den": 853.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 8.927050703697242,
+     "lo": -12.28356500528696,
+     "hi": 29.678216419250194,
+     "totals": true,
+     "den": 67.75989248503211,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 8.292373647681602,
+     "lo": -12.984301481096537,
+     "hi": 29.19005412576076,
+     "totals": true,
+     "den": 4.994192097913352,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "MPC-F2 vs 3ex1": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 0.9744214372716199,
+     "lo": -4.6285018270401945,
+     "hi": 5.9683313032886725,
+     "totals": false,
+     "den": 410.5,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/km": {
+     "e": 0.8183354794618254,
+     "lo": -5.149198435203583,
+     "hi": 6.256826626716192,
+     "totals": false,
+     "den": 32.368786257699,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/vh": {
+     "e": 0.7859635868804709,
+     "lo": -4.221787320277407,
+     "hi": 6.646632757664336,
+     "totals": false,
+     "den": 2.6178231411408426,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 8.823529411764707,
+     "lo": 2.941176470588235,
+     "hi": 13.23529411764706,
+     "totals": false,
+     "den": 34.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 8.435771091947068,
+     "lo": 3.117802647570485,
+     "hi": 13.113645886736755,
+     "totals": false,
+     "den": 2.810182644472,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 8.901903086980978,
+     "lo": 3.492929965595462,
+     "hi": 13.499230625351052,
+     "totals": false,
+     "den": 0.21460084203353447,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 1.1235955056179776,
+     "lo": -5.617977528089887,
+     "hi": 6.741573033707865,
+     "totals": false,
+     "den": 89.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 1.154041858550406,
+     "lo": -5.763280990578486,
+     "hi": 6.197607214621571,
+     "totals": false,
+     "den": 7.155212059165641,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 0.004816549360723388,
+     "lo": -5.892880597971215,
+     "hi": 4.274248332801587,
+     "totals": false,
+     "den": 0.5729249956341891,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": -0.059892194050708725,
+     "lo": -1.3974845278498702,
+     "hi": 1.7169095627869835,
+     "totals": false,
+     "den": 2504.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": -0.054569415352613546,
+     "lo": -1.288364828177048,
+     "hi": 1.8323128626911962,
+     "totals": false,
+     "den": 205.95088067822599,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": -0.10455733255224572,
+     "lo": -1.5310773909024324,
+     "hi": 1.4348458209704287,
+     "totals": false,
+     "den": 16.08441833683037,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -0.5884825556956704,
+     "lo": -1.639344262295082,
+     "hi": 0.6725514922236233,
+     "totals": false,
+     "den": 1189.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -0.5496641661793391,
+     "lo": -1.7667700473207988,
+     "hi": 0.8328031062470213,
+     "totals": false,
+     "den": 96.56803102202403,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -0.8238061318544704,
+     "lo": -1.8900210744255403,
+     "hi": 0.5031302237194132,
+     "totals": false,
+     "den": 7.439244466391346,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": -2.083333333333333,
+     "lo": -7.142857142857142,
+     "hi": 3.571428571428571,
+     "totals": false,
+     "den": 168.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": -2.168246665618519,
+     "lo": -7.75357813664141,
+     "hi": 3.737797560760766,
+     "totals": false,
+     "den": 13.644297869457311,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -1.9935919701350096,
+     "lo": -7.529990766155984,
+     "hi": 3.479637135172516,
+     "totals": false,
+     "den": 1.081266493719375,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 9.058823529411764,
+     "lo": -12.000588235294117,
+     "hi": 29.52941176470588,
+     "totals": true,
+     "den": 850.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 8.83162398272406,
+     "lo": -12.28474231082474,
+     "hi": 29.46263294480938,
+     "totals": true,
+     "den": 67.68896762450683,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 8.371617172675679,
+     "lo": -12.976657498071907,
+     "hi": 28.99891195806083,
+     "totals": true,
+     "den": 4.998511255079773,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "MPC-F2 vs 3ex2": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": 1.8912529550827424,
+     "lo": -3.0732860520094563,
+     "hi": 5.4373522458628845,
+     "totals": false,
+     "den": 423.0,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/km": {
+     "e": 2.112953152328836,
+     "lo": -3.3470571503104263,
+     "hi": 5.657872250661844,
+     "totals": false,
+     "den": 34.241964304545974,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/vh": {
+     "e": 1.7416152291498392,
+     "lo": -3.333210231873189,
+     "hi": 5.643244374330775,
+     "totals": false,
+     "den": 2.6903440883630743,
+     "label": "unclear",
+     "mode": "median",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": 6.25,
+     "lo": 3.125,
+     "hi": 12.5,
+     "totals": false,
+     "den": 32.0,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/km": {
+     "e": 6.233082540054535,
+     "lo": 2.933627978810212,
+     "hi": 12.403418713475876,
+     "totals": false,
+     "den": 2.6328035181779184,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "b451/vh": {
+     "e": 6.902158741796745,
+     "lo": 2.861141535839798,
+     "hi": 12.940383005832082,
+     "totals": false,
+     "den": 0.20490676005278854,
+     "label": "better",
+     "mode": "median",
+     "line_ok": true
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": 2.094240837696335,
+     "lo": -3.664921465968586,
+     "hi": 5.2356020942408374,
+     "totals": false,
+     "den": 95.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": 2.1342727589962878,
+     "lo": -3.523440310699471,
+     "hi": 5.15654305336613,
+     "totals": false,
+     "den": 7.8728263637444815,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": 2.297814823521522,
+     "lo": -4.628991236706287,
+     "hi": 5.295183011483843,
+     "totals": false,
+     "den": 0.5995479056850845,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": -0.9477717281710022,
+     "lo": -2.3391812865497075,
+     "hi": 0.8469449485783425,
+     "totals": false,
+     "den": 2479.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": -0.8602608111106864,
+     "lo": -2.298853635304115,
+     "hi": 0.9606317466557749,
+     "totals": false,
+     "den": 202.50675202414732,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": -0.794977783385402,
+     "lo": -2.297300657935839,
+     "hi": 0.8336539090754597,
+     "totals": false,
+     "den": 16.052940501204162,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b449": {
+    "b449": {
+     "e": -0.9429918559794257,
+     "lo": -2.400342906129447,
+     "hi": 0.42863266180882986,
+     "totals": false,
+     "den": 1166.5,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": -0.9069239493782956,
+     "lo": -2.5349777333196792,
+     "hi": 0.43101361246133546,
+     "totals": false,
+     "den": 95.2032061022569,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -1.261576541555592,
+     "lo": -2.2064124203505693,
+     "hi": -0.008754965465713447,
+     "totals": false,
+     "den": 7.44281653034439,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b449/vh"
+    ]
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": -2.3529411764705883,
+     "lo": -7.0588235294117645,
+     "hi": 2.0588235294117645,
+     "totals": false,
+     "den": 170.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": -2.6553504153826206,
+     "lo": -6.613438241491113,
+     "hi": 2.3486271727292447,
+     "totals": false,
+     "den": 13.778762373590347,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -2.9158249200906496,
+     "lo": -6.66587341671917,
+     "hi": 2.1348232447832403,
+     "totals": false,
+     "den": 1.0954122801073987,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": -1.5768725361366622,
+     "lo": -23.52168199737188,
+     "hi": 19.579500657030223,
+     "totals": true,
+     "den": 761.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": -1.2945551788242153,
+     "lo": -23.119312374783945,
+     "hi": 19.73416516298837,
+     "totals": true,
+     "den": 60.922260250986646,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": -0.37740647196566185,
+     "lo": -22.460543407678934,
+     "hi": 21.03038103908424,
+     "totals": true,
+     "den": 4.562834595403249,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  },
+  "MPC-F2 vs nc": {
+   "ttc_net": {
+    "ttc_net": {
+     "e": -5.324074074074074,
+     "lo": -8.641975308641975,
+     "hi": -1.9290123456790123,
+     "totals": false,
+     "den": 648.0,
+     "label": "worse",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/km": {
+     "e": -5.3091646408269355,
+     "lo": -9.133312810442606,
+     "hi": -1.5421496437993307,
+     "totals": false,
+     "den": 52.15555444965161,
+     "label": "worse",
+     "mode": "median",
+     "line_ok": false
+    },
+    "ttc_net/vh": {
+     "e": -7.618637070231251,
+     "lo": -12.716625515058258,
+     "hi": -3.696125483045613,
+     "totals": false,
+     "den": 3.867871664781957,
+     "label": "worse",
+     "mode": "median",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "b451": {
+    "b451": {
+     "e": -70.69121642016299,
+     "lo": -80.3501861354261,
+     "hi": -60.95165509608615,
+     "totals": true,
+     "den": 9939.0,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "b451/km": {
+     "e": -67.52011641287687,
+     "lo": -76.59922824607752,
+     "hi": -58.37012372737964,
+     "totals": true,
+     "den": 817.6649499996472,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "b451/vh": {
+     "e": -74.31020476246564,
+     "lo": -83.36716503330847,
+     "hi": -65.14461441722176,
+     "totals": true,
+     "den": 59.84998660855612,
+     "label": "worse",
+     "mode": "totals",
+     "line_ok": false
+    },
+    "changes": [],
+    "label_changes": []
+   },
+   "ttc2": {
+    "ttc2": {
+     "e": -9.67741935483871,
+     "lo": -18.548387096774192,
+     "hi": -4.838709677419355,
+     "totals": false,
+     "den": 124.0,
+     "label": "worse",
+     "mode": "median"
+    },
+    "ttc2/km": {
+     "e": -9.948890470884567,
+     "lo": -17.795283009947237,
+     "hi": -4.764365694393134,
+     "totals": false,
+     "den": 10.220037638149536,
+     "label": "worse",
+     "mode": "median"
+    },
+    "ttc2/vh": {
+     "e": -12.257019762012236,
+     "lo": -21.960329290241866,
+     "hi": -7.194903800778583,
+     "totals": false,
+     "den": 0.7425070198844179,
+     "label": "worse",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "brake_net": {
+    "brake_net": {
+     "e": 1.8923387837589563,
+     "lo": 0.36707697960683483,
+     "hi": 3.6744442403086532,
+     "totals": false,
+     "den": 2721.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/km": {
+     "e": 2.361857256372431,
+     "lo": 0.8026829318280657,
+     "hi": 4.057210304744218,
+     "totals": false,
+     "den": 222.3008760283381,
+     "label": "better",
+     "mode": "median"
+    },
+    "brake_net/vh": {
+     "e": -1.4703709557557352,
+     "lo": -3.6380384062652658,
+     "hi": 0.3410712610524997,
+     "totals": false,
+     "den": 16.20097128979986,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": [
+     "brake_net/vh"
+    ]
+   },
+   "b449": {
+    "b449": {
+     "e": 3.900281463610776,
+     "lo": 2.734217933252915,
+     "hi": 5.146763168476076,
+     "totals": false,
+     "den": 1243.5,
+     "label": "better",
+     "mode": "median"
+    },
+    "b449/km": {
+     "e": 4.348375273102954,
+     "lo": 3.3256453489135214,
+     "hi": 5.64978887147305,
+     "totals": false,
+     "den": 101.96146882832551,
+     "label": "better",
+     "mode": "median"
+    },
+    "b449/vh": {
+     "e": -0.6071719544384269,
+     "lo": -1.856466856686794,
+     "hi": 0.9294384633726911,
+     "totals": false,
+     "den": 7.42515892598094,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": [
+     "b449/vh"
+    ]
+   },
+   "b45_net": {
+    "b45_net": {
+     "e": 4.090909090909091,
+     "lo": -1.8181818181818181,
+     "hi": 8.181818181818182,
+     "totals": false,
+     "den": 220.0,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/km": {
+     "e": 4.620743372500099,
+     "lo": -0.939908262127366,
+     "hi": 8.988144321385553,
+     "totals": false,
+     "den": 18.515310489691505,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "b45_net/vh": {
+     "e": -1.1497792068384003,
+     "lo": -6.397635657502922,
+     "hi": 3.4421572574410773,
+     "totals": false,
+     "den": 1.38432851020986,
+     "label": "unclear",
+     "mode": "median"
+    },
+    "label_changes": []
+   },
+   "b7_net": {
+    "b7_net": {
+     "e": 13.437849944008958,
+     "lo": -6.607502799552071,
+     "hi": 32.811310190369454,
+     "totals": true,
+     "den": 893.0,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/km": {
+     "e": 14.221665074923074,
+     "lo": -5.81206122524461,
+     "hi": 33.487466062635455,
+     "totals": true,
+     "den": 71.94232970367631,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "b7_net/vh": {
+     "e": 8.461693947657386,
+     "lo": -12.326325425326482,
+     "hi": 28.40080887018394,
+     "totals": true,
+     "den": 5.00342995843998,
+     "label": "unclear",
+     "mode": "totals"
+    },
+    "label_changes": []
+   }
+  }
+ },
+ "changed_lines": {
+  "ttc_net": [],
+  "b451": []
+ },
+ "changed_labels": {
+  "ttc_net": [],
+  "b451": [],
+  "ttc2": [],
+  "brake_net": [
+   "V0 vs 3ex1",
+   "V0 vs 3ex2",
+   "V0 vs nc",
+   "M5 vs nc",
+   "MPC-F2 vs nc"
+  ],
+  "b449": [
+   "V0 vs MPC-F2",
+   "V0 vs nc",
+   "M5 vs lr400_16_1",
+   "M5 vs MPC-F2",
+   "M5 vs nc",
+   "MPC-F2 vs 3ex2",
+   "MPC-F2 vs nc"
+  ],
+  "b45_net": [
+   "M5 vs nc"
+  ],
+  "b7_net": [
+   "M5 vs nc"
+  ]
+ }
+}

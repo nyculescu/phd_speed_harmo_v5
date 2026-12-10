@@ -87,8 +87,13 @@ def keep_of(r: dict) -> dict:
 
 
 def full_row(a: tuple) -> dict:
+    """A run's kept fields. A fatal health code raises, so full_runner keeps no row for that job and stops at the end."""
     from v5b2.freeway import evaluate as ps
-    return keep_of(ps.run_one(a))
+    row = ps.run_one(a)
+    if bad := ps.health_fatal(row):
+        h = row["health"]
+        raise RuntimeError(f"HEALTH FAIL {a[0]} {a[2]} {a[3]}: {bad}, first failures {h['first_fail']}, SUMO log {h.get('log')}")
+    return keep_of(row)
 
 
 def trace(out: Path, cells: list, workers: int) -> dict:

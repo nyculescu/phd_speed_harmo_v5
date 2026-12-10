@@ -1,1 +1,9 @@
-2b512cb007b1fc01f3508abd4c273eae17b6aec7aa82eedeec6fefab01358197 9addf5bdde4353ae
+02db77ded49bfa441024aba7ac5884fb9cb92379154cc18b3537d2383e95c513 635784ab61049c90
+envs 3
+cpu AMD EPYC 7B13 64-Core Processor
+python 3.14.4
+torch 2.11.0+cpu
+numpy 2.5.3
+libsumo 1.27.1
+samples 5571
+minibatches 10

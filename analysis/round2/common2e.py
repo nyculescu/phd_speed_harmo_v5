@@ -18,7 +18,7 @@ GIT = "/srv/shared/Workspace/phd/phd_speed_harmo_v5"     # the repository; froze
 RUNS = Path("/home/catalin/work/phd/v5b1_runs")
 OUT = RUNS / "round2"
 R1 = RUNS / "baseline_v4/policies"     # v3w, round 1's control arm and this round's incumbent, stored read-only as baseline-v4 (D1)
-R1_SUMS = ROOT / "docs/local/research/baseline_v4/SHA256SUMS"
+R1_SUMS = ROOT / "analysis/data/research/baseline_v4/SHA256SUMS"
 R2 = RUNS / "round2_remote"
 
 SEEDS_SMOKE = 7_419_899
@@ -113,17 +113,35 @@ def freeze(commit: str, run_commit: str) -> Path:
     return d
 
 
+RUN_MODULE = "v5b2/freeway/evaluate.py" # the file RUN_SNIPPET imports; a snapshot without it has another layout
 RUN_SNIPPET = """import json, sys
 from pathlib import Path
-from v5b2.freeway import plant_sweep as ps
+from v5b2.freeway import evaluate as ps
 a = json.load(open(sys.argv[1]))
 ps.matrix(a["arms"], tuple(a["levels"]), a["seeds"], Path(a["out"]), a["workers"], a["rd"])
 """
 
 
+def has_run_module(commit: str) -> bool:
+    """False also for a commit the repository does not hold."""
+    return subprocess.run(["git", "-C", GIT, "cat-file", "-e", f"{commit}:{RUN_MODULE}"], capture_output=True).returncode == 0
+
+
+def old_layout_candidates() -> list:
+    """Trained candidates whose branch commit holds no RUN_MODULE (or is not in the repository): run_arms refuses their snapshots."""
+    return sorted(k for k, v in TRAINED.items() if not has_run_module(v[1]))
+
+
 def run_arms(groups: dict, levels, seeds, out: Path, workers: int, run_commit: str, log=print) -> list:
     """groups: snapshot ("eval" or a commit) -> {arm name: cfg}. Each snapshot runs in its own process from its frozen copy and writes
-    out/rows_<sha7>.jsonl. Returns the rows files. The chain stops on a failed arm (plant_sweep raises) or a commit mismatch."""
+    out/rows_<sha7>.jsonl. Returns the rows files. The chain stops on a failed arm (evaluate.matrix raises) or a commit mismatch.
+    A snapshot from before the v5b2 layout is refused before anything is frozen or written: the trained candidates' branches hold
+    v5b/fleet/plant_sweep.py."""
+    commits = {snap: run_commit if snap == "eval" else snap for snap, arms in groups.items() if arms}
+    old = sorted(c[:7] for c in commits.values() if not has_run_module(c))
+    if old:
+        raise SystemExit(f"{', '.join(old)}: no {RUN_MODULE}, so these snapshots predate the v5b2 layout; only round 2's own runner at commit "
+                         f"6c49e7e (docs/research/round2/common2e.py, which imports v5b.fleet.plant_sweep) can run them")
     out.mkdir(parents=True, exist_ok=True)
     files = []
     for snap, arms in groups.items():

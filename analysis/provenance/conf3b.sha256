@@ -1,0 +1,8 @@
+# folder: /home/catalin/work/phd/v5b1_runs/conf3b
+# state on 2026-11-27, not proof of the state at fetch time
+# scope: every file
+# files: 3
+# bytes: 3677787
+8adb20b98d2c3b83fa09053938d7d6014aa36a6ca71432c55a34c3ca3b189029  eval_x2.jsonl
+687584b097e6c4e612317a4e427aab0e684cbc110737079ea6899f5a71671f78  log.txt
+0913ac8d364f0b69150e9260769b28500b9d73b886cba4a9fb094d43e2f50666  status.txt

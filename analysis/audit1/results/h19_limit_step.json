@@ -1,0 +1,78 @@
+{
+ "label": "post hoc, audit 2026-11-26, report-only",
+ "finding": "H19",
+ "command": "analysis/audit1/h19_limit_step.py",
+ "trace": "/home/catalin/work/phd/v5b1_runs/t1111/eval/trace_0.jsonl",
+ "trace_sha256": "cfedfe44acd61394d1515f465d530e66d7ca6ae705a241e2de45534916e44371",
+ "code_sha256": "386c771a69c8c513e173f3da2bc92de1694f703b1ab3245c89a9d8f34dc9dc34",
+ "at_value_m_s2": -4.51,
+ "step_s": 0.1,
+ "cross_check": {
+  "file": "/home/catalin/work/phd/v5b1_runs/t1115_brainstorm/overlimit_depth.txt",
+  "totals_s_per_run": {
+   "nc": 16.96,
+   "p111": 36.38,
+   "p333": 49.82,
+   "3ex2": 50.08,
+   "V0": 38.18
+  },
+  "tolerance": 0.011
+ },
+ "arms": {
+  "3ex2": {
+   "runs": 12,
+   "over_limit_s_per_run": 50.083333333339006,
+   "at_limit_s_per_run": 3.2500000000000235,
+   "share_at_limit": 0.06489184692179012,
+   "bands_s_per_run": {
+    "4.6-5": 16.724999999999408,
+    "harder than 5": 21.399999999999157,
+    "4.51-4.6": 11.95833333333301
+   }
+  },
+  "V0": {
+   "runs": 60,
+   "over_limit_s_per_run": 38.17833333331687,
+   "at_limit_s_per_run": 2.7916666666665795,
+   "share_at_limit": 0.07312175317591435,
+   "bands_s_per_run": {
+    "4.6-5": 11.996666666668252,
+    "4.51-4.6": 9.241666666667625,
+    "harder than 5": 16.94000000000271
+   }
+  },
+  "nc": {
+   "runs": 12,
+   "over_limit_s_per_run": 16.958333333332728,
+   "at_limit_s_per_run": 1.2083333333333304,
+   "share_at_limit": 0.07125307125307363,
+   "bands_s_per_run": {
+    "4.6-5": 7.683333333333253,
+    "4.51-4.6": 7.09166666666662,
+    "harder than 5": 2.183333333333342
+   }
+  },
+  "p111": {
+   "runs": 12,
+   "over_limit_s_per_run": 36.375000000002565,
+   "at_limit_s_per_run": 2.2083333333333424,
+   "share_at_limit": 0.060710194730809255,
+   "bands_s_per_run": {
+    "4.51-4.6": 9.208333333333167,
+    "harder than 5": 16.64166666666608,
+    "4.6-5": 10.524999999999759
+   }
+  },
+  "p333": {
+   "runs": 12,
+   "over_limit_s_per_run": 49.825000000005616,
+   "at_limit_s_per_run": 2.666666666666682,
+   "share_at_limit": 0.05352065562802572,
+   "bands_s_per_run": {
+    "4.6-5": 16.724999999999408,
+    "harder than 5": 21.41666666666583,
+    "4.51-4.6": 11.683333333333026
+   }
+  }
+ }
+}

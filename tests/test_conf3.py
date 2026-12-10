@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
+PHASE3 = ROOT / "analysis/data/research/phase3" # tracked byte copies, listed in analysis/data/SHA256SUMS
 sys.path.insert(0, str(ROOT / "analysis/conf3"))
 import common as cm  # noqa: E402
 import decide3 as dc  # noqa: E402
@@ -32,8 +33,7 @@ def test_rule_counts():
 
 
 def test_conditions_match_the_earlier_runs():
-    sys.path.insert(0, str(ROOT / "docs/local/research/phase3"))
-    text = (ROOT / "docs/local/research/phase3/runs.py").read_text()
+    text = (PHASE3 / "runs.py").read_text()
     assert '"limit_kmh": 25, "dur": 120.0, "times": [600.0, 1200.0], "taper": 20.0' in text and cm.COND["X1"]["times"] == [600.0, 1200.0]
     assert '"limit_kmh": 30, "dur": 180.0, "times": [700.0], "taper": 20.0' in text and cm.COND["X2"]["dur"] == 180.0
 
@@ -46,11 +46,11 @@ def test_missing_counter_is_zero():
 
 def test_statistic_reproduces_the_shot_table():
     T = {}
-    for line in gzip.open(ROOT / "docs/local/research/phase3/shot_rows.jsonl.gz", "rt"):
+    for line in gzip.open(PHASE3 / "shot_rows.jsonl.gz", "rt"):
         r = json.loads(line)
         T.setdefault(r["name"], {})[r["seed"]] = r
     n = 0
-    for x in csv.DictReader(open(ROOT / "docs/local/research/phase3/shot_table.csv")):
+    for x in csv.DictReader(open(PHASE3 / "shot_table.csv")):
         a, b = T[f"{x['cell']}|{x['policy']}"], T[f"{x['cell']}|r4a1"]
         for key, field in (("ttc_net", "ttc"), ("delay", "delay")):
             assert cm.effect(a, b, key) == (float(x[field]), float(x[field + "_lo"]), float(x[field + "_hi"]))
@@ -371,3 +371,90 @@ def test_each_form_sends_its_lowest_ttc_rule():
     fam = {"uniform": {"p333": {}}, "on4a": {"a": {}, "b": {}}}
     T = selection_table(a=good(ttc_net=spread(800.0, 5.0)), b=good(ttc_net=spread(900.0, 5.0)))
     assert so.choose(T, fam)["cells"]["X1"]["forms"]["on4a"] == "a"
+
+
+def test_a_none_or_an_absent_metric_stops_the_reading():
+    """F6: a None delay must not read as 0 s, and a misspelt key must not read 0 in both arms."""
+    with pytest.raises(ValueError, match="None"):
+        cm.val({"name": "X1|nc", "q": cm.Q, "seed": 1, "all_delay": None}, "all_delay")
+    with pytest.raises(ValueError, match="absent"):
+        cm.val({"name": "X1|nc", "q": cm.Q, "seed": 1}, "all_delay")
+    B = good()
+    B[7_003]["all_delay"] = None
+    with pytest.raises(ValueError, match="7003"):
+        cm.raw(good(), B, "all_delay")
+    with pytest.raises(ValueError):
+        cm.med(B, "all_delay")
+    with pytest.raises(ValueError, match="all_dealy"):
+        cm.raw(good(), good(), "all_dealy")
+    with pytest.raises(ValueError):
+        cm.paired_median(good(), good(), "ttc_nett")
+
+
+def test_only_first_hit_counters_read_zero_when_absent():
+    """F6: evaluate.run_one writes a count on its first hit, so only such a key may be absent; None is never a count."""
+    r = {"seed": 1}
+    for k in cm.COUNTERS + tuple(p + "x" for p in cm.COUNTER_PREFIXES):
+        assert cm.val(r, k) == 0.0, k
+    instrument_only = ("fuel_g_4a", "b45_step_g_ramp2", "r2_lc_4a", "r2_merge", "va_skipped") # absent can mean the instrument was off
+    for k in cm.REQUIRED + ("collisions", "N", "brake_net", "delay", "delay_ramp", "delay_ramp2", "end_stop", "teleports") + instrument_only:
+        assert k not in cm.COUNTERS and not k.startswith(cm.COUNTER_PREFIXES)
+        with pytest.raises(ValueError):
+            cm.val(r, k)
+    with pytest.raises(ValueError):
+        cm.val({"seed": 1, "sev3": None}, "sev3")
+    assert cm.val({"seed": 1, "sev3": 3}, "sev3") == 3.0
+
+
+def test_counters_are_the_first_hit_counts_of_run_one():
+    """Every declared counter is a name evaluate.run_one counts under, and none is a field it writes in every row."""
+    src = (ROOT / "v5b2/freeway/evaluate.py").read_text()
+    for k in cm.COUNTERS:
+        assert f'"{k}"' in src, k
+    assert 'S[f"{m}_r_{road}"] += 1' in src and 'S[f"{m}_s_{band}"] += 1' in src and 'S[f"{m}_p_{per}"] += 1' in src
+    for p in cm.COUNTER_PREFIXES:
+        assert f'"{p}' in src or p[:-1] in ("ttc3", "ttc2", "ttc15", "sev3"), p
+    always = src[src.index('row = {"name": name'):src.index('row["all_delay"]')]
+    for k in cm.COUNTERS:
+        assert f'"{k}"' not in always, k
+
+
+def test_load_refuses_a_duplicate_row(tmp_path):
+    """F6: a (name, q, seed) given twice, in one file or across files, stops the reading."""
+    r = {"name": "X1|nc", "q": cm.Q, "seed": 7, "all_delay": 1.0}
+    f, g = tmp_path / "a.jsonl", tmp_path / "b.jsonl.gz"
+    f.write_text(json.dumps(r) + "\n" + json.dumps({**r, "seed": 8}) + "\n")
+    with gzip.open(g, "wt") as h:
+        h.write(json.dumps({**r, "all_delay": 2.0}) + "\n")
+    assert sorted(cm.load(f)[("X1|nc", cm.Q)]) == [7, 8] and cm.load(g)[("X1|nc", cm.Q)][7]["all_delay"] == 2.0
+    with pytest.raises(ValueError, match="duplicate"):
+        cm.load(f, g)
+    f.write_text(json.dumps(r) + "\n" + json.dumps(r) + "\n")
+    with pytest.raises(ValueError, match="duplicate"):
+        cm.load(f)
+
+
+def test_copy_rule_counts_whenever_it_meets_the_evaluation_delay_filter():
+    """D9: confirmatory_3.md:58: the copy rule decides the claim if it meets the delay filter, whether or not it was a form."""
+    win, O = good(ttc_net=spread(700.0, 5.0)), base_opp()
+    res = dc.read_cell(cell_table([win] * 5, r=O, copy=good(ttc_net=spread(690.0, 5.0))), "X1", opp({"on4a": "r"}))
+    assert res["copy_counts"] is True and res["counts"] == ["p333", "r", "copy"] and res["copy_cleared"] == 0
+    assert not res["tuned_won"] and all("copy" in b for b in res["blocked"]) and res["strongest"] == "copy" and res["excluded"] == []
+    res = dc.read_cell(cell_table([win] * 5, r=O, copy=good(ttc_net=spread(690.0, 5.0), all_delay=1100.0)), "X1", opp({"on4a": "r"}))
+    assert res["copy_counts"] is False and res["counts"] == ["p333", "r"] and res["tuned_won"]
+    res = dc.read_cell(cell_table([win] * 5, r=O, copy=good(ttc_net=spread(990.0, 5.0))), "X1", opp({"on4a": "r", "copy": "copy"}))
+    assert res["counts"] == ["p333", "r", "copy"] and res["tuned_won"], "a copy rule that is also a form counts once"
+
+
+def test_adaptation_share_is_reported_when_the_ci_excludes_zero_on_either_side():
+    """D9: confirmatory_3.md:63: the share DRL closes is reported only if the CI of the counting rule's gain over the single rule excludes 0."""
+    win, O = good(ttc_net=spread(700.0, 5.0)), base_opp()
+    ad = lambda s: dc.read_cell(cell_table([win] * 5, r=O, s=s), "X1", opp({"on4a": "r"}, single="s"))["adaptation"]
+    below = ad(good(ttc_net=spread(800.0, 5.0))) # the counting rule has more TTC than the single rule
+    assert below["per_condition_vs_single"][2] < 0 and below["share_closed"] == pytest.approx(below["drl_vs_single_median"] / below["per_condition_vs_single"][0], abs=0.01)
+    assert below["share_closed"] < 0
+    above = ad(good(ttc_net=spread(1250.0, 5.0)))
+    assert above["per_condition_vs_single"][1] > 0 and above["share_closed"] == pytest.approx(above["drl_vs_single_median"] / above["per_condition_vs_single"][0], abs=0.01)
+    noisy = ad(good(ttc_net=[900.0] * 11 + [1200.0] * 9))
+    assert noisy["per_condition_vs_single"][1] <= 0 <= noisy["per_condition_vs_single"][2] and noisy["share_closed"] is None
+    assert ad(base_opp())["share_closed"] is None, "no gain: nothing to divide by"

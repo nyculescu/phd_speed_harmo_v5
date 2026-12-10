@@ -25,6 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
+from v5b2.freeway.network import netconvert_version
 from v5b2.sim.paths import NET_CACHE, NETCONVERT_BIN, clean_sumo_env
 
 SPEED = 23.0
@@ -115,7 +116,7 @@ def _connections(geom: str, merge: str) -> list:
 
 def build_net(cfg: Config) -> Path:
     g = GEOMS[cfg.geom]
-    spec = {"v": 3, "geom": cfg.geom, "merge": cfg.merge, "g": g, "speed": SPEED, "period": LOOP_PERIOD}
+    spec = {"v": 3, "geom": cfg.geom, "merge": cfg.merge, "g": g, "speed": SPEED, "period": LOOP_PERIOD, "netconvert": netconvert_version()}
     h = hashlib.sha1(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:10]
     d = NET_CACHE / f"p1c_{cfg.geom}_{cfg.merge}_{h}"
     net = d / "net.xml"

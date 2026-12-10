@@ -1,5 +1,12 @@
 # Round 1 build review (baseline-v3..HEAD, branch v5b1)
 
+Added 2026-11-27 (audit finding D10), on the `file:line` anchors below. The review text itself is unchanged.
+- The review read the build at commit `dd7e0ce` (2026-11-06), the parent of the fix commit `b587ed8` (V424). Line numbers are those of that commit, not of today's files.
+- File names then and now: `docs/research/round1/*` is `analysis/round1/*`; `v5b/fleet/c_train.py` is `v5b2/freeway/train_per_cav.py`; `v5b/fleet/b_env.py` is `v5b2/freeway/environments.py`; `v5b/fleet/plant_sweep.py` is `v5b2/freeway/evaluate.py`.
+- The renames of 2026-11-16 (`ac6e0fb`, `3fc3ed4`) rewrote the paths in the scope line and in B1's "Where", and left the line numbers. So `v5b2/freeway/train_per_cav.py:327` and `:401` are lines of `v5b/fleet/c_train.py` at `dd7e0ce` (`put("lagr/J", j)` and the freeze test); today those lines hold other code.
+- To read an anchor: `git show dd7e0ce:<old path> | sed -n '<line>p'`. Checked today: the anchors into `tbcheck1.py`, `c_train.py`, `checks1.py`, `b_env.py`, `stage0.py` and `tests/test_round1.py` point at the code the text describes.
+- Not resolvable: the anchors into `chain1.sh` (`:113-119`, `:124`, `:127`, `:132-138`, `:136`) and `test1.py` (`:151-154`, `:155-156`). At `dd7e0ce` these files have 69 and 84 lines, and no tracked version is longer than 72 and 84. The lines meant are found by their text: "OUT OF THE ROUND" is `chain1.sh:60` and the reading-A condition is `test1.py:54` at `dd7e0ce`. Why the numbers differ was not established.
+
 Scope: b_env.py, c_train.py, plant_sweep.py, analysis/round1/, tests/test_round1.py, read against protocol round_1.md rev. 2. No simulation, training or seed was used. `tests/test_round1.py`: 26 passed. Two read-only snippets were run (TensorBoard event files in a temporary directory only).
 
 **One blocker found.** Without a fix, 2C is dropped after its 3.3 h slot without reaching the author.

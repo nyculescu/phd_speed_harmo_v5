@@ -1,0 +1,49 @@
+Cameron2016          NO-DOI  url=  -> check by hand
+Carlson2010          OK  
+Carlson2011          OK  
+Dabiri2014           OK  
+Frejo2021a           OK  
+Frejo2021b           OK  
+Ghiasi2018           OK  
+Hale2020             NO-DOI  url=  -> check by hand
+Lopez2018            OK  
+Papageorgiou1991     NO-DOI  url=  -> check by hand
+Papageorgiou2008     OK  
+Sheu2007             OK  
+Smaragdis2003        CHECK  title vs 'Series of New Local Ramp Metering Strategies: Emmanouil Smaragdis and Markos Papageorgiou'
+Smith2006            OK  
+Spiliopoulou2010     OK  
+Sun2013              OK  
+TOPS2005             NO-DOI  url=  -> check by hand
+Tympakianaki2014     OK  
+vanHasselt2010       NO-DOI  url=  -> check by hand
+Wang2014             OK  
+Wu2014               OK  
+Krauss1998           NO-DOI  url=  -> check by hand
+Treiber2000          OK  
+UNR157               NO-DOI  url=  -> check by hand
+AlObaedi2019         NO-DOI  url=  -> check by hand
+Long2000             NO-DOI  url=  -> check by hand
+Schulman2017         NO-DOI  url=  -> check by hand
+Hansen2001           OK  
+Ros2008              OK  
+Efron1993            NO-DOI  url=  -> check by hand
+Kusic2020            CHECK  1st author -> Kusic
+Kusic2021ITSC        CHECK  1st author -> Kusic
+Kusic2021Math        CHECK  1st author -> Kušić
+KusicRepo            NO-DOI  url=https://github.com/kkusic/Multi_Agent_Based_Spatio_Temporal_Variable_S  -> check by hand
+ACMPCRepo            NO-DOI  url=https://github.com/BelkhatirResearchLab/adaptive-compliance-mpc-rl-mot  -> check by hand
+Vsl2Repo             NO-DOI  url=https://github.com/via-life/vsl2  -> check by hand
+LuSacVsl2022         NO-DOI  url=https://github.com/ChocolateDave/sac_vsl  -> check by hand
+Hegyi2005            OK  
+Henderson2018        OK  
+Agarwal2021          NO-DOI  url=  -> check by hand
+Haarnoja2018         NO-DOI  url=https://arxiv.org/abs/1801.01290  -> check by hand
+Han2022              CHECK  vol 144, pages = 103900, year = 2022->144; pages 103900, year = 2022->103900
+WuY2020              CHECK  vol 117, pages = 102649, year = 2020->117; pages 102649, year = 2020->102649
+HuaFan2024           CHECK  vol 634, pages = 129439, year = 2024->634; pages 129439, year = 2024->129439
+Kheterpal2018        CHECK  year 2018->None; vol 2, pages = 134--151, year = 2018->2; pages 134--151, year = 2018->134-115
+Kreidieh2022         NO-DOI  url=  -> check by hand
+Li2019               OK  
+NiculescuCompanion   NO-DOI  url=  -> check by hand
+SUMMARY entries=48 ok=21 check=8 no_doi=19 doi_fail=0 unparsed=0

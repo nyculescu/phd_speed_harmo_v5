@@ -2,7 +2,7 @@ import json
 from collections import defaultdict
 import numpy as np
 OUT = "/home/catalin/work/phd/v5b1_runs/round1_remote/out"
-opp = json.load(open("/srv/shared/Workspace/phd/phd_speed_harmo_v5b1/docs/local/research/baseline_v3/opponents.json"))
+opp = json.load(open("/srv/shared/Workspace/phd/phd_speed_harmo_v5b1/analysis/data/research/baseline_v3/opponents.json"))
 print("opponent rules:", len(opp["ctrl"]), sorted(opp["ctrl"]))
 print("cells forms:", {c: opp["cells"][c]["forms"] for c in opp["cells"]})
 T = [json.loads(x) for x in open(f"{OUT}/test/test.jsonl")]

@@ -1,0 +1,52 @@
+# re-run on 2026-11-27 for audit finding D6; not the output of the 2026-11-07 verification
+# command: python analysis/round1/report/verify/verify_claims_F6__check_copy.py
+# rows: analysis/provenance/round1_remote.sha256; code: working tree on HEAD 07cb891
+# exit code: 0
+ctrl names: 12 ['a4400_10_1', 'copy', 'lr1000_10_1', 'lr1000_16_2', 'lr400_13_2', 'lr400_16_1', 'os0_10_10', 'os1_10_0', 'os1_15_10', 'p333', 'r4a1', 'z33133']
+cell X1 forms: {'uniform': 'p333', 'zone': 'z33133', 'local': 'lr400_13_2', 'own': 'os0_10_10'} delay_opp lr1000_10_1
+cell X2 forms: {'uniform': 'p333', 'on4a': 'r4a1', 'local': 'lr1000_16_2', 'adapt4a': 'a4400_10_1', 'own': 'os1_15_10'} delay_opp os1_10_0
+copy cfg: {"road_levels": {"1": 2, "2": 3, "3": 2, "3a": 2, "4": 2, "4a": 1, "5": 2, "r": 1, "r2": 0, "rj": 1, "rj2": 0}}
+== X1: n copy seeds 40
+  copy: med ttc_net 2214.5 med all_delay 264360.5 coll 0.0
+  p333: med ttc_net 3067.5 med all_delay 229734.9 coll 0.0
+  os1_15_10: med ttc_net 2605.5 med all_delay 240686.3 coll 1.0
+  nc: med ttc_net 1435.5 med all_delay 325288.8 coll 1.0
+  copy vs p333 delay (95): [-13.6, -17.43, -9.67]
+  copy vs p333 delay (98.75): [-13.6, -17.7, -9.15]
+  copy vs p333 ttc (95): [25.69, 18.81, 36.02]
+  copy vs os1 ttc (95): [13.22, 7.7, 20.48]
+  copy vs os1 delay (95): [-5.8, -13.2, 1.38]
+  w0 vs copy: fails=[] ttc 19.8 [12.4,26.4] delay 12.1 [9.3,17.6] perrun 438
+  w1 vs copy: fails=[] ttc 13.3 [6.7,18.5] delay 9.9 [6.7,14.3] perrun 294
+  w2 vs copy: fails=[] ttc 22.4 [14.9,25.7] delay 12.8 [10.6,18.5] perrun 496
+  w3 vs copy: fails=[] ttc 26.6 [18.2,31.7] delay 13.3 [9.2,16.8] perrun 588
+  w4 vs copy: fails=[] ttc 19.0 [10.0,24.9] delay 13.1 [8.7,16.2] perrun 420
+  arm w vs copy (95): ttc 21.0 [15.0,24.8] delay 13.4 [8.6,15.3]
+  d0 vs copy: fails=[] ttc 14.7 [13.0,23.6] delay 8.6 [5.5,13.7] perrun 326
+  d1 vs copy: fails=[] ttc 14.6 [10.2,21.8] delay 13.9 [8.1,18.6] perrun 324
+  d2 vs copy: fails=['margin', 'ci'] ttc 4.2 [-0.3,9.8] delay 10.7 [7.2,13.5] perrun 92
+  d3 vs copy: fails=[] ttc 21.4 [17.1,26.7] delay 5.6 [2.1,9.8] perrun 475
+  d4 vs copy: fails=[] ttc 17.2 [10.5,21.5] delay 9.1 [4.3,12.0] perrun 382
+  arm d vs copy (95): ttc 16.2 [12.2,19.3] delay 10.1 [6.1,12.6]
+== X2: n copy seeds 40
+  copy: med ttc_net 1756.0 med all_delay 247845.0 coll 0.0
+  p333: med ttc_net 2449.0 med all_delay 223716.1 coll 0.0
+  os1_15_10: med ttc_net 1902.0 med all_delay 225575.3 coll 0.0
+  nc: med ttc_net 1436.0 med all_delay 279918.5 coll 0.0
+  copy vs p333 delay (95): [-10.27, -11.88, -7.77]
+  copy vs p333 delay (98.75): [-10.27, -12.6, -7.53]
+  copy vs p333 ttc (95): [24.79, 16.7, 36.91]
+  copy vs os1 ttc (95): [11.91, 0.84, 19.61]
+  copy vs os1 delay (95): [-7.93, -13.15, -4.61]
+  w0 vs copy: fails=[] ttc 19.3 [13.3,25.5] delay 11.5 [7.1,13.9] perrun 340
+  w1 vs copy: fails=[] ttc 10.3 [1.1,21.9] delay 9.8 [6.3,12.0] perrun 180
+  w2 vs copy: fails=[] ttc 14.4 [4.4,24.9] delay 11.5 [7.8,13.1] perrun 254
+  w3 vs copy: fails=[] ttc 21.2 [12.6,25.3] delay 10.8 [6.5,14.3] perrun 372
+  w4 vs copy: fails=['margin'] ttc 9.2 [5.8,18.4] delay 10.9 [6.2,14.0] perrun 162
+  arm w vs copy (95): ttc 16.0 [9.4,20.3] delay 10.4 [8.0,13.1]
+  d0 vs copy: fails=['margin', 'ci'] ttc 8.4 [-0.5,18.6] delay 7.3 [3.2,10.4] perrun 148
+  d1 vs copy: fails=[] ttc 12.2 [4.8,26.5] delay 11.1 [7.6,16.0] perrun 214
+  d2 vs copy: fails=['margin', 'ci'] ttc 1.1 [-5.6,12.8] delay 5.7 [4.2,10.9] perrun 20
+  d3 vs copy: fails=[] ttc 15.8 [12.0,26.1] delay 4.3 [1.8,11.0] perrun 278
+  d4 vs copy: fails=[] ttc 18.6 [12.9,25.5] delay 10.9 [5.5,13.1] perrun 327
+  arm d vs copy (95): ttc 11.7 [5.9,23.5] delay 8.3 [5.6,10.9]
