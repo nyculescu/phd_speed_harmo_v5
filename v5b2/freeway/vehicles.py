@@ -75,6 +75,7 @@ HDV_ACCEL: float | None = None
 HDV_ASL_SCALE = 1.0
 # V192 test: LC2013 lcAssertive for vehicles entering by the on-ramp; None = SUMO default
 RAMP_LC_ASSERTIVE: float | None = None
+RAMP_SHARES: tuple | None = None     # plant c4: share of all vehicles on each ramp of r2m3; None keeps 15 % each
 # V199: tau factor for human drivers passing an active crash (v5b2/freeway/incident_zone.py); 1.0 = off
 INCIDENT_TAU_FACTOR = 1.0
 # V204 weather, one state per day: name -> (human tau factor g, human speed factor SAF at 100 km/h, SHRP 2-L08);
@@ -292,8 +293,9 @@ def apply_plant(name: str, cfg: pl.Config) -> pl.Config:
 
 def tune(p: dict) -> None:
     """Plant settings for the V314 sweeps, applied after apply_plant; an empty dict leaves the adopted plant unchanged."""
-    global HDV_TAU_SCALE, HDV_ASL_SCALE, HDV_SIGMA_SCALE, VTYPE_TUNE, ACCEL_LEN, ACCEL2_LEN, WEATHER, B_TRUCK_SHARE
+    global HDV_TAU_SCALE, HDV_ASL_SCALE, HDV_SIGMA_SCALE, VTYPE_TUNE, ACCEL_LEN, ACCEL2_LEN, WEATHER, B_TRUCK_SHARE, RAMP_SHARES
     HDV_TAU_SCALE = p.get("tau_scale", HDV_TAU_SCALE)
+    RAMP_SHARES = tuple(p["ramp_shares"]) if p.get("ramp_shares") is not None else None     # reset by every run, like the lane lengths
     HDV_ASL_SCALE = p.get("asl_scale", HDV_ASL_SCALE)
     HDV_SIGMA_SCALE = p.get("sigma_scale", 1.0)
     VTYPE_TUNE = {k: p.get(k, {}) for k in ("lc", "hdv", "truck", "alks")}
@@ -332,7 +334,7 @@ def all_green(geom: str) -> None:
 def routes(geom: str) -> dict:
     """route id -> (edges, share of vehicles, entry lanes)."""
     if geom in corridor.NETS:
-        return corridor.routes_of(geom)
+        return corridor.routes_of(geom, RAMP_SHARES)
     if geom in corridor.STRAIGHT:
         return {"main": ("a", 1.0, corridor.STRAIGHT[geom])}
     return {"main": (pl.ROUTE_EDGES, 1.0, pl.lanes(geom, "1"))}

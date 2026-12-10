@@ -20,7 +20,7 @@ import libsumo as ls
 import numpy as np
 
 from v5b2.sim.paths import RUNS_ROOT
-from v5b2.freeway import merge_bind_check as bm, controllers as ct, vehicles as fl, disturbances as pt
+from v5b2.freeway import merge_bind_check as bm, controllers as ct, vehicles as fl, disturbances as pt, event_clock as ec
 from v5b2.freeway.network import R2M3
 from v5b2.freeway.reference_day import CrashSim
 
@@ -80,6 +80,7 @@ W_CAV_FLOW = 0.4
 Q_REF = 0.6     # veh/s per lane, about 2,200 veh/h
 FREE_SPACING = 200.0     # no leader within sensing range
 W_MOVE = 0.01     # per move; small, the rate limit is what prevents chatter
+MOVES = (-1, 0, 1)     # move_action: level change of actions 0, 1, 2; a higher level is a shorter gap
 REWARD_MODES = ("v3", "attr", "lagr")     # round 1: v3 as baseline-v3; attr = 1A attributed delay; lagr = 2C safety reward plus a delay cost
 W_ATTR = 0.5     # 1A: the own-speed weight, so a TTC flag costs 20 vehicle-seconds of delay, the bar's own rate (V413)
 ATTR_MERGE_M = 50.0     # 1A: an accelerating-lane vehicle's lost time goes to the nearest mainline ALKS within this distance
@@ -669,11 +670,12 @@ class ZoneRule:
         return a
 
 
-def cav_sizes(lane_action: bool = False, residual: tuple | None = None, speed_action: bool = False, base_rule: dict | None = None, **_) -> tuple:
+def cav_sizes(lane_action: bool = False, residual: tuple | None = None, speed_action: bool = False, base_rule: dict | None = None,
+              move_action: bool = False, **_) -> tuple:
     """Local observation size and number of actions of a CavEnv with these settings."""
     if base_rule:
         return CAV_LOCAL + 1, 3
-    return CAV_LOCAL + (2 if lane_action else 0) + (1 if speed_action else 0), (3 if residual else len(HEADWAYS_S)) * (3 if lane_action or speed_action else 1)
+    return CAV_LOCAL + (2 if lane_action else 0) + (1 if speed_action else 0), (3 if residual or move_action else len(HEADWAYS_S)) * (3 if lane_action or speed_action else 1)
 
 
 class CavEnv(ZoneEnv):
@@ -681,14 +683,25 @@ class CavEnv(ZoneEnv):
     applies only behind an ALKS within V2V range, the same leader on two updates, else the contract's tau. A vehicle's
     target moves one level at most once per `hold` s. Reset, step and rewards hold per-vehicle values keyed by vehicle id;
     an action is a dict {vehicle: level}. Everything observed is on board or a short broadcast from the roadside. The
-    observation's mask marks the vehicles whose own `hold`-s clock is due: the policy decides only for them (V290)."""
+    observation's mask marks the vehicles whose own `hold`-s clock is due: the policy decides only for them (V290).
+    Options of plan v5b6, off by default: `move_action` makes an action a move of one level (MOVES); `event_clock` (the
+    arguments of EventClock) replaces the `hold`-s clock by decisions at events, for every controller."""
 
     def __init__(self, hold: float = 30.0, w_flow: float = W_CAV_FLOW, w_safety: float = W_CAV_TTC, lane_action: bool = False,
                  residual: tuple | None = None, speed_action: bool = False, hw_type: dict | None = None, reward_mode: str = "v3",
                  w_attr: float = W_ATTR, base_rule: dict | None = None, w_emerg: float = 0.0, w_jerk: float = 0.0,
-                 off_gap: dict | None = None, speed_caps: tuple | None = None, **kw):
+                 off_gap: dict | None = None, speed_caps: tuple | None = None, move_action: bool = False, event_clock: dict | None = None, **kw):
         kw.setdefault("decision", 5.0)
         super().__init__(**kw)
+        if move_action and (residual or base_rule or lane_action or speed_action):
+            raise ValueError("move_action needs the plain gap action")
+        self.move_action = move_action     # v5b6: an action is longer, hold or shorter by one level (MOVES)
+        self.clock = ec.EventClock(**event_clock) if event_clock is not None else None     # v5b6: decisions at events
+        if self.clock:
+            if self.clock.min_s < self.decision - 1e-9:
+                raise ValueError("the event clock cannot ask more often than the environment steps")
+            hold = self.clock.min_s     # one move per decision
+        self.due_now = set()
         self.hold, self.w_flow, self.w_safety, self.lane_action, self.residual = hold, w_flow, w_safety, lane_action, residual
         self.speed_action, self.hw_type = speed_action, hw_type
         if speed_action and not self.plant.get("smooth"):
@@ -711,7 +724,7 @@ class CavEnv(ZoneEnv):
         if base_rule:     # T1108: {"zones": [...]} makes the per-zone rule the base; any other dict is OwnState's, as in 3B
             self.rule = ZoneOwnState(base_rule["zones"]) if "zones" in base_rule else OwnState(**base_rule)
         self.n_local = cav_sizes(lane_action, residual, speed_action, base_rule)[0]
-        self.n_level = 3 if residual else len(self.headways)     # base_rule hands _apply absolute levels
+        self.n_level = 3 if residual or move_action else len(self.headways)     # base_rule hands _apply absolute levels
         self._clear_cav()
 
     def _clear_cav(self) -> None:
@@ -723,6 +736,9 @@ class CavEnv(ZoneEnv):
         self.cacc, self.c_net, self.offset, self.base_lvl = defaultdict(float), 0.0, {}, {}
         self.prev_acc = {}
         self.off_last = {}
+        self.due_now, self.place_last = set(), {}
+        if self.clock:
+            self.clock.reset()
 
     def reset(self, *, seed=None, options=None):
         self._clear_cav()
@@ -749,7 +765,11 @@ class CavEnv(ZoneEnv):
     def _apply(self, action: dict) -> None:
         t = self.sim.t
         for v, a in action.items():
+            if self.clock and v not in self.due_now:     # every controller acts on the event clock
+                continue
             want, cmd = int(a) % self.n_level, int(a) // self.n_level
+            if self.move_action:
+                want = int(np.clip(self.lvl.get(v, 0) + MOVES[want], 0, len(self.headways) - 1))
             if self.residual:
                 want = int(np.clip(self.residual[self._zone(v)] + want - 1, 0, len(self.headways) - 1))
             if self.speed_action:
@@ -1019,7 +1039,7 @@ class CavEnv(ZoneEnv):
         accel = ("3a_0", "4a_0") if self.cfg.geom == R2M3 else ("3a_0",)
         n3a = sum(ls.lane.getLastStepVehicleNumber(x) for x in accel)
         ramp = sorted((self._x(v, raw=True), v) for x in accel for v in ls.lane.getLastStepVehicleIDs(x))     # "near" stays in metres
-        rows = []
+        rows, states = [], []
         for v in ids:
             x = self._x(v)
             xr = self.xlast_raw.get(v, x)
@@ -1030,6 +1050,13 @@ class CavEnv(ZoneEnv):
             on_ramp = ls.vehicle.getRoadID(v) in ("r", "rj", "r2", "rj2") or (v in self.ramp and ls.vehicle.getLaneID(v) in accel)
             others = [r for r, w in ramp if w != v]     # V389: a merging vehicle was its own nearest, so it always read 0
             near = min(others, key=lambda r: abs(r - xr)) - xr if others else GAP_NORM
+            if self.clock:
+                road = ls.vehicle.getRoadID(v)
+                if not road.startswith(":"):     # inside a junction a car keeps its last place, else each crossing is an event
+                    to_end = ls.lane.getLength(ls.vehicle.getLaneID(v)) - ls.vehicle.getLanePosition(v)
+                    self.place_last[v] = ec.place(road, to_end, self.clock.approach_m, tuple(a[:-2] for a in accel))
+                states.append(self.clock.state(v in self.on, lead[0] if has_lead else None, s - ls.vehicle.getSpeed(lead[0]) if has_lead else 0.0,
+                                               max(lead[1], 0.0) / max(s, 0.1) if has_lead else 0.0, self.place_last.get(v, ec.FAR)))
             rows.append([np.clip(x / 1000.0, -3.5, x_top), np.clip(x / 300.0, -1.0, 1.0), float(on_ramp), ls.vehicle.getLaneIndex(v) / 3.0,
                          s / fl.LIMIT,
                          min(max(lead[1], 0.0) / GAP_NORM, 1.0) if has_lead else 1.0,
@@ -1047,7 +1074,12 @@ class CavEnv(ZoneEnv):
                 rows[-1].append(self.speed_lvl.get(v, 0) / (len(SPEED_CAPS) - 1))
         self.ids = ids
         t = self.sim.t
-        due = np.array([t - self.asked.get(v, -1e9) >= self.hold - 1e-9 for v in ids], dtype=bool)
+        if self.clock:
+            due = np.array([self.clock.due(v, t, st) for v, st in zip(ids, states)], dtype=bool)
+            self.clock.keep(set(ids))
+            self.due_now = {v for v, d in zip(ids, due) if d}
+        else:
+            due = np.array([t - self.asked.get(v, -1e9) >= self.hold - 1e-9 for v in ids], dtype=bool)
         for v, d in zip(ids, due):
             if d:
                 self.asked[v] = t
@@ -1201,6 +1233,21 @@ class OwnState:
         ids, lo = o[:2]
         hit = (lo[:, 0] * 1000.0 >= self.x_min) & (lo[:, 4] * fl.LIMIT < self.th) & (lo[:, 15] * 40.0 >= self.crowd)
         return dict(zip(ids, np.where(hit, self.level, self.free).tolist()))
+
+
+class ApproachRule:
+    """v5b6 gate G1: a longer gap while closing fast on the leader, else the base gap. It reads the policy's own observation
+    (closing speed, own level) and answers in levels, or in moves for an environment with move_action."""
+
+    def __init__(self, th: float, long: int = 1, base: int = 3, move: bool = False):
+        self.th, self.long, self.base, self.move = th, long, base, move
+
+    def __call__(self, o: tuple) -> dict:
+        ids, lo = o[:2]
+        want = np.where(lo[:, 6] * 10.0 >= self.th, self.long, self.base)
+        if self.move:
+            want = 1 + np.sign(want - np.rint(lo[:, 10] * (len(HEADWAYS_S) - 1))).astype(int)
+        return dict(zip(ids, want.tolist()))
 
 
 class RoadLevels:

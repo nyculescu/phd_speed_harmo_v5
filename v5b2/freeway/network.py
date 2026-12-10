@@ -48,9 +48,17 @@ R2_NODES = {"e2": (5300.0, 0.0), "b": (6300.0, 0.0), "x": (6800.0, 0.0), "r02": 
 ROUTES2 = {"main": "1 2 3a 3 4a 4 5", "ramp": "r rj 3a 3 4a 4 5", "ramp2": "r2 rj2 4a 4 5"}
 
 
-def routes_of(name: str) -> dict:
-    """route id -> (edges, share of vehicles, entry lanes)."""
+def routes_of(name: str, ramp_shares: tuple | None = None) -> dict:
+    """route id -> (edges, share of vehicles, entry lanes). ramp_shares (r2m3 only, plant c4): the share of all vehicles on
+    ramp 1 and on ramp 2; the mainline takes the rest, so the total demand does not change."""
     lanes = dict((x[0], x[3]) for x in NETS[name][0])
+    if ramp_shares is not None:
+        if name != R2M3:
+            raise ValueError("ramp_shares needs the two-ramp road r2m3")
+        s1, s2 = (float(x) for x in ramp_shares)
+        if min(s1, s2) < 0.0 or s1 + s2 >= 1.0:
+            raise ValueError(f"ramp_shares {ramp_shares} must be non-negative and leave a mainline share")
+        return {"main": (ROUTES2["main"], 1 - (s1 + s2), lanes["1"]), "ramp": (ROUTES2["ramp"], s1, 1), "ramp2": (ROUTES2["ramp2"], s2, 1)}
     if name == R2M3:
         return {"main": (ROUTES2["main"], 1 - 2 * RAMP_SHARE, lanes["1"]), "ramp": (ROUTES2["ramp"], RAMP_SHARE, 1), "ramp2": (ROUTES2["ramp2"], RAMP_SHARE, 1)}
     return {r: (e, RAMP_SHARE if r == "ramp" else 1 - RAMP_SHARE, lanes["r" if r == "ramp" else "1"]) for r, e in ROUTES.items()}

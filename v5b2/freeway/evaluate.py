@@ -58,7 +58,7 @@ def to_plant(c: dict) -> dict:
     if "human_undertake" in c:
         p["hdv"]["lcOvertakeRight"] = p["truck"]["lcOvertakeRight"] = c["human_undertake"]
     p["hdv"] |= c.get("hdv_tune", {})     # T1113: vType attributes of human cars only; they override the common lane-change values
-    for k in ("weather", "truck_share"):
+    for k in ("weather", "truck_share", "ramp_shares"):
         if k in c:
             p[k] = c[k]
     if c.get("smooth"):
@@ -82,7 +82,7 @@ def geometry_guard(c: dict, kw: dict) -> None:
         return
     ctrl = c.get("ctrl", {})
     kind = set(ctrl) - {"env"}
-    ok = (not kind or (kind == {"cav_rule"} and len(set(ctrl["cav_rule"])) == 1 and not ctrl.get("speed")) or kind == {"local_rule"}
+    ok = (not kind or (kind == {"cav_rule"} and len(set(ctrl["cav_rule"])) == 1 and not ctrl.get("speed")) or kind in ({"local_rule"}, {"approach"})
           or (kind == {"pt"} and c.get("fix_x") and c.get("x_remap") and not kw.get("base_rule")))
     if not ok:
         raise ValueError(f"controller {sorted(kind)} reads 300-m geometry; not allowed with accel_len/accel2_len {c.get('accel_len')}/{c.get('accel2_len')}")
@@ -97,7 +97,7 @@ def run_one(a: tuple) -> dict:
     import libsumo as ls
     from v5b2.freeway import environments as be, controllers as ct, vehicles as fl
     ctrl = c.get("ctrl", {})     # V332: rules on the frozen plant: {"cav_rule": [u, m, d]}, {"zones": [u, m, d]} or {"meter": {"setpoint": %}}
-    kw = {"cav": True, "decision": 5.0} if {"cav_rule", "pt", "local_rule", "pattern", "road_levels", "adaptive_4a", "own_state", "zone_own_state", "pts", "switch", "asch", "mpcf", "told", "detect"} & set(ctrl) else {"zones": True, "decision": 10.0, "w_change": 0.1}
+    kw = {"cav": True, "decision": 5.0} if {"cav_rule", "pt", "local_rule", "pattern", "road_levels", "adaptive_4a", "own_state", "zone_own_state", "pts", "switch", "asch", "mpcf", "told", "detect", "approach"} & set(ctrl) else {"zones": True, "decision": 10.0, "w_change": 0.1}
     kw |= ctrl.get("env", {})
     if "pt" in ctrl:     # round 1: a policy brings the environment options it acts through, e.g. 3B's base rule
         from v5b2.freeway.train_per_cav import act_env
@@ -120,6 +120,8 @@ def run_one(a: tuple) -> dict:
         rule = be.OwnState(**ctrl["own_state"])
     if "road_levels" in ctrl:
         rule = be.RoadLevels(ctrl["road_levels"])
+    if "approach" in ctrl:     # v5b6 gate G1
+        rule = be.ApproachRule(**ctrl["approach"], move=bool(kw.get("move_action")))
     if "pt" in ctrl:
         from v5b2.freeway.train_per_cav import Greedy
         rule = Greedy(ctrl["pt"])

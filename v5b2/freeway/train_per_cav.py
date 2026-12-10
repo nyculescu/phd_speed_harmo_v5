@@ -32,6 +32,8 @@ LR, CLIP, ENT, VF, GRAD = 3e-4, 0.2, 0.01, 0.5, 0.5
 CLIP_INPUT = 5.0
 INPUT_NORM = "running mean and SD, updated between updates, clip 5"
 NORM_KEYS = {"lo_mean", "lo_var", "gl_mean", "gl_var", "n_seen"}
+T_REF = 10.0     # s: the interval gamma and lam refer to when decisions come at unequal intervals (event clock)
+ACT_KEYS = ("base_rule", "move_action", "event_clock")
 LAGR = {"start": 1.0, "freeze": 20, "window": 20, "step": 1.0, "cap": 10.0, "target": 0.97}     # 2C, fixed in protocol round_1 before data
 RESIDUAL_P0 = 0.9     # 3B: probability of offset 0 at the start, for every input
 EP_KEYS = ("seed", "N", "dist_s", "E30", "E15", "brake3", "brake45", "passed", "arrived", "mean_v", "collisions", "contact_steps", "alks_s", "v2v_s",
@@ -182,6 +184,27 @@ def gae(r: np.ndarray, v: np.ndarray, boot: float, gamma: float = GAMMA, lam: fl
     return adv
 
 
+def acts_through(env_kw: dict) -> dict:
+    """The environment options a stored policy must be run with."""
+    a = {k: env_kw[k] for k in ACT_KEYS if env_kw.get(k) not in (None, False)}
+    if "event_clock" in a:
+        a["decision"] = {**ENV, **env_kw}["decision"]
+    return a
+
+
+def gae_timed(r: np.ndarray, v: np.ndarray, boot: float, dt: np.ndarray, gamma: float, lam: float, ref_s: float) -> np.ndarray:
+    """GAE for decisions at unequal intervals (v5b6): `r` is the reward summed over each interval in units of ref_s,
+    and gamma and lam, given per ref_s, are raised to each interval's share of it. With every dt equal to ref_s it is gae."""
+    adv = np.zeros(len(r), dtype=np.float32)
+    last = 0.0
+    for t in range(len(r) - 1, -1, -1):
+        nxt = v[t + 1] if t + 1 < len(r) else boot
+        g, l = gamma ** (dt[t] / ref_s), lam ** (dt[t] / ref_s)
+        last = r[t] + g * nxt - v[t] + g * l * last
+        adv[t] = last
+    return adv
+
+
 def _worker(conn, kw: dict) -> None:
     torch.set_num_threads(1)
     env = be.make(**kw)
@@ -220,17 +243,25 @@ def _act(net: Net, scale: float, obs: list, scale_c: float = 1.0) -> list:
     return out
 
 
-def _close(t: dict) -> None:
-    if t["k"]:
+def _close(t: dict, timed: tuple | None = None) -> None:
+    """Ends a car's current interval: its reward becomes the mean over the interval, or with `timed` (step s, reference s)
+    the sum in units of the reference, with the interval's length kept for gae_timed."""
+    if timed and len(t["dt"]) < len(t["r"]):
+        t["dt"].append(t["k"] * timed[0])
+        t["r"][-1] *= timed[0] / timed[1]
+    elif not timed and t["k"]:
         t["r"][-1] /= t["k"]
         t["c"][-1] /= t["k"]
     t["k"] = 0
 
 
-def collect(net: Net, scale: float, conns: list, gamma: float = GAMMA, lam: float = LAM, scale_c: float = 1.0) -> tuple:
+def collect(net: Net, scale: float, conns: list, gamma: float = GAMMA, lam: float = LAM, scale_c: float = 1.0, timed: tuple | None = None) -> tuple:
     """One episode per env: flat arrays of observations, actions, log-probs, advantages and returns, plus the episode logs.
-    With a cost critic (2C) it also returns the cost advantages, cost returns and costs; otherwise those three are None."""
+    With a cost critic (2C) it also returns the cost advantages, cost returns and costs; otherwise those three are None.
+    `timed` (environment step s, reference s) is for decisions at unequal intervals (event clock)."""
     cost = net.critic_c is not None
+    if cost and timed:
+        raise ValueError("the cost critic is not built for timed intervals")
     for c in conns:
         c.send(("reset", None))
     obs = [c.recv() for c in conns]
@@ -240,8 +271,8 @@ def collect(net: Net, scale: float, conns: list, gamma: float = GAMMA, lam: floa
         acted = _act(net, scale, obs, scale_c)
         for k, (c, (ids, a, lp, val, lo, gl, valc)) in enumerate(zip(conns, acted)):
             for i, v in enumerate(ids):
-                t = tr[k].setdefault(v, {"lo": [], "gl": [], "a": [], "lp": [], "v": [], "r": [], "vc": [], "c": [], "k": 0})
-                _close(t)
+                t = tr[k].setdefault(v, {"lo": [], "gl": [], "a": [], "lp": [], "v": [], "r": [], "vc": [], "c": [], "k": 0, "dt": []})
+                _close(t, timed)
                 for key, x in (("lo", lo[i]), ("gl", gl), ("a", a[i]), ("lp", lp[i]), ("v", val[i]), ("r", 0.0), ("vc", valc[i]), ("c", 0.0)):
                     t[key].append(x)
             c.send(("step", dict(zip(ids, a.tolist()))))
@@ -261,7 +292,7 @@ def collect(net: Net, scale: float, conns: list, gamma: float = GAMMA, lam: floa
             live = set(o2[0])
             for v in [v for v in tr[k] if v not in live]:     # left: the last value stands in for what follows
                 t = tr[k].pop(v)
-                _close(t)
+                _close(t, timed)
                 done.append((t, t["v"][-1], t["vc"][-1]))
             if trunc:
                 logs[k] = info["ep"]
@@ -276,12 +307,12 @@ def collect(net: Net, scale: float, conns: list, gamma: float = GAMMA, lam: floa
             bc = net.value_c(lo, gl).numpy() * scale_c if cost else np.zeros(len(live), dtype=np.float32)
             for v, x, y in zip(live, net.value(lo, gl).numpy() * scale, bc):
                 t = tr[k][v]
-                _close(t)
+                _close(t, timed)
                 done.append((t, x, y))
     lo, gl, a, lp, adv, ret, r, advc, retc, cc = [], [], [], [], [], [], [], [], [], []
     for t, boot, bootc in done:
         rr, vv = np.array(t["r"], dtype=np.float32), np.array(t["v"], dtype=np.float32)
-        x = gae(rr, vv, float(boot), gamma, lam)
+        x = gae_timed(rr, vv, float(boot), np.array(t["dt"]), gamma, lam, timed[1]) if timed else gae(rr, vv, float(boot), gamma, lam)
         lo += t["lo"]
         gl += t["gl"]
         a += t["a"]
@@ -421,7 +452,10 @@ def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | Non
         raise ValueError(f"2C needs d_ref at every level: {sorted(d_ref)}")
     lam_dual = cfg_l["start"] if lagr else None
     ratios = []     # per update, the delay ratios of its episodes
-    meta = {"n_local": sizes[0], "n_act": sizes[1], **({"act_env": {"base_rule": env_kw["base_rule"]}} if env_kw.get("base_rule") else {})}
+    meta = {"n_local": sizes[0], "n_act": sizes[1], **({"act_env": acts_through(env_kw)} if acts_through(env_kw) else {})}
+    timed = (float({**ENV, **env_kw}["decision"]), T_REF) if env_kw.get("event_clock") is not None else None
+    if timed and (lagr or resume):
+        raise ValueError("the event clock is not built for 2C or resume")
     if resume:
         ck = torch.load(resume, map_location="cpu")
         net.restore(ck["net"])
@@ -432,11 +466,11 @@ def train(out: Path, learner: int, updates: int, n_envs: int, env_kw: dict | Non
         raise RuntimeError(f"{tbd} is not empty; move it aside first")
     w = SummaryWriter(str(tbd))
     if not resume:     # statistics only: nothing is learned from these episodes
-        pilot = collect(net, scale, conns, gamma, lam, scale_c)
+        pilot = collect(net, scale, conns, gamma, lam, scale_c, timed)
         net.observe(pilot[0], pilot[1])
         (out / f"{name}_pilot.json").write_text(json.dumps({"n": len(pilot[0]), "lo_mean": net.lo_mean.tolist(), "lo_var": net.lo_var.tolist(), "gl_mean": net.gl_mean.tolist(), "gl_var": net.gl_var.tolist(), "seeds": [ep["seed"] for ep in pilot[7]]}))
     for u in range(updates):
-        batch = collect(net, scale, conns, gamma, lam, scale_c)
+        batch = collect(net, scale, conns, gamma, lam, scale_c, timed)
         if u == 0 and not resume:     # the critics' units are fixed once, from the first returns
             scale = max(float(batch[5].std()), 1e-3)
             if lagr:
