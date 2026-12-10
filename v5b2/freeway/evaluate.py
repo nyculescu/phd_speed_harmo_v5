@@ -47,7 +47,7 @@ PLANT_KEYS = frozenset(LC) | {
     "ease_max", "smooth_s", "tau_rise", "taper_fast", "fix_x", "x_remap", "geom", "alks_undertake", "x_built", "fresh_obs",
     "hdv_tune", "weather", "truck_share", "ramp_shares"}
 RUN_KEYS = frozenset({"ctrl", "share", "ramp2_assertive", "m2_counts", "trace_end", "t0_event", "split", "measure", "vv_count", "vv_trace", "vv_log", "vv_meter", "vv_obs",
-                      "ramp", "t1107", "readback", "time_rule", "trace_coll", "trace_over"})
+                      "ramp", "t1107", "readback", "time_rule", "trace_coll", "trace_over", "main_queue"})
 RULE_KEYS = ("cav_rule", "local_rule", "pattern", "adaptive_4a", "own_state", "road_levels", "pt", "zone_own_state", "pts", "switch", "asch", "mpcf", "told", "detect",
              "approach")
 CTRL_KEYS = frozenset(RULE_KEYS) | {"env", "speed", "zones", "meter", "st", "attrib", "per_car_clock", "cap_ahead", "keep_left"} # the last two wrap a rule
@@ -219,6 +219,9 @@ def run_one(a: tuple) -> dict:
     attr = defaultdict(lambda: [0, 0, 0]) if ctrl.get("attrib") else None     # exposure, TTC below 3 s, braking at 3 m/s²
     step0, sec0 = env._sim_step, env._second
     meas = None     # V468: report-only measurement pack, created after reset; reads only
+    mq, mq_route = None, {}     # v5b5 stage 2 B1: the main route's insertion queue per minute, counted as the pack counts it; reads only
+    if c.get("main_queue") and c.get("measure"):
+        raise ValueError(f"{name}: main_queue and measure both write m_main_pending_min")
     vv = None     # merge V&V instruments (V532), created after reset; reads only
     # V508 D3 (variant V-A): ramp-2 cars merge with lcAssertive = a while on 4a_0; the hook runs every 0.1-s step, so a merged car
     # is reset within one step. The base value is the plant's own, which vehicles.VehSpec.vtype_xml writes last into every vType.
@@ -517,6 +520,10 @@ def run_one(a: tuple) -> dict:
             r2.counts(S)
         if meas is not None:
             meas.second(ls, env.sim.t)
+        if mq is not None:
+            m = int((env.sim.t - env.warm - 1e-9) // 60.0)
+            if 0 <= m < len(mq):
+                mq[m] += sum(mq_route.get(v) not in ("ramp", "ramp2") for v in ls.simulation.getPendingVehicles())
         return r
 
     env._sim_step, env._second = step, sec
@@ -532,6 +539,9 @@ def run_one(a: tuple) -> dict:
         alks = sorted(v.vid for v in env.dem.veh if v.cls == "alks")
         c1_t0 = {"veh_n": len(env.dem.veh), "alks_n": len(alks), "alks_sha": hashlib.sha256("\n".join(alks).encode()).hexdigest(),
                  "len_4a_0": ls.lane.getLength("4a_0"), "len_3_0": ls.lane.getLength("3_0"), "len_4_0": ls.lane.getLength("4_0")}
+    if c.get("main_queue"):
+        mq_route = {v.vid: r for v, r in zip(env.dem.veh, env.dem.route_of)}
+        mq = np.zeros(int(np.ceil((env.t_end - env.warm) / 60.0)))
     if c.get("measure"):
         from v5b2.freeway.measures import Measure
         meas = Measure(env, trucks, fl.routes(env.cfg.geom), lambda e: ls.lane.getLength(f"{e}_0"), env.dt)
@@ -633,6 +643,8 @@ def run_one(a: tuple) -> dict:
         ms = meter.summary()
         row |= {"meter_wait_p95": ms["wait_p95_s"], "meter_wait_max": ms["wait_max_s"], "meter_served": ms["n_waits"]}
     row |= mrow
+    if mq is not None:
+        row["m_main_pending_min"] = np.round(mq, 3).tolist()
     if vv is not None:
         row |= vv.finish(f"{name.replace('|', '__')}__{q:.0f}__{seed}")
     row |= {k: float(W[k]) for k in WIDE_BRAKE}
