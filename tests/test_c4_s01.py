@@ -69,6 +69,8 @@ def test_cells_and_arms(s01):
     assert sum(c["rate"] == 0.2 for c in cs) == 2 and sum(c["ramp"] == [15, 15] for c in cs) == 4
     low = [c["id"] for c in s01.cells(17)]
     assert "R445-17-17-t05" in low and not any("-23-" in i for i in low)
+    fall = [c["id"] for c in s01.cells(15)]     # the twin cells are map cells
+    assert len(fall) == len(set(fall)) == 20 and fall[-2:] == ["R295-15-15-t20", "R445-15-15-t20"]
     assert len(s01.ARMS) == 14 and len(set(s01.ARMS)) == 14
 
 
@@ -113,6 +115,9 @@ def test_c4_keys(s01):
 
 def test_fixed_gap_arms_are_the_stored_rules(s01):
     from v5b2.freeway.environments import HEADWAYS_S
+    climb = lambda a: [(s01.FIXED[a][1] or HEADWAYS_S)[min(k, s01.FIXED[a][0])] for k in range(4)]
+    for mid, lo, hi in (("f09", "f08", "f10"), ("f11", "f10", "f12")):     # the middle arm is on the line at every step
+        assert climb(mid) == pytest.approx([(a + b) / 2 for a, b in zip(climb(lo), climb(hi))])
     x = s01.scenario(7_528_000)
     arm = lambda n: s01.s16.s8.arm_cfg(n, x["share"], (x["start"], x["end"]))
     assert s01.old_cfg("f12", x) == arm("p111") and s01.old_cfg("f10", x) == arm("p222") and s01.old_cfg("f08", x) == arm("p333")
@@ -140,8 +145,10 @@ def test_stage0_jobs(s01):
     names = [j[0] for j in plain + traced]
     assert len(set(names)) == len(names)
     count = lambda js, p: sum(j[0].startswith(p) for j in js)
-    assert count(plain, "nominal|") == 12 and count(plain, "C2|") == 8 and count(plain, "C5|old|") == 4 and count(plain, "C6|") == 240
-    assert count(plain, "C8|") == 6 and len(plain) == 270
+    assert count(plain, "nominal|") == 24 and count(plain, "C2|") == 8 and count(plain, "C5|old|") == 4 and count(plain, "C6|") == 320
+    assert count(plain, "C6b|") == 80 and count(plain, "C8|") == 6 and count(plain, "C11|") == 42 and len(plain) == 484
+    assert {n.split("|")[2] for n in names if n.split("|")[0] in ("C2", "C5", "C7", "C9", "C10")} == {"7528900", "7528902"}
+    assert {n.split("|")[2] for n in names if n.split("|")[0] in ("C8", "C11")} == {"7528902"}
     assert count(traced, "C5|") == 8 and count(traced, "C7|") == 4 and count(traced, "C9|") == 2 and count(traced, "C10|") == 4 and len(traced) == 18
     by = {j[0]: j[1] for j in plain}
     w, a = by["C2|R295-15-15-t05|7528900|f08"], by["C2|R295-15-15-t05|7528900|f08~absent"]
@@ -153,7 +160,7 @@ def test_stage0_jobs(s01):
 
 def test_c1_rows_are_the_baseline(s01):
     t = json.loads(s01.C1_ROWS.read_text())
-    assert len(t["rows"]) == 12 and len(t["files"]) == 4
+    assert len(t["rows"]) == 24 and len(t["files"]) == 4
     assert {r["seed"] for r in t["rows"]} == set(s01.SEEDS_C1)
 
 
@@ -183,6 +190,7 @@ def test_trace_reads_gaps_and_decisions(s01, monkeypatch):
     clocked.sim.t, clocked.due_now = 4.0, {"b"}
     T.observed(clocked, (["a", "b"], None, None, np.array([True, True])))
     assert T.summary()["cars"] == {"a": {"first": 2.0, "last": 4.0, "dec": [2.0]}, "b": {"first": 2.0, "last": 4.0, "dec": [4.0]}}
+    assert (s["n_s"], s["veh_s"], T.summary()["lag"]) == (2, 6, 2.0)
 
 
 def test_install_reads_after_the_environment(s01, monkeypatch):
@@ -209,7 +217,7 @@ def test_install_reads_after_the_environment(s01, monkeypatch):
 
 
 def test_c1_c2_c8_identity(ck):
-    old = [{"name": f"nominal|{s}|nc", "a": 1.0, "b": [1, 2]} for s in range(12)]
+    old = [{"name": f"nominal|{s}|nc", "a": 1.0, "b": [1, 2]} for s in range(24)]
     new = {r["name"]: dict(r, health={"ok": 1}) for r in old}
     assert ck.c1(new, old)["pass"] and ck.c1(new, old)["added"] == ["health"]
     new["nominal|3|nc"]["b"] = [1, 3]
@@ -236,12 +244,13 @@ def test_c3_lanes(ck):
 
 
 def test_c4_shares(ck):
-    pairs = [f"{a}-{b}" for a in (5, 10, 23) for b in (5, 10, 23)] + ["15-15"]
+    pairs = sorted({f"{a}-{b}" for h in (23, 20, 17, 15) for a in (5, 10, h) for b in (5, 10, h)})
     counts = {k: {"ramp": int(k.split("-")[0]) * 1000, "ramp2": int(k.split("-")[1]) * 1000} for k in pairs}
     for k, c in counts.items():
         c["main"] = 100_000 - c["ramp"] - c["ramp2"]
     inp = {"counts": counts, "lists": {k: ["h1", "h2"] for k in pairs}}
     assert ck.c4(inp)["pass"]
+    assert not ck.c4({"counts": counts, "lists": {k: v for k, v in inp["lists"].items() if k != "20-20"}})["pass"]
     bad = copy.deepcopy(inp)
     bad["counts"]["5-5"]["ramp"] += 400
     bad["counts"]["5-5"]["main"] -= 400
@@ -253,60 +262,96 @@ def test_c4_shares(ck):
 
 def test_c5_c9_c10_traces(ck):
     seeds, arms = (1, 2), ("f08", "LP-F")
-    cells = {"new": "n", "old": "o"}
+    cells, rates = {"new": "n", "old": "o"}, {"new": 0.05, "old": 0.2}
     rows, tr = {}, {}
     for s in seeds:
         for a in arms:
-            for ce in ("n", "o"):
+            for ce, r in (("n", 0.05), ("o", 0.2)):
                 rows[f"C5|{ce}|{s}|{a}"] = {"name": "x", "cfg": ce, "v": s}
-                tr[f"C5|{ce}|{s}|{a}"] = {"n_over": 0, "n_rise": 10, "max_rise": 0.05}
+                tr[f"C5|{ce}|{s}|{a}"] = {"n_over": 0, "n_rise": 10, "max_rise": r if s == 1 else r / 2, "rate": r}
             rows[f"C5|old|{s}|{a}"] = {"name": "y", "cfg": "old", "v": s}
         rows[f"C2|t|{s}|f08"] = {"name": "z", "cfg": "t", "v": s}
-    assert ck.c5(rows, tr, cells, seeds, arms, "t")["pass"]
-    tr["C5|n|1|f08"]["n_over"] = 1
-    assert not ck.c5(rows, tr, cells, seeds, arms, "t")["pass"]
-    tr["C5|n|1|f08"]["n_over"] = 0
+    c5 = lambda: ck.c5(rows, tr, cells, rates, seeds, arms, "t")
+    assert c5()["pass"]
+    for key, bad in (("n_over", 1), ("rate", None), ("rate", 0.2)):
+        keep = tr["C5|n|1|f08"][key]
+        tr["C5|n|1|f08"][key] = bad
+        assert not c5()["pass"], (key, bad)
+        tr["C5|n|1|f08"][key] = keep
+    for n in ("C5|n|1|f08", "C5|n|1|LP-F"):     # no gap rose at the rate
+        tr[n]["max_rise"] = 0.02
+    assert not c5()["pass"]
+    for n in ("C5|n|1|f08", "C5|n|1|LP-F"):
+        tr[n]["max_rise"] = 0.05
+    rows["C5|n|2|f08"]["v"] = 9     # the traced row differs from the untraced one
+    assert not c5()["pass"] and c5()["read_only"] == {"C5|n|2|f08": ["v"]}
+    rows["C5|n|2|f08"]["v"] = 2
     rows["C5|o|2|LP-F"]["v"] = 9
-    assert not ck.c5(rows, tr, cells, seeds, arms, "t")["pass"]
+    assert not c5()["pass"]
     c9 = {"na1": {"all_delay": 5.0}, "nc1": {"all_delay": 6.0}}
-    assert ck.c9(c9, {"na1": {"alks_s": 0}}, [("na1", "nc1")])["pass"]
-    assert not ck.c9(c9, {"na1": {"alks_s": 3}}, [("na1", "nc1")])["pass"]
-    good = {"hist": {"2:0.900": 990, "2:1.000": 10, "0:1.600": 500}}
-    assert ck.c10({"t": good}, {"t": "f09"})["pass"]
-    assert not ck.c10({"t": {"hist": {"2:0.900": 970, "2:1.000": 30}}}, {"t": "f09"})["pass"]
+    assert ck.c9(c9, {"na1": {"alks_s": 0, "n_s": 1800, "veh_s": 90000}}, [("na1", "nc1")])["pass"]
+    assert not ck.c9(c9, {"na1": {"alks_s": 3, "n_s": 1800, "veh_s": 90000}}, [("na1", "nc1")])["pass"]
+    assert not ck.c9(c9, {"na1": {"alks_s": 0, "n_s": 0, "veh_s": 0}}, [("na1", "nc1")])["pass"]     # a dead trace
+    good = {"hist": {"3:0.900": 990, "3:1.000": 10, "0:1.600": 500}}
+    r = ck.c10({"t": good}, {"t": "f09"})
+    assert r["pass"] and r["at_level"]["t"] == pytest.approx(1000 / 1500, abs=1e-4)
+    assert not ck.c10({"t": {"hist": {"3:0.900": 970, "3:1.000": 30}}}, {"t": "f09"})["pass"]
+    assert not ck.c10({"t": {"hist": {"2:0.900": 1000}}}, {"t": "f09"})["pass"]     # the old target level
+    assert ck.c10({"t": {"hist": {"2:1.100": 100}}}, {"t": "f11"})["pass"]
     assert not ck.c10({"t": {"hist": {"1:1.200": 100}}}, {"t": "f11"})["pass"]
 
 
 def test_c6_high_level(ck):
-    seeds = range(20)
+    seeds, heavy, highs = range(20), set(range(7)), (23, 20, 17, 15)
     cell_of = lambda r, a, b: f"{r}-{a}-{b}"
-    rows = {}
-    for r in ("A", "B"):
-        for h in (23, 20, 17):
-            for k, (p1, p2) in ((1, (h, 10)), (2, (10, h))):
-                for s in seeds:
-                    worst = 20.0 if (h == 23 and s < 4) else 0.0     # 23 % has 4 of 20 above the bar
-                    rows[f"C6|{cell_of(r, p1, p2)}|{s}|nc"] = {"m_minute": {f"ramp{k}_pending": [0.0, worst * 60.0], f"ramp{3 - k}_pending": [0.0]}}
-    r = ck.c6(rows, cell_of, ("A", "B"), (23, 20, 17), seeds)
+
+    def rows_with(above: dict) -> dict:
+        """above: level -> seeds over the bar on every road and high ramp."""
+        rows = {}
+        for r in ("A", "B"):
+            for h in highs:
+                for k, (p1, p2) in ((1, (h, 10)), (2, (10, h))):
+                    for s in seeds:
+                        worst = 20.0 if s in above.get(h, ()) else 0.0
+                        rows[f"C6|{cell_of(r, p1, p2)}|{s}|nc"] = {"m_minute": {f"ramp{k}_pending": [0.0, worst * 60.0], f"ramp{3 - k}_pending": [0.0]}}
+        return rows
+
+    c6 = lambda rows: ck.c6(rows, cell_of, ("A", "B"), highs, seeds, heavy)
+    r = c6(rows_with({23: (0, 1, 2), 20: (0, 1)}))     # 23 % has 3 heavy scenarios above, 20 % has 2
     assert r["pass"] and r["high"] == 20
-    for k in [k for k in rows if "-20-" in k or "-17-" in k]:
+    assert c6(rows_with({23: (0, 1, 2), 17: (12,)}))["high"] == 15     # a light scenario above fails 17 %, so 20 % does not count
+    assert not c6(rows_with({15: (0, 1, 2)}))["pass"]
+    rows = rows_with({})
+    for k in [k for k in rows if "-15-" in k]:
         del rows[k]     # missing rows count as above the bar
-    assert not ck.c6(rows, cell_of, ("A", "B"), (23, 20, 17), seeds)["pass"]
+    assert not c6(rows)["pass"]
+
+
+def test_c6b_and_c11(ck):
+    names = [f"C6b|R295-05-05-t05|{s}|nc" for s in range(3)]
+    rows = {n: {"m_main_pending_min": [0.0, 60.0 * (5 + 5 * i)]} for i, n in enumerate(names[:2])}
+    r = ck.c6b(rows, names)
+    assert r["pass"] and r["report"] and r["table"]["R295-05-05-t05"] == {"median": 10.0, "max": 10.0, "above": 0, "n": 2}
+    row = {"all_delay": 1.0, "b451": 3.0, "lv": [1, 0, 0, 0] * 3, "tau_on_n": 4, "tau_on_match": 4, "health": {"fatal": []}}
+    rows = {"C11|c|1|f08": row, "C11|c|1|nc": {"all_delay": 2.0, "b451": 1.0}}
+    assert ck.c11(rows, list(rows))["pass"]
+    assert not ck.c11(rows, [*rows, "C11|c|1|AP"])["pass"]
+    rows["C11|c|1|f08"] = dict(row, health={"fatal": ["NAN"]})
+    assert not ck.c11(rows, list(rows))["pass"]
 
 
 def test_c7_decisions(ck):
-    ok = {"max_move": 1, "cars": {"a": {"first": 300.0, "last": 330.0, "dec": [300.0, 304.0, 314.0, 324.0]}, "b": {"first": 300.0, "last": 305.0, "dec": []}}}
+    ok = {"max_move": 1, "lag": 8.0, "cars": {"a": {"first": 300.0, "last": 330.0, "dec": [300.0, 304.0, 314.0, 324.0]}, "b": {"first": 300.0, "last": 305.0, "dec": []}}}
     rows = {"r1": {"lv": [0, 1, 0, 3] * 3}, "r2": {"lv": [0, 0, 0, 4] * 3}}
-    r = ck.c7({"t": ok}, ["t"], rows, {"r1": "r2"})
-    assert r["pass"] and r["longest"] == 10.0
+    r = ck.c7({"t": ok}, ["t"], rows, {"r1": "r2"}, ["t"])
+    assert r["pass"] and r["longest"] == 10.0 and r["early"] == {"t": round(1 / 3, 4)}
     assert ck.level_shares(rows["r1"]) == [0.0, 0.25, 0.0, 0.75]
-    assert not ck.c7({"t": dict(ok, max_move=2)}, ["t"], rows, {})["pass"]
-    close = copy.deepcopy(ok)
-    close["cars"]["a"]["dec"] = [300.0, 301.0]
-    assert not ck.c7({"t": close}, ["t"], rows, {})["pass"]
-    silent = copy.deepcopy(ok)
-    silent["cars"]["b"]["last"] = 312.0
-    assert not ck.c7({"t": silent}, ["t"], rows, {})["pass"]
+    assert not ck.c7({"t": dict(ok, lag=12.0)}, ["t"], rows, {}, [])["pass"]
+    empty = dict(ok, cars={"b": {"first": 300.0, "last": 305.0, "dec": []}})
+    assert not ck.c7({"t": empty}, ["t"], rows, {}, [])["pass"]
+    tick = dict(ok, cars={"a": {"first": 300.0, "last": 330.0, "dec": [300.0, 310.0, 320.0]}})
+    assert ck.c7({"t": tick}, ["t"], rows, {}, [])["pass"] and not ck.c7({"t": tick}, ["t"], rows, {}, ["t"])["pass"]     # no event in AP
+    assert not ck.c7({}, ["t"], rows, {}, [])["pass"]
 
 
 # Stage-1 reader on planted rows
@@ -314,10 +359,15 @@ def test_c7_decisions(ck):
 PLAIN = {"all_delay": 1000.0, "ttc3": 100.0, "ttc2": 40.0, "b451": 30.0, "ttc3_s_hi": 50.0, "alks_b451_step": 10.0, "end_stop": 5.0, "end_stop2": 50.0}
 
 
-def planted(rd, cells: list, room_cells: set, off_cells: set, drop: dict) -> tuple:
-    """Rows with noise; in room cells f08 cuts delay by 20 % and nc has 30 % more close-following than f08; in off cells f09's
-    close-following sits 10 % of f08's above the line between f08 and f10."""
-    rng = np.random.default_rng(1)
+FIXED_ARMS = ("f08", "f09", "f10", "f11", "f12")
+
+
+def planted(rd, cells: list, room_cells: set, off_cells: set, drop: dict, delay_only: set = frozenset(), braking: dict | None = None) -> tuple:
+    """Rows with noise. Room cells: f08 cuts delay by 20 % and nc has 30 % more high-speed close-following than f08. delay_only: the
+    delay cut alone. braking: cell -> f08's excess over nc on b451, given to every fixed arm and LA, with the delay cut. Off cells:
+    f09's b451 sits 10 % of f08's below the line between f08 and f10. nc has no ttc2 key in four seeds; na rows have no
+    alks_b451_step, as runs write them."""
+    rng, braking = np.random.default_rng(1), braking or {}
     rows, dropped = {}, []
     for c in cells:
         ce = c["id"]
@@ -327,15 +377,20 @@ def planted(rd, cells: list, room_cells: set, off_cells: set, drop: dict) -> tup
                 continue
             for a in rd.ARMS:
                 r = {m: x * (1 + 0.01 * rng.standard_normal()) for m, x in PLAIN.items()}
-                if ce in room_cells:
-                    if a in ("f08", "f09", "f10", "f11", "f12"):
-                        r["all_delay"] *= 0.8
-                    if a == "nc":
-                        r["ttc3"] *= 1.3
+                if (ce in room_cells or ce in delay_only or ce in braking) and a in FIXED_ARMS:
+                    r["all_delay"] *= 0.8
+                if ce in room_cells and a == "nc":
+                    r["ttc3_s_hi"] *= 1.3
+                if ce in braking and a in (*FIXED_ARMS, "LA"):
+                    r["b451"] += braking[ce]
                 if ce in off_cells and a == "f09":
-                    r["ttc3"] += 10.0
+                    r["b451"] -= 3.0
                 if a not in ("nc", "na"):
                     r["lv"] = [1, 2, 3, 4] * 3
+                if a == "nc" and s % 10 == 3:
+                    del r["ttc2"]
+                if a == "na":
+                    del r["alks_b451_step"]
                 rows[f"{ce}|{s}|{a}"] = r | {"name": f"{ce}|{s}|{a}"}
     return {"high": 23, "cells": cells}, rows, set(dropped)
 
@@ -345,21 +400,28 @@ def plant(s01, rd):
     cells = s01.cells()
     ids = [c["id"] for c in cells]
     room, off = {ids[0], ids[1], ids[2]}, {ids[0], ids[1]}
-    return planted(rd, cells, room, off, {ids[5]: 5, ids[6]: 4}), ids
+    return planted(rd, cells, room, off, {ids[5]: 5, ids[6]: 4}, {ids[7]}, {ids[8]: 6.0, ids[9]: 4.0}), ids
 
 
 def test_room_rule(rd, plant):
     (meta, rows, dropped), ids = plant
     res = rd.reading(meta, rows, dropped)
     c = res["cells"]
-    assert [i for i in ids if c[i]["room"]] == ids[:3]
+    assert [i for i in ids if c[i]["room"]] == [*ids[:3], ids[8]]
     assert c[ids[5]]["void"] and not c[ids[6]]["void"] and c[ids[6]]["kept"] == 36
+    assert [c[i]["label"] for i in ids[3:10]] == ["no room", "no room", "void", "no room", "room not shown", "room", "room not shown"]
     k = c[ids[0]]
-    assert k["K0"]["holds"] and k["K0"]["e"] == pytest.approx(-20.0, abs=2.0) and k["K1"]["readings"] == ["ttc3"] and k["K2"]["holds"]
-    assert k["K1"]["ttc3"]["nc"]["e"] == pytest.approx(30.0, abs=3.0) and k["K1"]["ttc3"]["nc"]["lo"] > 0
+    assert k["K0"]["holds"] and k["K0"]["e"] == pytest.approx(-20.0, abs=2.0) and k["K1"]["readings"] == ["ttc3_s_hi"] and k["K2"]["holds"]
+    assert k["K1"]["ttc3_s_hi"]["nc"]["e"] == pytest.approx(30.0, abs=3.0) and k["K1"]["ttc3_s_hi"]["nc"]["lo"] > 0
+    assert k["K1"]["ttc3_s_hi"]["f08_floor"] == pytest.approx(50.0, abs=1.0) and k["K1"]["b451"]["f08_floor"] == pytest.approx(0.0, abs=1.0)
+    b, n = c[ids[8]], c[ids[9]]     # f08 brakes over the limit 6 and 4 more times than nc
+    assert b["K1"]["readings"] == ["b451"] and b["K1"]["b451"]["f08_floor"] == pytest.approx(6.0, abs=0.5) and b["K2"]["LA_floor"]["b451"] >= 5
+    assert n["K1"]["b451"]["f08_floor"] == pytest.approx(4.0, abs=0.5) and n["K1"]["b451"]["nc"]["e"] <= -10 and not n["K1"]["holds"]
     assert not c[ids[3]]["K0"]["holds"] and not c[ids[3]]["K1"]["holds"]
-    assert res["line09"]["off"] and res["line09"]["by_reading"]["ttc3"]["plus"] == ids[:2]
-    assert c[ids[2]]["line09"]["ttc3"]["sign"] == 0 and "line09" not in c[ids[3]]
+    g = res["line09"]
+    assert (g["cells_with_room"], g["open"], g["needed"], g["counting"], g["off"]) == (4, True, 2, ids[:2], True)
+    assert g["by_reading"]["b451"]["minus"] == ids[:2] and g["by_reading"]["b451"]["plus"] == []
+    assert c[ids[2]]["line09"]["b451"]["sign"] == 0 and "line09" not in c[ids[3]]
     assert c[ids[0]]["levels"]["f08"] == [0.1, 0.2, 0.3, 0.4] and "nc" not in c[ids[0]]["levels"]
     assert set(res["rate"]) == {"R295", "R445"} and len(res["lane"]) == 11 - 1     # one R295 cell is void (ids[5])
     assert rd.reading(meta, rows, dropped) == res     # fixed resampling seed
@@ -371,6 +433,22 @@ def test_the_statistic(rd):
     assert c["e"] == pytest.approx(100.0 * np.median(-0.1 * ref) / np.median(ref)) and c["lo"] <= c["e"] <= c["hi"]
     assert rd.cmp(np.ones(40), np.zeros(40)) == {"e": None, "lo": None, "hi": None}
     assert np.array_equal(rd.index(40), rd.index(40)) and rd.index(40).shape == (10_000, 40)
+
+
+def test_the_line_needs_two_cells(rd, s01):
+    cells = s01.cells()
+    ids = [c["id"] for c in cells]
+    g = rd.reading(*planted(rd, cells, {ids[0], ids[1], ids[2]}, {ids[0]}, {}))["line09"]
+    assert (g["cells_with_room"], g["needed"], g["counting"], g["off"]) == (3, 2, ids[:1], False)
+    g = rd.reading(*planted(rd, cells, {ids[0]}, {ids[0]}, {}))["line09"]
+    assert (g["cells_with_room"], g["open"], g["off"]) == (1, False, False)
+
+
+def test_absent_counts_read_as_zero(rd, plant):
+    (meta, rows, dropped), ids = plant
+    ce = ids[0]
+    assert rd.values(rows, ce, [7_528_003, 7_528_004], "nc", "ttc2")[0] == 0.0 and rd.values(rows, ce, [7_528_003], "na", "alks_b451_step")[0] == 0.0
+    assert rd.reading(meta, rows, dropped)["cells"][ce]["medians"]["na"]["alks_b451_step"] == 0.0
 
 
 def test_incomplete_scenarios_stop_the_reading(rd, plant):
@@ -408,6 +486,24 @@ def test_the_two_readers_agree(rd, plant, tmp_path):
     for partial in (False, True):
         a = json.loads(json.dumps(rd.reading(*rd.load(tmp_path), partial)))
         assert _close(a, json.loads(json.dumps(b.reading(tmp_path, partial))))
+    rows[f"{ids[2]}|7528011|f10"].pop("b451")     # a required reading is missing: both stop
+    (tmp_path / "s1.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows.values()))
+    with pytest.raises(SystemExit):
+        rd.load(tmp_path)
+    with pytest.raises(Exception):
+        b.reading(tmp_path, True)
+
+
+def test_the_readers_agree_with_high_level_15(rd, s01, tmp_path):
+    b = _load("read01_b")
+    cells = s01.cells(15)
+    ids = [c["id"] for c in cells]
+    meta, rows, dropped = planted(rd, cells, {ids[0], ids[4]}, {ids[0]}, {ids[1]: 2})
+    (tmp_path / "cells.json").write_text(json.dumps(dict(meta, high=15)))
+    (tmp_path / "s1.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows.values()))
+    (tmp_path / "drops.json").write_text(json.dumps({"dropped_scenarios": sorted(dropped)}))
+    a = json.loads(json.dumps(rd.reading(*rd.load(tmp_path))))
+    assert len(a["cells"]) == 20 and len(a["lane"]) == 10 and _close(a, json.loads(json.dumps(b.reading(tmp_path))))
 
 
 def test_reader_writes_both_files(rd, plant, tmp_path):

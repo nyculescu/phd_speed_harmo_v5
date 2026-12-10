@@ -14,7 +14,9 @@ B = 10000
 SEEDS = list(range(7528000, 7528040))
 ARMS = ["nc", "na", "f12", "f11", "f10", "f09", "f08", "LA", "ZR1", "ZR2", "3E-L", "LP-F", "LP-R", "AP"]
 READINGS = ["all_delay", "ttc3", "ttc2", "b451", "ttc3_s_hi", "alks_b451_step", "end_stop", "end_stop2"]
-K1_READINGS = ["ttc3", "ttc2", "b451"]
+REQUIRED = ["all_delay", "b451", "end_stop", "end_stop2"]
+K1_READINGS = ["ttc3_s_hi", "ttc2", "b451"]
+FLOOR_MIN = {"ttc3_s_hi": 20, "ttc2": 20, "b451": 5}
 LINE_READINGS = ["all_delay", "ttc3", "b451"]
 AP_READINGS = ["all_delay", "ttc3", "ttc2", "b451"]
 RATE_READINGS = AP_READINGS + ["alks_b451_step"]
@@ -23,6 +25,10 @@ MAX_NOT_KEPT = 4
 
 
 class IncompleteSeeds(Exception):
+    pass
+
+
+class MissingReading(Exception):
     pass
 
 
@@ -62,7 +68,8 @@ def excludes_zero(c):
 
 
 def column(rows, seeds, arm, m):
-    return np.array([value(rows[s][arm].get(m)) for s in seeds], dtype=float)
+    # A count is written only once touched, so an absent key is 0; load() has checked the required keys.
+    return np.array([value(rows[s][arm].get(m, 0)) for s in seeds], dtype=float)
 
 
 def load(out_dir):
@@ -73,6 +80,10 @@ def load(out_dir):
             if line.strip():
                 row = json.loads(line)
                 rows[row["name"]] = row
+    for name, row in rows.items():
+        lacking = [m for m in REQUIRED if m not in row]
+        if lacking:
+            raise MissingReading(f"row {name} has no {', '.join(lacking)}")
     by_cell = {}
     for name, row in rows.items():
         cid, seed, arm = name.split("|")
@@ -119,18 +130,27 @@ def read_cell(rows, kept):
     k0["holds"] = k0["e"] is not None and k0["e"] <= -10 and k0["hi"] < 0
     out["K0"] = k0
 
+    def floor(arm, m):
+        x = col(arm, m)
+        if m == "b451":
+            x = x - col("nc", m)
+        return num(np.median(x))
+
+    def floor_holds(f, m):
+        return f is not None and f >= FLOOR_MIN[m]
+
     k1 = {}
     readings = []
     for m in K1_READINGS:
         f08 = col("f08", m)
-        f08_median = num(np.median(f08))
-        entry = {"f08_median": f08_median}
+        f08_floor = floor("f08", m)
+        entry = {"f08_floor": f08_floor}
         differs = False
         for arm in ("nc", "f12"):
             c = compare(col(arm, m), f08, 99)
             entry[arm] = c
             differs = differs or (c["e"] is not None and abs(c["e"]) >= 10 and excludes_zero(c))
-        entry["holds"] = f08_median is not None and f08_median >= 20 and differs
+        entry["holds"] = floor_holds(f08_floor, m) and differs
         if entry["holds"]:
             readings.append(m)
         k1[m] = entry
@@ -138,19 +158,40 @@ def read_cell(rows, kept):
     k1["readings"] = readings
     out["K1"] = k1
 
-    la = {m: num(np.median(col("LA", m))) for m in K1_READINGS}
-    k2_holds = any(la[m] is not None and la[m] >= 20 for m in readings)
-    out["K2"] = {"LA_median": la, "holds": k2_holds}
+    la = {m: floor("LA", m) for m in K1_READINGS}
+    k2_holds = any(floor_holds(la[m], m) for m in readings)
+    out["K2"] = {"LA_floor": la, "holds": k2_holds}
 
     out["room"] = k0["holds"] and k1["holds"] and k2_holds
     if out["room"]:
+        out["label"] = "room"
         out["line09"] = line(rows, kept, "f09", "f08", "f10")
         out["line11"] = line(rows, kept, "f11", "f10", "f12")
+    elif k0["holds"] and not k1["holds"]:
+        out["label"] = "room not shown"
+    else:
+        out["label"] = "no room"
 
     out["AP"] = {ref: {m: compare(col("AP", m), col(ref, m), 95) for m in AP_READINGS} for ref in ("f08", "LA")}
     out["medians"] = {arm: {m: num(np.median(col(arm, m))) for m in READINGS} for arm in ARMS}
     out["levels"] = levels(rows, kept)
     return out
+
+
+def gate(cells):
+    room = [cid for cid, entry in cells.items() if entry["room"]]
+    by_reading = {m: {"plus": [], "minus": []} for m in LINE_READINGS}
+    for cid in room:
+        for m in LINE_READINGS:
+            sign = cells[cid]["line09"][m]["sign"]
+            if sign:
+                by_reading[m]["plus" if sign > 0 else "minus"].append(cid)
+    counting = [cid for cid in room if cells[cid]["line09"]["b451"]["sign"] == -1]
+    n = len(room)
+    needed = max(2, -(-n // 4))
+    is_open = n >= 2
+    return {"cells_with_room": n, "open": is_open, "needed": needed, "counting": counting,
+            "off": is_open and len(counting) >= needed, "by_reading": by_reading}
 
 
 def paired(rows_a, kept_a, rows_r, kept_r, readings):
@@ -193,20 +234,13 @@ def reading(out_dir: pathlib.Path, partial: bool = False) -> dict:
         entry = {"kept": len(kept), "dropped": gone, "incomplete": incomplete, "void": void}
         if void:
             entry["room"] = False
+            entry["label"] = "void"
         else:
             entry.update(read_cell(rows, kept))
             usable[cid] = (rows, kept)
         result["cells"][cid] = entry
 
-    by_reading = {m: {"plus": [], "minus": []} for m in LINE_READINGS}
-    for cid, entry in result["cells"].items():
-        if entry["room"]:
-            for m in LINE_READINGS:
-                sign = entry["line09"][m]["sign"]
-                if sign:
-                    by_reading[m]["plus" if sign > 0 else "minus"].append(cid)
-    off = any(len(v["plus"]) >= 2 or len(v["minus"]) >= 2 for v in by_reading.values())
-    result["line09"] = {"off": off, "by_reading": by_reading}
+    result["line09"] = gate(result["cells"])
 
     roads = list(dict.fromkeys(cell["road"] for cell in cells))
     rate = {}
@@ -237,7 +271,7 @@ def main():
     args = p.parse_args()
     try:
         reading(args.out, args.partial)
-    except IncompleteSeeds as exc:
+    except (IncompleteSeeds, MissingReading) as exc:
         sys.exit(f"read01_b: {exc}")
 
 

@@ -1,6 +1,7 @@
 """Plant c4, stage 1: the reading specified in READING.md (protocol v5b5_s01.md §7-§8). Writes reading.json and reading.md.
 usage: read01.py OUT [--partial]"""
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -10,10 +11,12 @@ SEED, B = 20261209, 10_000
 ARMS = ("nc", "na", "f12", "f11", "f10", "f09", "f08", "LA", "ZR1", "ZR2", "3E-L", "LP-F", "LP-R", "AP")
 SEEDS = range(7_528_000, 7_528_040)
 READINGS = ("all_delay", "ttc3", "ttc2", "b451", "ttc3_s_hi", "alks_b451_step", "end_stop", "end_stop2")
-K1_READINGS = ("ttc3", "ttc2", "b451")
+K1_READINGS = ("ttc3_s_hi", "ttc2", "b451")
+OPTIONAL = ("ttc3", "ttc2", "ttc3_s_hi", "alks_b451_step")
+REQUIRED = ("all_delay", "b451", "end_stop", "end_stop2")
 FOUR = ("all_delay", "ttc3", "ttc2", "b451")
 LINE = ("all_delay", "ttc3", "b451")
-MAX_LOST, K0_E, K1_E, K_MIN, LINE_E = 4, -10.0, 10.0, 20.0, 5.0
+MAX_LOST, K0_E, K1_E, K_MIN, B451_MIN, LINE_E = 4, -10.0, 10.0, 20.0, 5.0, 5.0
 
 
 def index(n: int) -> np.ndarray:
@@ -41,6 +44,9 @@ def load(out: Path) -> tuple:
         if line.strip():
             r = json.loads(line)
             rows[r["name"]] = r
+    for n, r in rows.items():
+        if lost := [k for k in REQUIRED if k not in r]:
+            raise SystemExit(f"row {n} lacks {lost}")
     dropped = set(json.loads((out / "drops.json").read_text()).get("dropped_scenarios", []))
     return meta, rows, dropped
 
@@ -52,7 +58,17 @@ def kept(rows: dict, dropped: set, ce: str) -> tuple:
 
 
 def values(rows: dict, ce: str, seeds: list, arm: str, m: str) -> np.ndarray:
-    return np.array([float(rows[f"{ce}|{s}|{arm}"][m]) for s in seeds])
+    # Counts are written once touched, so an absent optional count is 0.
+    return np.array([float(rows[f"{ce}|{s}|{arm}"].get(m, 0) if m in OPTIONAL else rows[f"{ce}|{s}|{arm}"][m]) for s in seeds])
+
+
+def floor(v, arm: str, m: str) -> float:
+    """The events an arm has to read on m: its median, or on b451 its paired excess over nc."""
+    return float(np.median(v(arm, m) - v("nc", m))) if m == "b451" else float(np.median(v(arm, m)))
+
+
+def floor_ok(m: str, x: float) -> bool:
+    return x >= (B451_MIN if m == "b451" else K_MIN)
 
 
 def room(v) -> dict:
@@ -62,15 +78,17 @@ def room(v) -> dict:
     k1, hold = {}, []
     for m in K1_READINGS:
         f08 = v("f08", m)
-        r = {"f08_median": float(np.median(f08)), "nc": cmp(v("nc", m) - f08, f08, 99.0), "f12": cmp(v("f12", m) - f08, f08, 99.0)}
-        r["holds"] = r["f08_median"] >= K_MIN and any(excludes0(r[a]) and abs(r[a]["e"]) >= K1_E for a in ("nc", "f12"))
+        r = {"f08_floor": floor(v, "f08", m), "nc": cmp(v("nc", m) - f08, f08, 99.0), "f12": cmp(v("f12", m) - f08, f08, 99.0)}
+        r["holds"] = floor_ok(m, r["f08_floor"]) and any(excludes0(r[a]) and abs(r[a]["e"]) >= K1_E for a in ("nc", "f12"))
         k1[m] = r
         if r["holds"]:
             hold.append(m)
     k1 |= {"holds": bool(hold), "readings": hold}
-    la = {m: float(np.median(v("LA", m))) for m in K1_READINGS}
-    k2 = {"LA_median": la, "holds": any(la[m] >= K_MIN for m in hold)}
-    return {"K0": k0, "K1": k1, "K2": k2, "room": bool(k0["holds"] and k1["holds"] and k2["holds"])}
+    la = {m: floor(v, "LA", m) for m in K1_READINGS}
+    k2 = {"LA_floor": la, "holds": any(floor_ok(m, la[m]) for m in hold)}
+    ok = bool(k0["holds"] and k1["holds"] and k2["holds"])
+    label = "room" if ok else "room not shown" if k0["holds"] and not k1["holds"] else "no room"
+    return {"K0": k0, "K1": k1, "K2": k2, "room": ok, "label": label}
 
 
 def line(v, mid: str, lo: str, hi: str) -> dict:
@@ -108,13 +126,14 @@ def reading(meta: dict, rows: dict, dropped: set, partial: bool = False) -> dict
         raise SystemExit(f"seeds neither complete nor dropped: {sum(map(len, inc.values()))} in {len(inc)} cells, first {next(iter(inc.items()))}")
     res = {"seed": SEED, "B": B, "high": meta["high"], "partial": partial, "cells": {}}
     by = {m: {"plus": [], "minus": []} for m in LINE}
+    counting, n_room = [], 0
     for c in cells:
         ce = c["id"]
         ok, drop, miss = K[ce]
         r = {"kept": len(ok), "dropped": drop, "incomplete": miss, "void": len(SEEDS) - len(ok) > MAX_LOST}
         res["cells"][ce] = r
         if r["void"]:
-            r["room"] = False
+            r |= {"room": False, "label": "void"}
             continue
         v = lambda a, m, ce=ce, ok=ok: values(rows, ce, ok, a, m)
         r |= room(v)
@@ -123,10 +142,15 @@ def reading(meta: dict, rows: dict, dropped: set, partial: bool = False) -> dict
             for m, x in r["line09"].items():
                 if x["qualifies"]:
                     by[m]["plus" if x["sign"] > 0 else "minus"].append(ce)
+            if r["line09"]["b451"]["sign"] == -1:
+                counting.append(ce)
+            n_room += 1
         r["AP"] = {o: {m: cmp(v("AP", m) - v(o, m), v(o, m)) for m in FOUR} for o in ("f08", "LA")}
         r["medians"] = {a: {m: float(np.median(v(a, m))) for m in READINGS} for a in ARMS}
         r["levels"] = {a: lv for a in ARMS if (lv := levels(rows, ce, ok, a)) is not None}
-    res["line09"] = {"off": any(len(x) >= 2 for d in by.values() for x in d.values()), "by_reading": by}
+    need = max(2, math.ceil(n_room / 4))
+    res["line09"] = {"cells_with_room": n_room, "open": n_room >= 2, "needed": need, "counting": counting,
+                     "off": n_room >= 2 and len(counting) >= need, "by_reading": by}
     live = {c["id"]: c for c in cells if not res["cells"][c["id"]]["void"]}
     both = lambda a, b: [s for s in K[a][0] if s in set(K[b][0])]
     res["rate"] = {}
@@ -151,25 +175,28 @@ def fmt(c: dict) -> str:
 
 def report(res: dict) -> str:
     md = ["# Plant c4, stage 1: room scan", "", f"High ramp level {res['high']} %. Effects: median paired difference over the reference's median, in %; "
-          "negative = lower than the reference. K0 at 95 %, K1 at 99 % (§7.2)." + (" Partial: incomplete seeds left out." if res["partial"] else ""), "",
-          "| Cell | kept | K0 f08 vs nc, delay | K1 readings | K2 LA medians | room |", "|---|---|---|---|---|---|"]
+          "negative = lower than the reference. K0 at 95 %, K1 at 99 % (§7.2). Floors: median on ttc3_s_hi and ttc2 (>= 20), "
+          "excess over nc on b451 (>= 5)." + (" Partial: incomplete seeds left out." if res["partial"] else ""), "",
+          "| Cell | kept | K0 f08 vs nc, delay | K1 readings | K2 LA floors | label |", "|---|---|---|---|---|---|"]
     for ce, r in res["cells"].items():
         if r["void"]:
-            md.append(f"| {ce} | {r['kept']} | void | | | no |")
+            md.append(f"| {ce} | {r['kept']} | | | | void |")
             continue
         md.append(f"| {ce} | {r['kept']} | {fmt(r['K0'])} | {', '.join(r['K1']['readings']) or 'none'} | "
-                  f"{', '.join(f'{m} {x:.0f}' for m, x in r['K2']['LA_median'].items())} | {'yes' if r['room'] else 'no'} |")
-    md += ["", "## K1 detail (99 %, reference f08)", "", "| Cell | reading | f08 median | nc vs f08 | f12 vs f08 |", "|---|---|---|---|---|"]
+                  f"{', '.join(f'{m} {x:.0f}' for m, x in r['K2']['LA_floor'].items())} | {r['label']} |")
+    md += ["", "## K1 detail (99 %, reference f08)", "", "| Cell | reading | f08 floor | nc vs f08 | f12 vs f08 |", "|---|---|---|---|---|"]
     for ce, r in res["cells"].items():
         if not r["void"]:
-            md += [f"| {ce} | {m} | {r['K1'][m]['f08_median']:.1f} | {fmt(r['K1'][m]['nc'])} | {fmt(r['K1'][m]['f12'])} |" for m in K1_READINGS]
+            md += [f"| {ce} | {m} | {r['K1'][m]['f08_floor']:.1f} | {fmt(r['K1'][m]['nc'])} | {fmt(r['K1'][m]['f12'])} |" for m in K1_READINGS]
     off = res["line09"]
-    md += ["", f"## The 0.9-s line (§7.3): {'off the line' if off['off'] else 'on the line'}", "",
+    gate = (f"{off['cells_with_room']} cells with room; gate {'open' if off['open'] else 'closed'}; b451 lower than the line "
+            f"in {len(off['counting'])} of the {off['needed']} needed: {', '.join(off['counting']) or 'none'}.")
+    md += ["", f"## The 0.9-s line (§7.3): {'off the line' if off['off'] else 'not shown off the line'}", "", gate, "",
            "| Cell | " + " | ".join(f"{m} f09" for m in LINE) + " | " + " | ".join(f"{m} f11 (report)" for m in LINE) + " |", "|---" * (1 + 2 * len(LINE)) + "|"]
     for ce, r in res["cells"].items():
         if r.get("room"):
             md.append(f"| {ce} | " + " | ".join(fmt(r["line09"][m]) for m in LINE) + " | " + " | ".join(fmt(r["line11"][m]) for m in LINE) + " |")
-    md += ["", f"Qualifying cells by reading and sign: {off['by_reading']}", "", "## Report only (95 %)", "", "### Return rate 0.05 against 0.2, 15/15 (V663 found 54-76 %)", ""]
+    md += ["", f"Qualifying cells by reading and sign (printed, decides nothing): {off['by_reading']}", "", "## Report only (95 %)", "", "### Return rate 0.05 against 0.2, 15/15 (V663 found 54-76 %)", ""]
     for road, arms in res["rate"].items():
         md += [f"{road}:", "", "| Arm | " + " | ".join(arms["nc"]) + " |", "|---" * (1 + len(arms["nc"])) + "|"]
         md += [f"| {a} | " + " | ".join(fmt(c) for c in ms.values()) + " |" for a, ms in arms.items()] + [""]
@@ -194,7 +221,7 @@ def main(out: Path, partial: bool) -> int:
     (out / "reading.json").write_text(json.dumps(res, indent=1))
     (out / "reading.md").write_text(report(res))
     print(f"cells with room: {[c for c, r in res['cells'].items() if r['room']]}; void: {[c for c, r in res['cells'].items() if r['void']]}; "
-          f"0.9-s line {'off' if res['line09']['off'] else 'on'}", flush=True)
+          f"0.9-s line {'off' if res['line09']['off'] else 'not shown off'}", flush=True)
     return 0
 
 
