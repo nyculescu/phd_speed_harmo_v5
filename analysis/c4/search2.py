@@ -327,7 +327,8 @@ def final(out: Path, w: int, res: dict) -> dict:
 def expected(t_rows: Path) -> dict:
     """B7: on T's rows, the bootstrap SE of one stored family member's loss against f08 at K's size (five scenarios per cell drawn
     from T's forty); the expected scale of (ii)'s noise for a single point. Rows named as s2.py writes them."""
-    rows = {r["name"]: r for r in map(json.loads, t_rows.read_text().splitlines()) if r["name"].split("|")[0] in {c["id"] for c in s2.TUNE}}
+    rows = {r["name"]: {k: r.get(k, 0) if k == "ttc3" else r[k] for k in KEYS} for r in map(json.loads, t_rows.read_text().splitlines())
+            if r["name"].split("|")[0] in {c["id"] for c in s2.TUNE}}     # absent counts read as 0, as in slim()
     rng = np.random.default_rng(BOOT_SEED)
     out = {}
     for m in FAMILY:

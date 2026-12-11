@@ -201,3 +201,19 @@ def test_final_on_k2(S, fake, tmp_path, monkeypatch):
     named = S.k2_candidates(r["es"], r["checks"])
     assert len(rows) == 160 * (len(named) + 1) and p["o2"] in named and len(p["params"]) == 5
     assert json.loads((out / "pick.json").read_text())["o2"] == p["o2"]
+
+
+def test_expected_reads_absent_counts_as_zero(S, tmp_path):
+    rng = np.random.default_rng(3)
+    rows = []
+    for c in S.s2.TUNE:
+        for s in S.s2.SEEDS_T:
+            for m in (*S.FAMILY, "p333"):
+                r = {"name": f"{c['id']}|{s}|{m}", "all_delay": 100 + rng.random(), "b451": float(rng.integers(5, 20))}
+                if rng.random() > 0.2:
+                    r["ttc3"] = float(rng.integers(1, 30))
+                rows.append(r)
+    sparse, full = tmp_path / "sparse.jsonl", tmp_path / "full.jsonl"
+    sparse.write_text("\n".join(map(json.dumps, rows)))
+    full.write_text("\n".join(json.dumps({"ttc3": 0.0, **r}) for r in rows))
+    assert S.expected(sparse) == S.expected(full)
