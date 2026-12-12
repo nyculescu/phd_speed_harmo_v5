@@ -6,7 +6,8 @@ with §4.2's rule (read_g1.pooled and read_g1.lines) with INNER resamples, fewer
   T against the deciding opponent where that statistic is lowest; pass rate against every deciding opponent.
 - P-T control: five learners spread in ttc3 and delay as M5c0-c4 in baseline v6's nominal rows, then scaled the same way; pass
   rate (P-T's power), read with the two-level bootstrap.
-usage: calib_g1.py OUT SETUP_JSON WORKERS     (SETUP_JSON: t_rows files, deciding, pr_pick, lost on T)"""
+usage: calib_g1.py OUT SETUP_JSON WORKERS     (SETUP_JSON: t_rows files, deciding, pr_pick, lost on T)
+       calib_g1.py setup OUT_JSON G_SETUP_JSON T_OUT PR_OUT S2_MAIN_OUT S2_PICKS_OUT     writes SETUP_JSON from the stored outputs"""
 import json
 import multiprocessing as mp
 import sys
@@ -104,7 +105,27 @@ def calibrate(rows: dict, seeds: list, deciding: list, pr_pick: str, sp: dict, w
     return out
 
 
+def make_setup(g: dict, t_out: Path, pr_out: Path, main_out: Path, picks_out: Path) -> dict:
+    """The setup file from the stored outputs. §3's candidates are split by the equal-delay rule on T (G1h); O1-L's pick and O2
+    carry the name of their rows on T, on the clock g1.py setup gave them (g), and on_g gives each its arm on G."""
+    import read2
+    on_g = {"O1L~clock" if g["o1l_clock"] else g["o1l"]: "O1L", "O2~clock" if g["o2_clock"] else "O2": "O2"}
+    files = [main_out / "s2.jsonl", picks_out / "picks.jsonl", pr_out / "pr.jsonl", t_out / "t.jsonl"]
+    drops = [main_out / "drops.json", picks_out / "drops_picks.json", pr_out / "drops_pr.json", t_out / "drops_t.json"]
+    lost = sorted(n for f in drops for n in json.loads(f.read_text()).get("lost", []) if n.split("|")[1].isdigit())     # block R is not on T
+    rows = {r["name"]: r for f in files[:2] for r in map(json.loads, f.read_text().splitlines())}
+    cand = [a for a in rg.s2.O1 if a not in ("na", "nc", read2.REF)] + list(on_g)
+    ed = read2.equal_delay(rows, {f"{c}|{s}" for s in rg.dropped(lost) for c in rg.CELLS8}, cand)     # a lost scenario leaves every cell
+    return {"t_rows": [str(f) for f in files], "lost": lost, "pr_pick": g["pr_pick"], "deciding": [read2.REF] + [a for a in cand if a not in ed["worse"]],
+            "slower": ed["worse"], "on_g": on_g, "kept": ed["kept"], "equal_delay": ed["effects"]}
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "setup":
+        st = make_setup(json.loads(Path(sys.argv[3]).read_text()), *map(Path, sys.argv[4:8]))
+        Path(sys.argv[2]).write_text(json.dumps(st, indent=1))
+        print(f"deciding {len(st['deciding'])}: {st['deciding']}; slower {len(st['slower'])}: {st['slower']}; lost {len(st['lost'])}", flush=True)
+        sys.exit(0)
     out, setup, w = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text()), int(sys.argv[3])
     rows = {r["name"]: r for f in setup["t_rows"] for r in map(json.loads, Path(f).read_text().splitlines())}
     gone = rg.dropped(setup["lost"])

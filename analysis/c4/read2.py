@@ -78,16 +78,16 @@ def pooled(ds: list, rs: list) -> float | None:
     return None if any(x is None for x in vals) else float(np.mean(vals))
 
 
-def equal_delay(rows: dict, dropped: set) -> dict:
+def equal_delay(rows: dict, dropped: set, arms=s2.O1) -> dict:
     """v5b6_g1.md §3 (G1h): the same rule on the pooled delay, the mean over the eight cells of the per-cell %; the cells share
-    T's scenarios, so one resample draws the same scenarios in every cell."""
+    T's scenarios, so one resample draws the same scenarios in every cell. G1 reads its candidates outside O1 with their own arms."""
     cells = [c["id"] for c in s2.TUNE]
     ks = sorted(set.intersection(*(set(kept(rows, dropped, c)) for c in cells)))
     rs = [series(rows, c, ks, REF, "all_delay") for c in cells]
     ix = idx(len(ks))
     ev, od = np.array([s % 2 == 0 for s in ks]), np.array([s % 2 == 1 for s in ks])
     eff = {}
-    for a in s2.O1:
+    for a in arms:
         if a == REF:
             continue
         ds = [series(rows, c, ks, a, "all_delay") - r for c, r in zip(cells, rs)]

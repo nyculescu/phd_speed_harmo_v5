@@ -59,3 +59,28 @@ def test_null_rarely_passes_and_the_planted_controls_pass(cg):
     assert res["null_pass"] <= 0.1 and res["null_void"] <= 0.1
     assert res["pr_control"] >= 0.8
     assert 0.0 <= res["pt_power"] <= 1.0 and set(res["ok"]) == {"null", "void", "pr_control"}
+
+
+def test_the_setup_splits_the_candidates_by_the_equal_delay_rule(cg, tmp_path):
+    """Planted on T: lr400_16_1 and O2 are 3 % slower than f08 in every run, 3ex2 0.5 % slower, every other arm equal. A run of T's
+    is lost, and one of block R's, which is not on T."""
+    import json
+    s2, slow = cg.rg.s2, {"lr400_16_1": 3.0, "3ex2": 0.5, "O2": 3.0}
+
+    def lines(arms) -> str:
+        return "".join(json.dumps({"name": f"{c}|{s}|{a}", "all_delay": (200.0 + s % 17) * (1.0 + slow.get(a, 0.0) / 100.0)}) + "\n"
+                       for c in cg.rg.CELLS8 for s in s2.SEEDS_T for a in arms)
+    for d, f, txt, dr, lost in (("main", "s2.jsonl", lines(s2.O1), "drops.json", [f"R|{cg.rg.CELLS8[0]}|0.25|4500|7528950"]),
+                                ("picks", "picks.jsonl", lines(("O1L~clock", "O2")), "drops_picks.json", []),
+                                ("pr", "pr.jsonl", "", "drops_pr.json", []), ("t", "t.jsonl", "", "drops_t.json", [f"{cg.rg.CELLS8[2]}|7528103|V0c0"])):
+        (tmp_path / d).mkdir()
+        (tmp_path / d / f).write_text(txt)
+        (tmp_path / d / dr).write_text(json.dumps({"failed_once": [], "lost": lost}))
+    g = {"pr_pick": "PR_l0_b3_c3", "o1l": "L400_16_1", "o1l_clock": True, "o2_clock": False}
+    st = cg.make_setup(g, tmp_path / "t", tmp_path / "pr", tmp_path / "main", tmp_path / "picks")
+    assert st["slower"] == ["O2", "lr400_16_1"] and st["on_g"] == {"O1L~clock": "O1L", "O2": "O2"} and st["pr_pick"] == "PR_l0_b3_c3"
+    assert st["deciding"][0] == "p333" and len(st["deciding"]) == 29 - 2 and {"3ex2", "O1L~clock"} <= set(st["deciding"])
+    assert not {"nc", "na", "O2", "lr400_16_1"} & set(st["deciding"])
+    assert st["lost"] == [f"{cg.rg.CELLS8[2]}|7528103|V0c0"] and 7_528_103 not in st["kept"] and len(st["kept"]) == 39
+    assert st["equal_delay"]["3ex2"]["e"] == pytest.approx(0.5) and st["equal_delay"]["O2"]["lo"] > 0
+    assert st["t_rows"] == [str(tmp_path / d / f) for d, f in (("main", "s2.jsonl"), ("picks", "picks.jsonl"), ("pr", "pr.jsonl"), ("t", "t.jsonl"))]
