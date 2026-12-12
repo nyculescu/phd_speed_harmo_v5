@@ -1,4 +1,4 @@
-"""G-B4 (v5b6_g1.md §4.4): the calibration of G1's rule on T's rows, before G is read. G's 160 scenarios are emulated by drawing
+"""G-B4 (v5b6_g1.md §4.4): the calibration of G1's rule on T's rows, before G is read. G's 320 scenarios are emulated by drawing
 T's 40 with replacement, OUTER times from default_rng(CAL_SEED) (scenario indices, then the null's label swaps); each draw is read
 with §4.2's rule (read_g1.pooled and read_g1.lines) with INNER resamples, fewer than G's 10,000 to keep the cost down.
 - null: LP-F (V0c0) against LP-R (M5c0), labels swapped per scenario; pass rate and §4.3's void rate (ttc3 upper end below 0).
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "analysis" / "g1")]
 import read_g1 as rg     # noqa: E402
 
-CAL_SEED, OUTER, INNER, N_G = 20261212, 1000, 2000, 160
+CAL_SEED, OUTER, INNER, N_G = 20261212, 1000, 2000, 320     # 160 failed P-R's control (V906)
 KEYS = ("all_delay", "ttc3", "b451")
 TARGET = {"ttc3": 10.0, "b451": 0.0, "all_delay": -0.5}
 BV6 = Path("/home/catalin/work/phd/v5b1_runs/baseline_v6/eval_all")
@@ -27,11 +27,15 @@ LPF, LPR0 = "V0c0", "M5c0"
 
 
 def spread(rows: list) -> dict:
-    """Per learner of M5 and per reading, its median over baseline v6's nominal scenarios over the mean of the five."""
+    """Per learner of M5 and per reading, 1 + its median paired difference from the five's mean over that mean's median, on baseline
+    v6's nominal scenarios. The learners' own medians differ by about their standard error, so their ratio would be mostly noise."""
+    by = {r["name"]: r for r in rows if r["name"].startswith("nominal|")}
+    scen = sorted(s for s in {n.rsplit("|", 1)[0] for n in by} if all(f"{s}|M5c{i}" in by for i in range(5)))
     out = {}
     for k in ("ttc3", "all_delay"):
-        med = [float(np.median([rg.val(r, k) for r in rows if r["name"].startswith("nominal|") and r["name"].endswith(f"|M5c{i}")])) for i in range(5)]
-        out[k] = [m / float(np.mean(med)) for m in med]
+        X = np.array([[rg.val(by[f"{s}|M5c{i}"], k) for s in scen] for i in range(5)])
+        m = X.mean(axis=0)
+        out[k] = [float(x) for x in 1.0 + np.median(X - m, axis=1) / np.median(m)]
     return out
 
 

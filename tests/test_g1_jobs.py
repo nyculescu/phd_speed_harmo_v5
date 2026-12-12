@@ -25,8 +25,10 @@ def test_counts_and_names(g1):
     a = g1.arms(**KW)
     assert len(a) == 5 + 1 + 5 + 28 + 2 == 41 and "na" not in a and "nc" in a and "p333" in a and "MPC-F2" in a
     js = g1.g_jobs("rd", **KW)
-    assert len(js) == 41 * 10 * 160 == 65_600 and len({j[0] for j in js}) == len(js)
-    assert len(g1.t_jobs("rd")) == 640 and sum(map(g1.first_seed, js)) == 41 * 10
+    assert len(js) == 41 * 10 * 320 == 131_200 and len({j[0] for j in js}) == len(js)
+    assert len(g1.t_jobs("rd")) == 640 and sum(map(g1.first_seed, js)) == 2 * 41 * 10
+    halves = [{j[0] for j in g1.g_jobs("rd", b, **KW)} for b in g1.BLOCKS_G]
+    assert [len(h) for h in halves] == [65_600] * 2 and halves[0] | halves[1] == {j[0] for j in js}
 
 
 def test_configs_equal_the_stored_ones(g1):
@@ -75,7 +77,7 @@ def test_a_loss_in_the_first_batch_stops_the_job(g1, monkeypatch, tmp_path):
 
 
 def test_g_needs_its_policy_files_and_runs_its_setup(g1, monkeypatch, tmp_path):
-    calls = recorder(g1, monkeypatch, [[], []])
+    calls = recorder(g1, monkeypatch, [[]] * 4)
     pt = tmp_path / "pt"
     pt.mkdir()
     st = tmp_path / "setup.json"
@@ -88,9 +90,10 @@ def test_g_needs_its_policy_files_and_runs_its_setup(g1, monkeypatch, tmp_path):
     assert g1.main(["g", str(tmp_path / "g"), str(st), "5"]) == 1 and not calls
     monkeypatch.setattr(g1, "lpr_pinned", lambda: [])
     assert g1.main(["g", str(tmp_path / "g"), str(st), "5"]) == 0
-    assert [(c["n"], c["first"], c["f"], c["state"]) for c in calls] == [(410, True, "g.jsonl", "runs_g.json"), (65_600, False, "g.jsonl", "runs_g.json")]
+    assert [(c["n"], c["first"], c["f"], c["state"]) for c in calls] == [(820, True, "g.jsonl", "runs_g.json"), (131_200, False, "g.jsonl", "runs_g.json")]
     assert json.loads((tmp_path / "g" / "setup_g.json").read_text())["pt_dir"] == str(pt)
     assert json.loads((tmp_path / "g" / "drops_g.json").read_text()) == {"failed_once": [], "lost": [], "dropped_scenarios": []}
+    assert g1.main(["g", str(tmp_path / "g1"), str(st), "5", "1"]) == 0 and [c["n"] for c in calls[2:]] == [410, 65_600]
 
 
 def test_setup_gives_each_opponent_its_better_clock_on_t(g1, tmp_path):

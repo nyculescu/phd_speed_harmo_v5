@@ -6,7 +6,8 @@ median is over every (probe learner, opponent learner, scenario) triple of the s
 Bootstrap: B resamples from default_rng(SEED): first the scenario indices (B, n), then the probe's learner indices (B, L), then the
 opponent's (B, M), drawn for every comparison, even with one learner; denominators are not resampled; the interval is the
 2.5 % / 2 two-sided percentile interval (97.5 %).
-usage: read_g1.py OUT ROWS_JSONL SETUP_JSON     (SETUP_JSON: deciding, slower, lost, tb dirs)"""
+usage: read_g1.py OUT SETUP_JSON     (SETUP_JSON: g_rows files, deciding, slower, lost, tb dirs)
+       read_g1.py setup OUT_JSON CALIB_SETUP_JSON PT_DIR G_OUT...     writes SETUP_JSON; one G_OUT per machine"""
 import json
 import sys
 from pathlib import Path
@@ -18,8 +19,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "analysis" / "c4")]
 import s2     # noqa: E402
 
 SEED, B, LEVEL = 20261211, 10_000, 97.5
-SEEDS_G = range(7_529_000, 7_529_160)
-MAX_LOST = 16
+SEEDS_G = [*range(7_529_000, 7_529_160), *range(7_538_000, 7_538_160)]     # §7, V907
+MAX_LOST = 32
 CELLS8 = [c["id"] for c in s2.TUNE]
 CELLS10 = [c["id"] for c in s2.ROOM] + [s2.R445["id"]]
 PT = [f"PTc{i}" for i in range(5)]
@@ -109,7 +110,7 @@ def arms_of(name: str) -> list:
 
 
 def reading(rows: dict, deciding: list, slower: list, lost: list) -> dict:
-    gone = dropped(lost) & set(SEEDS_G)     # only G's scenarios count toward the 16
+    gone = dropped(lost) & set(SEEDS_G)     # only G's scenarios count toward MAX_LOST
     seeds = [s for s in SEEDS_G if s not in gone]
     out = {"lost_scenarios": sorted(gone), "kept": len(seeds), "void_by_losses": len(gone) > MAX_LOST, "probes": {}}
     for p in ("P-T", "P-R"):
@@ -152,7 +153,7 @@ def collapse_ok(r: list) -> bool:
 def outcome(res: dict, valid: bool) -> str:
     """§1 and §5: a P-R pass counts whatever P-T's validity; else an invalid teacher voids G1."""
     if res["void_by_losses"]:
-        return "void: more than 16 of G's scenarios lost"
+        return f"void: more than {MAX_LOST} of G's scenarios lost"
     pt, pr = res["probes"]["P-T"], res["probes"]["P-R"]
     if pr["pass"]:
         return "pass: P-R (the edge is reachable by a timed rule)"
@@ -178,10 +179,21 @@ def validity_logs(tb: list) -> dict:
     return {"faults": faults, "collapse": ok2}
 
 
+def make_setup(cal: dict, pt_dir: Path, g_outs: list) -> dict:
+    """The setup file: the calibration's deciding and slower lists, fixed on T before G ran, under the names the arms have on G."""
+    lost = sorted(n for d in g_outs for n in json.loads((d / "drops_g.json").read_text())["lost"])
+    return {"g_rows": [str(d / "g.jsonl") for d in g_outs], "lost": lost, "tb": [str(pt_dir / "tb" / f"C{i}") for i in range(5)],
+            **{k: [cal["on_g"].get(a, a) for a in cal[k]] for k in ("deciding", "slower")}}
+
+
 if __name__ == "__main__":
-    out, rows_f, setup_f = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-    rows = {r["name"]: r for r in map(json.loads, rows_f.read_text().splitlines())}
-    st = json.loads(setup_f.read_text())
+    if sys.argv[1] == "setup":
+        st = make_setup(json.loads(Path(sys.argv[3]).read_text()), Path(sys.argv[4]), [Path(d) for d in sys.argv[5:]])
+        Path(sys.argv[2]).write_text(json.dumps(st, indent=1))
+        print(f"deciding {len(st['deciding'])}, slower {len(st['slower'])}, lost {len(st['lost'])}, files {len(st['g_rows'])}", flush=True)
+        sys.exit(0)
+    out, st = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
+    rows = {r["name"]: r for f in st["g_rows"] for r in map(json.loads, Path(f).read_text().splitlines())}
     res = reading(rows, st["deciding"], st["slower"], st["lost"])
     res["validity"] = validity_logs(st["tb"])
     valid = not res["validity"]["faults"] and sum(res["validity"]["collapse"]) >= 3 and not res["validity_3"]["clearly_worse"]

@@ -1,5 +1,6 @@
 """G-B4 (v5b6_g1.md §4.2-§4.3, §5), offline: the G1 reader on planted rows."""
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -75,9 +76,10 @@ def test_nothing_better_stops_and_losses_void(rg):
     rows = planted(rg, {})
     res = rg.reading(rows, OPP, [], [])
     assert rg.outcome(res, valid=True) == "stop: no room on this actuator"
-    lost = [f"{rg.CELLS10[0]}|{s}|LA" for s in list(rg.SEEDS_G)[:17]]
+    lost = [f"{rg.CELLS10[0]}|{s}|LA" for s in rg.SEEDS_G[140:173]]
+    assert not rg.reading(rows, OPP, [], lost[:32])["void_by_losses"]
     res = rg.reading(rows, OPP, [], lost)
-    assert res["kept"] == 143 and res["void_by_losses"] and rg.outcome(res, True).startswith("void")
+    assert res["kept"] == 287 and res["void_by_losses"] and rg.outcome(res, True).startswith("void")
 
 
 def test_validity_rule_3_calls_a_clearly_worse_teacher(rg):
@@ -97,7 +99,7 @@ def test_the_second_reader_agrees_within_1e_9(rg):
     b = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(b)
     cases = [({"PR": {"ttc3": 0.15}}, []), ({f"PTc{i}": {"ttc3": 0.15, "all_delay": -0.02} for i in range(5)}, []),
-             ({}, [f"{rg.CELLS10[0]}|{s}|LA" for s in list(rg.SEEDS_G)[:17]]), ({"PR": {"ttc3": 0.06, "b451": -0.03}}, [f"{rg.CELLS8[2]}|7529005|PR"])]
+             ({}, [f"{rg.CELLS10[0]}|{s}|LA" for s in rg.SEEDS_G[140:173]]), ({"PR": {"ttc3": 0.06, "b451": -0.03}}, [f"{rg.CELLS8[2]}|7529005|PR"])]
     for eff, lost in cases:
         rows = planted(rg, eff)
         a = rg.reading(rows, ["p333", "3E-L"], ["LA"], lost)
@@ -117,3 +119,25 @@ def test_the_second_reader_agrees_within_1e_9(rg):
         assert a["validity_3"]["clearly_worse"] == c["validity_3"]["clearly_worse"]
         for valid in (True, False):
             assert rg.outcome(a, valid) == b.outcome_b(c, valid)
+
+
+def test_both_readers_and_the_jobs_use_the_same_scenarios(rg):
+    mods = {}
+    keep = list(sys.path)
+    for n in ("read_g1_b", "g1"):
+        spec = importlib.util.spec_from_file_location(f"seeds_{n}", ROOT / "analysis" / "g1" / f"{n}.py")
+        mods[n] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mods[n])
+    sys.path[:] = keep
+    assert list(rg.SEEDS_G) == mods["read_g1_b"].SEEDS == list(mods["g1"].SEEDS_G) and len(set(rg.SEEDS_G)) == 320
+    assert rg.MAX_LOST == mods["read_g1_b"].MAX_LOST == 32
+
+
+def test_the_setup_names_the_opponents_as_on_g(rg, tmp_path):
+    for d, lost in (("a", ["R295-10-10-t05|7529005|O2"]), ("b", [])):
+        (tmp_path / d).mkdir()
+        (tmp_path / d / "drops_g.json").write_text(json.dumps({"failed_once": [], "lost": lost, "dropped_scenarios": []}))
+    cal = {"deciding": ["p333", "L1000_19_2", "O2"], "slower": ["3e"], "on_g": {"L1000_19_2": "O1L", "O2": "O2"}}
+    st = rg.make_setup(cal, tmp_path / "pt", [tmp_path / "a", tmp_path / "b"])
+    assert st["deciding"] == ["p333", "O1L", "O2"] and st["slower"] == ["3e"] and st["lost"] == ["R295-10-10-t05|7529005|O2"]
+    assert st["g_rows"] == [str(tmp_path / d / "g.jsonl") for d in ("a", "b")] and len(st["tb"]) == 5

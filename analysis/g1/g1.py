@@ -1,7 +1,8 @@
 """G1's runs (v5b6_g1.md §4.1): on G, P-T's 5 learners, P-R's pick, LP-R's 5 learners, the candidates of §3 (O1's 28 stored arms, nc
 among them, O1-L's pick and O2 on the clock §2.2's rule chose on T) in the 9 R295 cells with room and R445-20-10; on T, LP-F and
 LP-R (M5c0) in the eight rate-0.05 cells for §4.4. Rows are named cell|seed|arm. t and g run only on a rental (V483).
-usage: g1.py setup OUT_JSON PT_DIR PR_OUT S2_MAIN_OUT S2_PICKS_OUT | g1.py t OUT WORKERS | g1.py g OUT SETUP_JSON WORKERS"""
+usage: g1.py setup OUT_JSON PT_DIR PR_OUT S2_MAIN_OUT S2_PICKS_OUT | g1.py t OUT WORKERS | g1.py g OUT SETUP_JSON WORKERS [BLOCK]
+BLOCK 0 or 1 runs one of G's two seed blocks, so that two machines share G; without it both run."""
 import copy
 import json
 import sys
@@ -13,7 +14,8 @@ import pr     # noqa: E402
 import s01     # noqa: E402
 import s2     # noqa: E402
 
-SEEDS_G = range(7_529_000, 7_529_160)     # §7, approved V877
+BLOCKS_G = (range(7_529_000, 7_529_160), range(7_538_000, 7_538_160))     # §7: V877, and the growth block (V879, V907)
+SEEDS_G = [*BLOCKS_G[0], *BLOCKS_G[1]]
 CELLS = [*s2.ROOM, s2.R445]
 ARGS = ("pt_dir", "pr_pick", "o1l", "o1l_clock", "o2_zones", "o2_clock")     # arms()'s arguments, as the setup file holds them
 
@@ -46,9 +48,9 @@ def arms(pt_dir: str, pr_pick: str, o1l: str, o1l_clock: bool, o2_zones: list, o
     return out
 
 
-def g_jobs(rd: str, **kw) -> list:
+def g_jobs(rd: str, seeds=SEEDS_G, **kw) -> list:
     a = arms(**kw)
-    return [s2.job(f"{ce['id']}|{s}|{n}", f(ce, x), x["start"], s, rd) for ce in CELLS for s in SEEDS_G for x in [s01.scenario(s)] for n, f in a.items()]
+    return [s2.job(f"{ce['id']}|{s}|{n}", f(ce, x), x["start"], s, rd) for ce in CELLS for s in seeds for x in [s01.scenario(s)] for n, f in a.items()]
 
 
 def t_jobs(rd: str) -> list:
@@ -58,8 +60,8 @@ def t_jobs(rd: str) -> list:
 
 
 def first_seed(j: tuple) -> bool:
-    """§4.1: seed 7,529,000 in every cell and arm first (and T's first seed for the T job); any loss stops the job."""
-    return j[3] in (SEEDS_G[0], s2.SEEDS_T[0])
+    """§4.1: the first seed of each of G's blocks in every cell and arm first (and T's for the T job); any loss stops the job."""
+    return j[3] in (BLOCKS_G[0][0], BLOCKS_G[1][0], s2.SEEDS_T[0])
 
 
 def clock(rows: dict, dropped: set, plain: str, timed: str) -> dict:
@@ -123,7 +125,8 @@ def main(argv: list) -> int:
     if mode == "t":
         return run(out, int(argv[2]), t_jobs(str(out / "rd")), "t")
     (out / "setup_g.json").write_text(json.dumps(st, indent=1))     # what this folder's rows were run with
-    return run(out, int(argv[3]), g_jobs(str(out / "rd"), **kw), "g")
+    seeds = BLOCKS_G[int(argv[4])] if len(argv) > 4 else SEEDS_G
+    return run(out, int(argv[3]), g_jobs(str(out / "rd"), seeds, **kw), "g")
 
 
 if __name__ == "__main__":

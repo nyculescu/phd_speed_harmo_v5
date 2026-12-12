@@ -42,14 +42,12 @@ def test_factors_put_the_lowest_statistic_on_its_target(cg):
         assert got == pytest.approx(t, abs=1e-6)
 
 
-def test_spread_is_each_learners_median_over_the_mean():
-    spec = importlib.util.spec_from_file_location("calib_g1b", ROOT / "analysis" / "g1" / "calib_g1.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    rows = [{"name": f"nominal|{s}|M5c{i}", "ttc3": 10.0 * (i + 1), "all_delay": 100.0} for i in range(5) for s in range(3)]
-    rows += [{"name": f"surge|1|M5c0", "ttc3": 1e6, "all_delay": 1e6}]
-    sp = m.spread(rows)
-    assert sp["ttc3"] == pytest.approx([1 / 3, 2 / 3, 1.0, 4 / 3, 5 / 3]) and sp["all_delay"] == pytest.approx([1.0] * 5)
+def test_spread_is_each_learners_paired_difference_from_the_five(cg):
+    """Scenario s adds 100 s to every learner: the five's mean is 30 + 100 s, its median 130."""
+    rows = [{"name": f"nominal|{s}|M5c{i}", "ttc3": 10.0 * (i + 1) + 100.0 * s, "all_delay": 100.0 + s} for i in range(5) for s in range(3)]
+    rows += [{"name": "surge|1|M5c0", "ttc3": 1e6, "all_delay": 1e6}, {"name": "nominal|9|M5c0", "ttc3": 1e6, "all_delay": 1e6}]
+    sp = cg.spread(rows)
+    assert sp["ttc3"] == pytest.approx([1 + d / 130 for d in (-20, -10, 0, 10, 20)]) and sp["all_delay"] == pytest.approx([1.0] * 5)
 
 
 def test_null_rarely_passes_and_the_planted_controls_pass(cg):

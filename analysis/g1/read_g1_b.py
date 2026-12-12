@@ -11,8 +11,8 @@ CELLS = [
     "R295-20-20-t05",
     "R295-15-15-t05",
 ]
-SEEDS = list(range(7529000, 7529160))
-MAX_LOST = 16
+SEEDS = list(range(7529000, 7529160)) + list(range(7538000, 7538160))
+MAX_LOST = 32
 RESAMPLE_SEED = 20261211
 PERCENTILES = [1.25, 98.75]
 KEYS = ["all_delay", "ttc3", "b451"]
@@ -130,7 +130,7 @@ def reading_b(rows, deciding, slower, lost, B=10000):
 
 def outcome_b(res, valid):
     if res["void_by_losses"]:
-        return "void: more than 16 of G's scenarios lost"
+        return "void: more than %d of G's scenarios lost" % MAX_LOST
     if res["probes"]["P-R"]["pass"]:
         return "pass: P-R (the edge is reachable by a timed rule)"
     if not valid:
