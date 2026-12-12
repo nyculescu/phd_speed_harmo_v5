@@ -10,9 +10,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-for p in (ROOT / "analysis" / "t1107", ROOT / "analysis" / "t1116", ROOT, HERE):     # t1116 ahead of t1107, so `study` is T1116's
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+for p in map(str, (ROOT / "analysis" / "t1107", ROOT / "analysis" / "t1116", ROOT, HERE)):     # t1116 ahead of t1107, so `study` is T1116's
+    if p in sys.path:     # a spawned worker inherits the path, in an order the main module may have changed
+        sys.path.remove(p)
+    sys.path.insert(0, p)
 
 import study as s16     # noqa: E402
 

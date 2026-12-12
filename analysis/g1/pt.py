@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "analysis" / "c4"), str(ROOT / "analysis" / "t1107"), str(ROOT / "analysis" / "g1")]
+sys.path[:0] = [str(ROOT), str(ROOT / "analysis" / "c4"), str(ROOT / "analysis" / "g1")]     # s01 adds t1107 behind t1116
 import importlib.util     # noqa: E402
 
 import s01     # noqa: E402
@@ -200,7 +200,6 @@ def smoke(out: Path, tables: dict, w: int) -> int:
     v["env_pass"] = bool(cells == list(range(len(CELLS))) and v["cell_shares_ok"] and v["shares_in_range"] and not v["ref_bad"] and not v["sum_bad"]
                          and v["q_err"] == 0.0 and all(terms.values()) and len(dts) > 1 and dts[0] >= clock["min_s"] - 1e-9
                          and dts[-1] <= clock["max_s"] + s01.CLOCK_STEP + 1e-9 and v["constant_level_equal"])
-    sys.path.insert(0, str(ROOT / "analysis" / "t1107"))
     import tbcheck
     train(out / "train", 0, tables, SMOKE_UPDATES, {"seeds": SMOKE_SEEDS})
     S = tbcheck.read(out / "train" / "tb" / "C0")
