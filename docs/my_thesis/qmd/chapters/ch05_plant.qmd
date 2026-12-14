@@ -1,0 +1,626 @@
+# The plant and its documentation for a stated use {#sec-plant}
+
+::: {.callout-note appearance="simple"}
+## In brief {.unnumbered}
+
+- The plant is a simulated, synthetic freeway of 6.8 km with three lanes and two on-ramps, whose acceleration lanes are 295 m long and end without a taper. No real site was modelled, and no parameter was fitted to one.
+- A controller can request one of four time gaps (1.6, 1.2, 1.0 or 0.8 s) for each automated car. The request binds only behind another automated car, the car's level moves one step at most every 10 s, and a longer gap is approached at 0.2 s per second.
+- The plant is documented for a stated use in a draft record of 28 requirements: 13 met, 10 partly met, 3 stated as limits and 2 left to future work. The checks of its mechanics are largely done; its comparison with real traffic is not.
+- Human drivers in the plant accepted longer gaps when merging than drivers at two real sites, and vehicles stand at the ends of the acceleration lanes, which no field data supports. The earlier learned policy's advantage, found in this plant, with 295-m acceleration lanes ending without a taper, sat mostly where that standing occurs.
+- The final benchmark uses the plant beyond its stated use, and every result carries the plant's numbered limits.
+:::
+
+<!-- source (in brief): as in the sections below: docs/local/research/baseline_v2/r2m3_spec.json and docs/local/testing/plant_vv_record_v0.md PR-01 (geometry); code at tag baseline-v6 v5b2/freeway/environments.py:39, :738-763, :834-857 and docs/local/research/baseline_v3/plant_c3.json (levels, hold, binding, rise); docs/local/research/plant_record_review_2026-11-20/tally_requirements.txt (tally); docs/local/research/results/merge_vv/reading.md §3, §4 (merging, standing, location of the earlier advantage) -->
+
+## Introduction {#sec-plant-intro}
+
+Every result in Chapters [-@sec-drl-vs-rules] to [-@sec-disturbed] is a statement about one simulated freeway. This chapter describes that freeway as an engineered system: what it is for, how it is built, what was checked, what was compared with field knowledge, and which limits every result carries. It is the *plant*: the system the controllers act on.
+
+The chapter answers the research question on the plant: what must a microsimulation plant satisfy before it can support conclusions about controllers that command single automated cars, and does this plant satisfy it? The answer is a record, not a verdict. The record states one use, lists 28 requirements against that use, names the evidence for each, and turns every unmet requirement into a numbered limit. It is printed in full in @sec-app-plant-record; this chapter gives the system, its formal core and a summary of the record. Of the 28 requirements, 13 are met, 10 are partly met, none is an open gap, 3 are stated limits and 2 are declared future work. The record is a draft: a separate automated review has been applied to it, a review by a person outside the project has not.
+
+<!-- source: docs/local/testing/plant_vv_record_v0.md (status line; tally of 2026-11-16: 8 met, 14 partial, 4 gap, 2 limit); rows changed by the author's decisions of 2026-11-20 (docs/local/writing/brief.md, V704 items 8, 10 and 14) and by applying the review docs/local/writing/plant_record_review.md (@sec-app-plant-requirements); recounted from @tbl-plant-requirements by docs/local/research/plant_record_review_2026-11-20/tally_requirements.py (tally_requirements.txt) -->
+
+Three points must be clear from the start.
+
+- The network is synthetic. No site was modelled and no parameter was fitted to a site.
+- The plant is *documented for a stated use*, in a draft record whose evidence covers the final benchmark fully for 16 of its 28 requirements; much of the rest was produced for earlier configurations. The chapter makes no validation claim for it.
+- The final benchmark of @sec-drl-vs-rules uses the plant beyond the stated use, and its stress conditions go further (@sec-plant-beyond).
+
+Both papers draw on this chapter: the paper on the final benchmark cites the record briefly, and the companion paper on the plant feature behind the earlier learned policy's result uses the merge study of @sec-plant-merge.
+
+## Related work {#sec-plant-related}
+
+Chapters [-@sec-literature] and [-@sec-evidence] review the literature. This section names only the works that shaped the form of the record.
+
+**Systems engineering.** A US federal rule requires intelligent transportation projects that use highway trust funds to rest on a systems engineering analysis, a structured process for arriving at a final design that considers the total life cycle of the project [@FHWA2001Rule940]. The current federal guide on systems engineering for such projects asks for traceability in both directions, from needs through requirements to tests [@FHWA2022SEITS] [VERIFY]. Standards give the vocabulary: the form of a requirement [@ISO2018Requirements] [VERIFY], and verification and validation as two questions, conformance to requirements and fitness for the intended use [@IEEE2025VV] [VERIFY]. The record follows this pattern: a stated use, requirements, a verification method per requirement, evidence, status, and traceability to the elements of the claim.
+
+**Credibility of simulation models.** NASA's standard requires a record of a model's intended use and asks that credibility factors be reported, without prescribing a level [@NASA2024] [VERIFY]. The European regulation on automated driving systems says that a credibility assessment shall define the envelope in which a virtual tool can be used [@EC2022ADS] [VERIFY]. Two cautions from the philosophy of simulation are adopted here. Models are to be judged adequate for a purpose, which is a different and broader task than judging how accurately they represent [@Parker2020]. And the word "validity" may lead to overconfidence, a criticism that the Stanford Encyclopedia entry reports from Oreskes and co-authors [@Winsberg2026; @Oreskes1994] [VERIFY]. The chapter therefore states a use and its limits and avoids a verdict word.
+
+**Microsimulation practice.** The US federal guideline calibrates a model per travel condition against an observed day [@Wunderlich2019] [VERIFY]. This plant has no observed day, because it models no site. One study states that a traffic model used to evaluate control measures needs to reproduce the capacity drop [@Wang2023Capacity] [VERIFY]; for this plant that comparison is declared future work (@sec-plant-field).
+
+**The actuator.** A field and simulation study reports that the time-gap policy of the regulation for automated lane keeping systems gives stable but lower traffic flow [@Mattas2021] [VERIFY], which is the need a gap controller addresses. Changing the time gap of vehicles with adaptive cruise control per motorway section has been proposed as a control strategy [@Manolis2020] [VERIFY]. Experiments found fitted models of commercial adaptive cruise control string unstable [@Gunter2021] [VERIFY]; the plant's automated cars are not calibrated on such data.
+
+**Merging.** A study of merging at a freeway on-ramp, from helicopter video, concluded that gap-acceptance theories as used in current models cannot model the observed merging accurately [@Daamen2010] [VERIFY].
+
+## Need and stated use {#sec-plant-use}
+
+### The need
+
+The controlled system of this thesis is a freeway on which a share of the cars are automated and accept a command for their time gap. No road carries such traffic, so no field data of it exists (@sec-evidence). A comparison of controllers therefore needs a plant with three properties. A gap command must be able to change traffic. Every controller must meet the same traffic, vehicle for vehicle. And outcomes must be measured from the simulator's own state, never from what a controller reports.
+
+### The stated use
+
+The record states the use before it lists any requirement. In short, the plant is documented for comparing controllers that set the time gap of automated cars at four levels against rule-based controllers and no control, on paired differences in delay, served flow, close-following and braking, on a synthetic three-lane freeway with two on-ramps, with 50 % automated cars, a constant demand of 4,090 to 6,000 veh/h, in steady traffic or with the two fixed, tapered slowdowns of @sec-plant-own. One amendment admits 30 to 70 % automated cars in steady traffic at 5,300 veh/h. The use excludes absolute travel times or capacities of a real road, effects on a calibrated or field site, lateral and merge conflicts, links with latency or loss, and human adaptation to automated cars. @sec-app-plant-use gives the full text, a later reading of its slowdowns, and a disagreement between records on that reading.
+
+<!-- source: docs/local/testing/plant_vv_record_v0.md §1 (Use, Amendment, Not for); the amendment rests on docs/local/research/results/c1/checks.json and docs/local/decisions.md V521, V523 -->
+
+The stated use was written after two studies with protocols fixed before their data had already used the plant; @sec-plant-history returns to this order. The final benchmark goes beyond the stated use. This is reported as it is, and the use is not amended (@sec-plant-beyond).
+
+<!-- source: docs/my_papers/paper_1/qmd/_ported/s3_the_instrument.md (Intended use: written 2026-11-07, after confirmatory 3 and round 1); docs/local/decisions.md V459; docs/local/writing/brief.md, V704 item 7 -->
+
+## System context and architecture {#sec-plant-architecture}
+
+The plant sits between two things it does not contain. A *scenario* is a seed, a share of automated cars, a demand profile and, in some studies, a disturbance. A *controller* is any function from observations to requested gap levels: no control, a rule, the predictive rule selector (PRS) or a learned policy (Chapters [-@sec-drl-vs-rules] and [-@sec-learning-or-adaptation]). @fig-plant-architecture shows the parts and what crosses each boundary.
+
+```{mermaid}
+%%| label: fig-plant-architecture
+%%| fig-cap: "The plant and its neighbours. Arrows show what crosses each boundary. Measurement reads the simulator's state and nothing a controller produces."
+flowchart TD
+  SC["Scenario<br/>seed, share, demand, disturbance,<br/>plant configuration file"]
+  subgraph PLANT["Plant"]
+    ENV["Environment layer<br/>vehicles and demand per seed,<br/>gap-command execution,<br/>no-passing rule, slowdowns,<br/>observation builder"]
+    SIM["Traffic simulator<br/>car following, lane changing,<br/>0.1-s step"]
+    MEAS["Measurement<br/>counters at 0.1 s and 1 s,<br/>one row per run"]
+  end
+  CTRL["Controller"]
+  SC --> ENV
+  ENV -- "time gap, speed cap,<br/>section speed limit" --> SIM
+  SIM -- "positions, speeds,<br/>leaders" --> ENV
+  ENV -- "observations<br/>every 5 s" --> CTRL
+  CTRL -- "requested level<br/>per automated car" --> ENV
+  SIM -- "state of every vehicle" --> MEAS
+```
+
+The simulator is SUMO 1.27.1 [@Lopez2018] [VERIFY], run through its in-process interface, one simulation per process, with a 0.1-s step. Teleporting is switched off, so a blocked vehicle stays where it is. The environment layer is this thesis's own code. @tbl-plant-interfaces lists what crosses each interface and how often.
+
+<!-- source: code at tag baseline-v6 (/home/catalin/work/phd/wt/t1116): v5b2/freeway/reference_day.py:127-143 (simulator arguments: step length, seed, time-to-teleport -1); v5b2/freeway/environments.py (environment layer); v5b2/freeway/evaluate.py:86-146 (one interface for all controllers), :199-330 (counters); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (SUMO / libsumo 1.27.1) -->
+
+| Interface | Content | Rate |
+|---|---|---|
+| Scenario to environment | seed; share of automated cars; demand profile; disturbance; plant configuration file | once per run |
+| Environment to controller | 16 values per automated car; for some rules, section speeds from the roadside | every 5 s |
+| Controller to environment | a requested gap level per automated car | every 5 s (rules, PRS); every 10 s per car (learned policies) |
+| Environment to simulator | time gap and speed cap of each automated car; speed limit of a section during a slowdown | every 1 s; the cap and the slowdown taper every 0.1 s |
+| Simulator to measurement | position, speed, acceleration, lane and leader of every vehicle | every 0.1 s and every 1 s |
+
+: Interfaces of the plant. {#tbl-plant-interfaces}
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/environments.py:1022-1048 (16 local values), :834-857 (time gap set on the 1-s update), :411-423 (cap moved every step), :443-452 (per-second loop; taper on the step clock); v5b2/freeway/evaluate.py:91 (decision 5.0 s); docs/local/writing/brief.md "Control timing" -->
+
+Four design rules were kept through every configuration.
+
+1. **Same traffic for every controller.** Each attribute group of a vehicle (class, dimensions, desired speed, car-following parameters, entry lane, route) has its own random stream derived from the seed, so every controller on a seed meets the same vehicles with the same planned departure times.
+2. **One execution path.** A rule and a learned policy request levels through the same code, which applies the same limits.
+3. **Measurement from ground truth.** Counters read the simulator; a controller cannot write to them.
+4. **Plant changes are judged without a controller,** on runs without any controller and against criteria fixed before the runs. @sec-plant-history reports where this order was kept and where it was not.
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/vehicles.py:1-12, :105, :117-118 (streams per attribute group); docs/local/decisions.md V314, V328, V370, V374 (plant checks on runs without a controller, criteria before data) -->
+
+## System model {#sec-plant-model}
+
+An automated car, a car with an ALKS (@sec-introduction), is modelled as keeping a time gap to its leader. Car-following papers call this parameter the time headway; this thesis says *time gap* throughout, which is believed to be the term of the standard for adaptive cruise control, ISO 15622 [VERIFY].
+
+<!-- source: docs/local/writing/brief.md, V704 item 12 -->
+
+### Assumptions
+
+Every result of the thesis is conditional on these assumptions. They are numbered because later chapters cite them.
+
+- **A1. Synthetic road.** The geometry is not that of a site. The road is flat, with no off-ramp and no lane drop.
+- **A2. Human drivers.** Human-driven cars and trucks follow the car-following model that the simulator calls Krauss, which its documentation describes as the Krauß model [@Krauss1998] [VERIFY] with some modifications.
+- **A3. Automated cars.** Automated cars follow the Intelligent Driver Model [@Treiber2000] [VERIFY] with a default time gap of 1.6 s. They act every 0.5 s and desire exactly the speed limit.
+- **A4. No passing on the right.** Automated cars obey a speed rule of this thesis's own that stops them from passing a slower vehicle in the lane to their left (@sec-plant-own).
+- **A5. Lane changing.** All vehicles use the simulator's default lane-change model, named LC2013, for which the simulator's documentation refers to [@Erdmann2015] [VERIFY]. Its assertiveness is set to 1.4 for every vehicle, and its rule against passing on the right is switched off for automated cars (A4). A lane change is instantaneous.
+- **A6. Ideal links.** Messages between automated cars within 150 m, and from the roadside, arrive without delay or loss.
+- **A7. No human adaptation.** Human drivers do not change their behaviour in response to automated cars.
+- **A8. Commands only to automated cars.** Human-driven vehicles never receive a command.
+- **A9. No calibration to a site.** No parameter was fitted to a site. The means of two parameters of the human drivers were scaled on an earlier synthetic corridor to a published capacity-drop range and a discharge band (@sec-plant-parameters).
+
+<!-- source: docs/local/testing/plant_vv_record_v0.md PR-01, PR-06, PR-08, PR-09, PR-11, PR-16, §1 "Not for"; code at tag baseline-v6: v5b2/freeway/vehicles.py:33 (commanded classes), :164-173 (models), :213 (speed factor 1.0), :276-280 (models and scales of the adopted plant); v5b2/freeway/environments.py:38 (150 m); toolchain sumo-src/docs/web/docs/Definition_of_Vehicles,_Vehicle_Types,_and_Routes.md:788 (Krauss "with some modifications"), :945 (LC2013: "The default lane changing model, developed by Jakob Erdmann based on DK2008 (see SUMO's Lane-Changing Model)"); docs/local/research/baseline_v0/example_routes_7419650_5300.rou.xml.gz (carFollowModel IDM for automated cars, Krauss for the others); docs/local/extracts/2026-11-05_09-18/plant_readback.json (r2m3.readback: lcAssertive 1.40 for all classes; lcOvertakeRight 1.00 for automated cars, 0.00 for the others) -->
+
+[TODO: two records disagree on the car-following model of the automated cars; both are quoted in the comment below]
+
+<!-- TODO detail: the code and a stored route file say the Intelligent Driver Model (vehicles.py:276-280; docs/local/research/baseline_v0/example_routes_7419650_5300.rou.xml.gz: carFollowModel="IDM"). Code path at tag baseline-v6, read by the fact-checker: environments.py:176 calls merge_bind_check.setup, whose line 45 applies plant "v199", and vehicles.py:289 then sets the automated cars' model to IDM; the module default before that call is "ACC" (vehicles.py:66). Two entries of docs/local/decisions.md speak of an ACC model (V558: "driven by the ALKS controller (ACC model, ALKS tau 1.6 s)"; V661 cites MSCFModel_ACC.cpp for "the ALKS's ACC model"). No route file of the final configuration is stored; a read-back of the model name from a run of the final configuration would settle it. -->
+
+### Car following
+
+An automated car $i$ with speed $v_i$, gap $s_i$ to its leader and approach rate $\Delta v_i$ accelerates by
+
+$$
+\dot v_i = a\left[1 - \left(\frac{v_i}{v_{0,i}}\right)^{4} - \left(\frac{s_i^{*}}{s_i}\right)^{2}\right],
+\qquad
+s_i^{*} = s_0 + \max\!\left(0,\; v_i \tau_i + \frac{v_i\,\Delta v_i}{2\sqrt{a b}}\right).
+$$ {#eq-plant-idm}
+
+Here $s_0 = 2.5$ m is the standstill distance, $a = 2.6$ m/s² the acceleration, $b = 4.5$ m/s² the service deceleration, $v_{0,i}$ the desired speed and $\tau_i$ the time gap. The simulator allows braking beyond $b$ up to an emergency deceleration of 9.0 m/s²; braking harder than $b$ is one of the measures of @sec-ch6-measures. Both car-following models brake at their cap often, with a controller and without one (computed after the data, report-only). In the 240 steady-traffic scenarios of the earlier disturbance study (5,300 veh/h, half the cars automated; @sec-ch7-setup), human-driven cars reached 4.5 m/s² 366 times per 1,000 vehicle-km under no control and 343 to 375 times under the 28 controlled arms of the same scenarios, that study's 23 non-learning controllers and the five learners of the earlier learned policy (LP-E); automated cars reached it 155 times under no control and 137 to 159 times under those arms.^[D](#sec-ch7-disclosures)^ Braking beyond the cap is rarer, and it is not the same with and without control: human-driven cars went beyond 4.5 m/s² 0.7 times per 1,000 vehicle-km under no control and 0.9 to 1.1 times under the controlled arms, automated cars 9.1 times and 16.0 to 24.7 times, more under each of the 28 arms than under no control.^[D](#sec-ch7-disclosures)^ Counts at the limit therefore describe the models as much as the traffic: of the automated cars' braking events that peak at the limit, 97 % last a multiple of their 0.5-s action step under no control and 95 to 96 % under the controlled arms.^[D](#sec-ch7-disclosures)^
+
+<!-- Placed by the author's decision V727 (docs/local/decisions.md): the sentence drafted for no control alone was held back; it now stands with the same rates for the 28 controlled arms of the same stored cell beside it. -->
+<!-- source (post hoc, audit of 2026-11-26, report-only): analysis/audit1/results/metrics_model.json, block "S" (no control, 240 runs: car reach45_per_1000_km 365.6, beyond45_per_1000_km 0.746; alks 155.3 and 9.13; alks at_cap_share_multiple_of_0.5_s 0.966); analysis/audit1/results/metrics_model_arms.json (decision V727; made by analysis/audit1/model_rates.py from the stored rows planb_s56_remote/s6/s6_rows.jsonl and their side files, after reproducing the no-control block value by value: no_control_reproduced.differences []; ranges over the 28 controlled arms, 22 rules, the earlier selector and 5 learners: car reach45_per_1000_km 342.8 to 375.5, beyond45_per_1000_km 0.915 to 1.139; alks 136.7 to 158.7 and 16.03 to 24.73; arms_above_no_control 28 of 28 for both beyond rates and 2 of 28 for both reach rates; alks at_cap_share_multiple_of_0.5_s 0.954 to 0.961); the arms: docs/local/decisions.md V496 (5 learners + 23 opponents + no control); the mark: ch07 disclosures, kept wide by V734; cell S: docs/local/research/protocols/planb.md:29, :49, :277 (5,300 veh/h, 50 % automated, no event); docs/local/audits/v5b2_2026-11-26/resolution/audit1_metrics.md, thread 1 Moderate 3 -->
+
+<!-- source: toolchain sumo-src/src/microsim/cfmodels/MSCFModel_IDM.cpp:41 (exponent 4), :248-254 (desired gap with the max, acceleration); code v5b2/freeway/merge_bind_check.py:41 (accel 2.6, decel 4.5, emergencyDecel 9.0, minGap 2.5, tau 1.6) -->
+
+A human-driven vehicle chooses, at each of its action steps, the highest speed from which it can still stop behind its leader if the leader brakes, given its reaction time $\tau$, and then drives slower by a random amount set by an imperfection parameter $\sigma$. The formula is not printed: the simulator's variant differs from the published one and was not re-derived here.
+
+### The gap command and its meaning for spacing
+
+The controlled quantity is $\tau_i$ in @eq-plant-idm, with four levels:
+
+$$
+\tau_i \in \mathcal{T} = \{1.6,\ 1.2,\ 1.0,\ 0.8\}\ \text{s}.
+$$ {#eq-plant-levels}
+
+Behind a leader at the same speed $v$, the desired gap of @eq-plant-idm is $s_0 + v\tau$. The command therefore sets spacing, and through spacing the number of vehicles a lane can carry. At 100 km/h the commanded part $v\tau$ is 44 m at 1.6 s and 22 m at 0.8 s. For an unbroken platoon of automated cars of length $L$, the lane flow is bounded by
+
+$$
+q(\tau) = \frac{v}{s_0 + v\tau + L},
+$$ {#eq-plant-flow}
+
+which at 100 km/h and the mean car length of 4.34 m is about 1,950 veh/h at 1.6 s and about 3,440 veh/h at 0.8 s. These two figures are arithmetic on the model's parameters, not a simulated result and not a capacity of the plant. The bound is not reached even by a platoon: by @eq-plant-idm a car that holds its speed keeps a gap larger than the desired gap, by the factor $[1 - (v/v_0)^4]^{-1/2}$, which grows without limit as $v$ approaches the desired speed. Human-driven vehicles, lane changes and merging lower further what a lane carries. The figures show how large the lever is in principle.
+
+<!-- source: 27.78 m/s x 1.6 s = 44.4 m and x 0.8 s = 22.2 m; q = 27.78 / (2.5 + 44.44 + 4.34) = 0.5416 veh/s = 1,950 veh/h and 27.78 / (2.5 + 22.22 + 4.34) = 0.9557 veh/s = 3,441 veh/h; mean automated-car length 4.342 m from docs/local/extracts/2026-11-05_09-18/plant_readback.json (draws.alks.length.mean); levels: code at tag baseline-v6 (the worktree differs from it since decision V723) v5b2/freeway/environments.py:39 -->
+
+### When a command takes effect
+
+Three conditions stand between a requested level and the gap that a car keeps. @fig-plant-loop shows them in the loop from the simulator's state back to the car, each on the clock it runs on.
+
+```{mermaid}
+%%| label: fig-plant-loop
+%%| fig-cap: "The control loop of one automated car, grouped by the clock each step runs on. The held level, the binding and the rise limit are @eq-plant-move, @eq-plant-bind and @eq-plant-rise. Measures read the simulator's state and nothing a controller produces."
+flowchart TD
+  subgraph C5["At each controller call, every 5 s"]
+    direction TB
+    OBS["Observation<br/>16 values per automated car,<br/>section speeds for some rules"]
+    CTRL["Controller<br/>a rule, the PRS or<br/>a learned policy"]
+    HOLD["Held level<br/>one step towards the request,<br/>at most once per 10 s"]
+    OBS --> CTRL
+    CTRL -- "requested level: rules and PRS<br/>for every car, a learned policy<br/>for a car every 10 s" --> HOLD
+  end
+  subgraph C1["At each environment update, every 1 s"]
+    direction TB
+    BIND{"Leader an automated car<br/>within 150 m, the same on<br/>two updates, link up?"}
+    RISE["Applied time gap<br/>a shorter target at once,<br/>a longer one +0.2 s per second"]
+    BIND -- "yes: target the held level" --> RISE
+    BIND -- "no: target 1.6 s" --> RISE
+  end
+  subgraph C01["In the simulator, every 0.1 s"]
+    direction TB
+    CF["Automated car<br/>Intelligent Driver Model with<br/>the applied gap, acts every 0.5 s"]
+    TR["Traffic<br/>human drivers, lane changes,<br/>merging"]
+    CF <--> TR
+  end
+  MEAS["Measures<br/>counters at 0.1 s and 1 s"]
+  HOLD --> BIND
+  RISE --> CF
+  TR -- "exact state" --> OBS
+  TR --> MEAS
+```
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/environments.py:1022-1053 (observation and the 10-s ask clock of a learned policy), :738-763 (held level, one step per hold), :834-857 (binding and rise on the 1-s update), :443-452 (per-second loop on the 0.1-s step), :913-914 (section speeds refreshed every second); v5b2/freeway/evaluate.py:91 (call every 5 s), :100 (automated cars act every 0.5 s); v5b2/freeway/train_per_cav.py:128-134 (a learned policy decides only for due cars); analysis/t1107/data/env_v3.json (hold 10.0, tau_rise 0.2) -->
+
+
+**The level moves one step at a time.** Each automated car $i$ holds a level index $\ell_i \in \{0,1,2,3\}$ into $\mathcal{T}$. When the controller requests the level $u_i$, the held level moves one step towards it, and only if the car's last move is at least 10 s old:
+
+$$
+\ell_i \leftarrow \ell_i + \operatorname{sign}(u_i - \ell_i) \quad \text{if } t - t_i^{\text{move}} \ge 10\ \text{s}.
+$$ {#eq-plant-move}
+
+**The level binds only behind another automated car.** Once per second the environment looks up the leader of each automated car within 150 m. The link indicator $\beta_i$ is 1 when that leader is an automated car, is the same vehicle as at the previous 1-s update, and the link is up. The target gap is
+
+$$
+\tau_i^{\text{target}} =
+\begin{cases}
+\mathcal{T}[\ell_i] & \text{if } \beta_i = 1,\\
+1.6\ \text{s} & \text{otherwise.}
+\end{cases}
+$$ {#eq-plant-bind}
+
+An automated car behind a human-driven vehicle, behind no vehicle, or behind a new leader has the default 1.6 s as its target, whatever was requested.
+
+**A longer gap is approached gradually.** The applied gap follows a shorter target at once and a longer one by at most 0.2 s per second:
+
+$$
+\tau_i(t+1) = \min\!\big(\tau_i^{\text{target}},\ \tau_i(t) + 0.2\ \text{s}\big).
+$$ {#eq-plant-rise}
+
+A car that loses its link at 0.8 s thus returns to 1.6 s over 4 s. The value of this rate is a setting of the plant, not a property of real vehicles (@sec-plant-own).
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/environments.py:738-763 (one level per hold), :834-857 (150 m, same leader on two updates, tau_rise applied to rises only); docs/local/research/baseline_v3/plant_c3.json (tau_rise 0.2); analysis/t1107/data/env_v3.json (hold 10.0); (1.6 - 0.8) / 0.2 = 4 s -->
+
+### Control timing
+
+Controllers are called every 5 s. A rule or the PRS requests a level for every automated car at each call. A learned policy requests one for a car only when that car's 10-s clock is due. In both cases @eq-plant-move applies, so going from 1.6 s to 0.8 s takes at least 20 s. The finer grid is an advantage given to the rules; its size was not measured. @fig-plant-timing draws one cycle: a rule's requests that fall inside the 10-s hold move nothing, and a new level reaches the simulator at the next 1-s update.
+
+<!-- source: docs/local/writing/brief.md "Control timing"; code at tag baseline-v6 (the worktree differs from it since decision V723) v5b2/freeway/evaluate.py:91, v5b2/freeway/environments.py:1039, v5b2/freeway/train_per_cav.py:128-134; docs/local/research/protocols/confirmatory_3.md line 36 -->
+
+![Clocks of one decision cycle for one automated car, at the plant's settings in the final benchmark. Both kinds of controller request 0.8 s here, and the held level and the applied gap are the same under either; the predictive rule selector requests at every call what its chosen rule requests, and picks a rule again every 30 s. The leaders of the car, a human-driven car cutting in at 30.4 s and leaving at 36.6 s, are invented for the drawing; it is not a simulated run.](../figures/charts/system_timing.svg){#fig-plant-timing fig-alt="A timing diagram over 45 seconds. Rows show the 0.1-s simulation steps, the 1-s environment updates, the 5-s controller calls, a rule's request at every call (filled only at 0, 10 and 20 s, where the level moved) and a learned policy's request every 10 s. Below, the held level steps from 1.6 s to 1.2, 1.0 and 0.8 s at 0, 10 and 20 s, and the applied time gap follows one second later. When a human-driven car cuts in, the applied gap rises by 0.2 s per second back to 1.6 s; at the second 1-s update after an automated leader returns, it drops to 0.8 s at once."}
+
+<!-- source: drawn by docs/my_thesis/qmd/figures/system_timing.py from code at tag baseline-v6 (v5b2/freeway/environments.py HEADWAYS_S, V2V_RANGE; evaluate.py decision 5.0; vehicles.py STEP; supervisory.py REPICK 30.0) and analysis/t1107/data/env_v3.json (hold 10.0, tau_rise 0.2); the clock logic follows CavEnv._obs, _apply and _v2v (environments.py:738-763, :834-857, :1039-1041) and Greedy.__call__ (train_per_cav.py:128-134) -->
+
+
+@tbl-plant-clocks collects the clocks of the plant. Two of its defects arose from a change made in one jump on the 1-s clock, which the 0.1-s motion turned into brief hard braking (@sec-plant-history).
+
+| Clock | Period | What runs on it |
+|---|---|---|
+| Simulation step | 0.1 s | vehicle motion; easing of the no-passing speed cap; slowdown taper; step-resolution counters |
+| Action step of a human-driven car | 0.1 to 0.5 s, drawn per vehicle | the driver's speed decision |
+| Action step of an automated car | 0.5 s | the car's speed decision |
+| Environment update | 1 s | link indicator; applied gap; target of the no-passing cap; 1-Hz counters |
+| Controller call | 5 s | requested levels |
+| Move clock of a car | 10 s | one step of the held level |
+
+: Clocks of the plant. {#tbl-plant-clocks}
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/vehicles.py:28 (step 0.1), :220 (action step of human cars); v5b2/freeway/evaluate.py:100 (action step 0.5 s of automated cars), :91; v5b2/freeway/environments.py:443-452; docs/local/extracts/2026-11-05_09-18/plant_readback.json (draws.hdv_car.asl: min 0.1, max 0.5) -->
+
+## Geometry, demand, vehicles and drivers {#sec-plant-parameters}
+
+### Geometry
+
+The road is 6.8 km long, with three main lanes and two single-lane on-ramps. Every lane is 3.2 m wide and has a limit of 100 km/h. Each ramp joins through an acceleration lane that runs beside the main lanes at full width and ends at a dead end, with no taper. Each acceleration lane is built 294.72 m long against a nominal 300 m; the thesis writes 295 m. @tbl-plant-geometry gives the sections as built.
+
+| Section | Lanes | Length, m |
+|---|---|---|
+| Entry | 3 | 3,000.0 |
+| Approach to merge 1 | 3 | 498.3 |
+| Merge 1 | 3 + acceleration lane | 294.7 |
+| Link between the merges | 3 | 1,194.3 |
+| Merge 2 | 3 + acceleration lane | 294.7 |
+| Downstream of merge 2 | 3 | 996.0 |
+| Exit | 3 | 500.0 |
+| Each on-ramp, before its acceleration lane | 1 | 391.7 + 28.3 |
+
+: Road sections of the plant, in the direction of travel. {#tbl-plant-geometry}
+
+The merges are 1.2 km apart from the end of the upstream acceleration lane to the start of the downstream one, and 1,500 m apart between the points where the ramps join. Ramp 1 carries a signal that the environment sets to green at the start of every run; ramp 2 has no signal.
+
+<!-- source: docs/local/research/baseline_v2/r2m3_spec.json (lane_lengths, nodes at 3,500 and 5,000 m, tls); docs/local/extracts/2026-11-05_09-18/plant_readback.json (lane width 3.2 m, speed 27.78 m/s); docs/local/testing/plant_vv_record_v0.md PR-01; sum of main sections 6,778 m; signal: code at tag baseline-v6 (the worktree differs from it since decision V723) v5b2/freeway/vehicles.py:324-329 and v5b2/freeway/environments.py:199 (the merge reading, §6 item 5, lists a check of the signal in the controlled arms of one study as open) -->
+
+@fig-plant-geometry draws the road from the stored network file.
+
+![The plant's road, drawn by a script from the stored network file. Lengths along the road are to scale; distances across it are exaggerated about 18 times in (a) and about 5 times in (b). The ramps are drawn as straight bands from their start to the start of their acceleration lane, so their course across the road is schematic. Both acceleration lanes are 294.72 m long at full width and end without a taper.](../figures/charts/plant_geometry.svg){#fig-plant-geometry fig-alt="Two panels. Panel a shows the whole 6.8-km road as a three-lane band with its sections and lengths: entry 3,000 m, approach 498 m, merge 1 295 m, link 1,194 m, merge 2 295 m, downstream 996 m and exit 500 m; ramp 1, with a signal set to green, and ramp 2, without one, join from the right at about 3.5 and 5.0 km. Panel b enlarges merge 1 from 2,960 to 4,110 m: the one-lane ramp with its signal joins an acceleration lane of 294.72 m at full width that ends in a dead end without a taper; a scale bar marks 150 m, the range of the link between automated cars."}
+
+<!-- source: drawn by docs/my_thesis/qmd/figures/plant_geometry.py from docs/local/research/baseline_v2/r2m3_net.xml (lane shapes and lengths) and r2m3_spec.json (signal "rm"); the script checks that the stored node positions equal those of v5b2/freeway/network.py at tag baseline-v6 (it printed True); 150 m: environments.py:38 -->
+
+
+Three design guides were read as context only. The lane is longer than their minimum lengths and shorter than their lengths for sustained high flows or for a ramp entered from a stop. Every guide requires an end taper, and the plant has none.
+
+<!-- source: docs/local/research/results/merge_vv/reading.md §4 V5 (DMRB CD 122, TxDOT RDM Table 4-18, Caltrans HDM 504.3; RAA via a secondary report, [VERIFY primary]; AASHTO not read) -->
+
+[TODO: add the design guides to the bibliography]
+
+### Demand and the run
+
+Vehicles arrive as one Poisson stream at the demand rate. Each is assigned to the mainline with probability 0.70 and to each ramp with probability 0.15, and enters at the highest speed the simulator allows. A vehicle that cannot enter waits in an insertion queue, and its waiting counts as delay. A run lasts 1,800 s: 300 s of warm-up and a measurement window of 1,500 s. In the stated use the demand rate is constant within a run.
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/network.py:23, :50-56 (shares 0.70/0.15/0.15); v5b2/freeway/vehicles.py:341-384 (exponential inter-arrival times, departSpeed max); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (1,500 s after 300 s) -->
+
+### Vehicle classes
+
+Each vehicle's class is drawn from the seed when the demand is generated: 7.5 % trucks, the configured share of automated cars, and human-driven cars for the rest. The read-back of the drawn classes (@sec-app-plant-drivers) used the routes of the single-ramp predecessor of the plant, not the two-ramp plant itself.
+
+<!-- source: code v5b2/freeway/vehicles.py:95-96, :197-201; docs/local/extracts/2026-11-05_09-18/plant_readback.json (routes main 0.85 / ramp 0.15 = single-ramp plant) -->
+
+### Driver models and the sources of their parameters
+
+Human-driven cars draw their time-gap parameter, imperfection, action step, desired speed and length per vehicle; trucks draw desired speed and length; most other parameters are the simulator's defaults (@tbl-plant-drivers in @sec-app-plant-drivers, with every source). Three statements bound what that table supports.
+
+1. **Two means were scaled on another geometry.** The factors 0.8 on the time-gap parameter and 0.5 on the action step of human drivers were the one combination of 20 that gave, on an earlier synthetic lane-drop corridor with human-driven traffic only, a capacity drop in a published range of 2 to 11 % [VERIFY] and a queue-discharge flow in a band fixed before the runs. They are not calibrated to any site and were not checked on this plant (L2; @sec-app-plant-drivers). The realised gap parameter of human drivers is therefore below its source: 0.934 s against 1.15 s.
+2. **Some defaults lie outside the ranges that were collected.** The default acceleration of 2.6 m/s² is above the 1.8 to 2.2 m/s² collected for human drivers [@Long2000] [VERIFY], though the two are not directly comparable, and some bounds of the drawn parameters have no source (@tbl-plant-drivers).
+3. **The automated cars' gaps go beyond the regulation's table.** The default 1.6 s is the regulation's minimum at 60 km/h; above that speed the regulation refers to the following distances of the country of operation [@UNECE2025] [VERIFY]. The plant runs automated cars at up to 100 km/h and commands gaps down to 0.8 s. The standard for adaptive cruise control admits gaps down to 0.8 s [@ISO15622] [VERIFY], but the national rules the regulation refers to can forbid them. France requires at least the distance covered in two seconds [@CodeRouteR41212] [VERIFY], more than every level and the 1.6-s default. Germany fines gaps below 0.9 s above 80 km/h [@BKatV] [VERIFY], which excludes the shortest level. The plant therefore describes traffic rules that admit short gaps between communicating automated cars, not those countries' rules as they stand. Every controller in the final benchmark except ZR1 commanded 0.8 s in about three quarters or more of the time a command applied (counted after the data), so a floor above 0.8 s would call for new trainings, re-tuned rules and a new comparison. The rules of other countries, and the consistency of the deceleration limits with the regulation, were not analysed. This is a limit of every result (L6).
+
+<!-- source: docs/local/extracts/2026-11-05_09-18/plant_readback.json (draws.hdv_car.tau mean 0.9336); code at tag baseline-v6: v5b2/freeway/vehicles.py:43-50 (tau moments 1.15 and 0.43), :86, :99, :276 (scales 0.8 and 0.5); docs/local/decisions.md V177 (pass rule fixed before the runs: median drop 2-11 %, "Zhang & Levinson 2004, 27 bottlenecks"; QDF band 1,770-2,330 veh/h), V187, V188 (scales selected on the lane-drop corridor, 1 of 20; "calibrated, not field-sourced"); docs/local/writing/plant_record_review.md F9; docs/local/testing/plant_vv_record_v0.md PR-05, PR-07; docs/local/research/driver_params_hdv_cav_v0.md §4 (accel 1.8-2.2; the source's value an intercept); code v5b2/freeway/merge_bind_check.py:41 (accel 2.6); docs/my_papers/paper_1/qmd/_ported/s3_the_instrument.md (Fleet and drivers); regulation limit: docs/local/writing/brief.md, V704 item 14; traffic rules: ISO 15622:2018 clause 6.2.3.1, Code de la route R412-12 I, BKatV Tabelle 2 Nr. 12.5-12.7, docs/local/decisions.md V817; level use after the data: baseline_v6/eval_all key lv, share of bound time at 0.8 s LA 80.1, PRS 81.2, LP-F 81.8, LP-R 81.3, ZR2 74.8, ZR1 43.9 %, V818 -->
+
+## The plant's own model components {#sec-plant-own}
+
+Four components are this thesis's own and come from no source: a rule of the environment layer, a chosen value of one of the simulator's parameters, and two settings of the environment layer. They are part of the model, and none was compared with field data.
+
+### The rule against passing on the right
+
+Without any rule, automated cars pass slower traffic on their left; with the simulator's own rule they braked in a sawtooth pattern on a free road (@sec-app-plant-history). The plant switches the simulator's rule off for automated cars and applies its own.
+
+Once per second, for each automated car $i$ faster than $v_c = 60$ km/h and not on an acceleration lane, the environment looks at the vehicles ahead in the lane to its left within a distance $T v_i$, with $T = 8$ s. From these vehicles, at speed $v_n$ and gap $g_n$, it sets
+
+$$
+c_i = \min_n \max(v_n, v_c), \qquad
+d_i = \max_{n:\ v_n < v_i} \min\!\left(\frac{(v_i - v_n)^2}{2\,g_n},\ 4.4\ \text{m/s}^2\right),
+$$ {#eq-plant-nopass}
+
+where $c_i$ is the target of the car's speed cap and $d_i$ the deceleration needed to match a slower vehicle over the gap (the gap is taken as at least 1 m; $d_i = 0$ if no vehicle is slower). With no vehicle in that window the cap is lifted. Every 0.1 s the cap then moves towards its target while staying just under the car's speed:
+
+$$
+\text{cap}_i \leftarrow
+\begin{cases}
+\max\!\Big(c_i,\ v_i - \max\big(v_i\,(1 - \tfrac{1}{1.1}),\ d_i\big)\,\Delta t\Big) & \text{if } v_i > c_i,\\
+c_i & \text{otherwise,}
+\end{cases}
+$$ {#eq-plant-ease}
+
+with $\Delta t = 0.1$ s. The cap falls at the rate of a ratio of 1.1 per second, about 2.5 m/s² at 100 km/h, unless closing on a slower vehicle needs more, and then by at most 4.4 m/s², which is below the service deceleration. Below 60 km/h the rule is off, as is the simulator's own. The rule does not remove such passes: about 14 per run remained at 5,300 veh/h, among about 1,300 automated cars, in runs without a controller on the single-ramp predecessor.
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/environments.py:88 (60 km/h), :93 (ratio 1.1), :116-120 (ease_cap), :382-423 (_smooth, _ease); toolchain sumo-src/docs/web/docs/TraCI/Vehicle_Value_Retrieval.md:229-233 (neighbour mode 2 = left, ahead); docs/local/research/baseline_v3/plant_c3.json (smooth_s 8.0, ease_max 4.4); docs/local/decisions.md V326, V370 (one vehicle: minimum acceleration -2.53 m/s²; 27.78 x (1 - 1/1.1) = 2.53), V374; docs/local/research/baseline_v2/BASELINE.md (single-ramp plant; Known gaps: "about 14 per run at 5,300, among about 1,300 ALKS"). Equation checked against environments.py:397-403 at tag baseline-v6: the cap takes every left-lane vehicle ahead in the window, the needed deceleration only the slower ones, with max(gap, 1.0) -->
+
+### Lane-change assertiveness
+
+The simulator divides the gap a lane change requires by the assertiveness. At 1.4, every vehicle accepts gaps of about 71 % of the default requirement. The author chose the value from a table of runs without a controller (@sec-plant-history). It has no published source; the parameter notes of this thesis had proposed, as assumptions, 1.2 for human drivers and 0.85 for automated cars. The score that ranked the runs of that table combined six quantities, among them close-following and two counts of braking, measures of the kind on which the controllers are later compared with no control.
+
+<!-- source: toolchain sumo-src/docs/web/docs/Definition_of_Vehicles,_Vehicle_Types,_and_Routes.md:976 ("The required gap is divided by this value"); 1 / 1.4 = 0.714; docs/local/decisions.md V323, V324, V328; docs/local/research/driver_params_hdv_cav_v0.md §4 (human cars: lcAssertive normal(1.2, 0.05), status Assumption; automated: normal(0.85, 0.02), "Assumption (manufacturer prototype)"); docs/local/testing/plant_vv_record_v0.md PR-08 -->
+<!-- source (the score): code at tag baseline-v6 v5b2/freeway/evaluate.py:33 (METRICS: passed, N, fuel_km, ttc_net, brake_net at 3 m/s², b45_net at 4.5 m/s²) and :572-590 (score); audit of 2026-11-26, thread 1 M1 and carry_over A3 -->
+
+### The return rate of the gap command
+
+@eq-plant-rise limits how fast a gap may grow. The rate of 0.2 s per second was set when the review of a protocol found that an instant return produced hard braking (@sec-plant-history). It was derived neither from a vehicle nor from the regulation, which asks that a disrupted following distance be readjusted at the next available opportunity without harsh braking [@UNECE2025] [VERIFY]. The rate is a stated limit (L12): the results of this thesis hold at 0.2 s per second. A later report-only screen on 12 scenarios showed that a slower return changes the braking picture, since at this rate the return causes most of the automated cars' braking harder than 5 m/s² under every controller tried (@sec-disturbed-rests). Re-testing at other rates is future work.
+
+<!-- source: docs/local/decisions.md V377, V380, V663 (screen: 12 scenarios, report-only; braking harder than 5 m/s² falls at slower rates for every arm); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (Known limits: "Open plant decision: the gap command's return rate"); docs/local/writing/brief.md, V704 item 11 -->
+
+### Slowdowns and their taper
+
+A slowdown lowers the speed limit of one road section for a time. So that vehicles already on the section need not obey a new limit at once, the limit is lowered over 20 s, on the 0.1-s clock; it is released at once at the end. The stated use names two fixed slowdowns: the limit of the section downstream of merge 2 falls to 25 km/h for 120 s, at 600 s and again at 1,200 s; or the limit of the link falls to 30 km/h for 180 s from 700 s. Their values have no field source.
+
+<!-- source: docs/local/research/protocols/confirmatory_3.md lines 70-71; docs/my_papers/paper_1/qmd/_ported/s3_the_instrument.md (Slowdowns; taper 20 s inside the duration); code v5b2/freeway/disturbances.py:1-12; docs/local/decisions.md V345, V378; docs/local/testing/plant_vv_record_v0.md PR-13 -->
+
+## Sensing and measurement {#sec-plant-sensing}
+
+### What a controller may observe
+
+The plant models no sensor. Everything a controller reads is the simulator's exact state, selected so that a vehicle or a roadside unit could in principle know it. @tbl-plant-observation lists the 16 values built for each automated car.
+
+| Values | Assumed channel |
+|---|---|
+| Own position along the road (two scalings), on-ramp flag, lane, speed | on board |
+| Gap and closing speed to the leader; whether the leader is an automated car | on board; link between automated cars |
+| Gap and closing speed of the follower | on board |
+| Own held level; time left on the move clock | on board |
+| Mean speed of the 200-m road section the car is in | roadside |
+| Mean speed in the zone of merge 1 | roadside |
+| Signed distance to the nearest vehicle on an acceleration lane | on board; the sign is assumed known at any range |
+| Number of vehicles on the two acceleration lanes together | roadside |
+
+: The observation of an automated car and its assumed channels. {#tbl-plant-observation}
+
+An inspection found that none of these values uses the seed, the timing of an event or a future state; it also lists what is assumed without being enforced (@sec-app-plant-verification). One value, the time left on the move clock, is always zero when a policy is asked, so a policy has 15 working inputs. The rules read part of the same information: the look-ahead rule reads the mean speeds of the 200-m sections ahead, and the zone rules read the car's position and speed and the count on the acceleration lanes. Section speeds are means over every vehicle in the section, computed from the simulator's state. No detector, with its errors and aggregation period, stands in between.
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/environments.py:996-1048 (the 16 values), :1088-1130 (look-ahead rule), :1221-1233 (zone rules), :914 (section means over all vehicles); docs/local/testing/plant_vv_record_v0.md PR-15; docs/local/research/results/merge_vv/reading.md §4 V7; docs/local/decisions.md V387 (the input that is always zero) -->
+
+### What the plant measures
+
+All measures refer to the 1,500-s window.
+
+- **Delay**, in the final benchmark, is the vehicle-seconds spent in the network or in an insertion queue, minus the distance driven divided by the speed limit. Unfinished and waiting vehicles are included.
+- **Served flow** is the number of vehicles that reach the section downstream of merge 2 within the window.
+- **Close-following** is the number of follower-seconds, sampled once per second, in which a vehicle closes on its leader with a time-to-collision below 3 s. It is a surrogate measure. It is longitudinal and same-lane: conflicts during lane changes and merging are not measured.
+- **Braking** is counted at every 0.1-s step at several thresholds. The tables of @sec-drl-vs-rules use a different counter for braking beyond the service limit: a once-per-second sample over every vehicle. Under control, that sample catches only 57 to 68 % of the seconds in which automated cars brake harder than the limit at step resolution, against 97 % under no control (computed after the data; @tbl-plant-brake, L15).
+- **Lane-end standing** is the vehicle-seconds below 1 m/s in the last 30 m of an acceleration lane.
+
+<!-- source: code at tag baseline-v6: v5b2/freeway/evaluate.py:511 (delay: vehicles in system minus distance over 27.78 m/s), :236-256 (step-resolution braking), :281-303 (close-following at 1 Hz from the leader gap), :376-377 (1-Hz braking over the limit), :426-429 (lane-end standing); v5b2/freeway/environments.py:467-469 (served); docs/local/research/protocols/merge_vv.md "Measure wording"; docs/local/writing/brief.md "Braking beyond the service limit" and V705; docs/local/research/t1116_extra/brake16.md (1 Hz over step sums: NC 0.965, controllers 0.571-0.684) -->
+
+## Requirements and their status {#sec-plant-requirements}
+
+The record lists 28 requirements, each with a verification method (inspection, analysis, demonstration or test), its evidence and a status: *met* (evidence exists and was checked), *partial*, *gap* (work needed), *limit* (stated, not to be fixed) or *future work* (needs new runs, declared and not done in this thesis). @tbl-plant-req-summary counts them by group; the full list is @tbl-plant-requirements in @sec-app-plant-requirements.
+
+| Group | Requirements | Met | Partial | Gap | Limit | Future work |
+|---|---|---|---|---|---|---|
+| Road, demand and insertion | PR-01 to PR-03 | 2 | 1 | 0 | 0 | 0 |
+| Drivers and fleet | PR-04 to PR-09 | 1 | 3 | 0 | 2 | 0 |
+| Actuator and sensing | PR-10 to PR-16 | 5 | 1 | 0 | 1 | 0 |
+| Numerics and reproducibility | PR-17 to PR-20 | 4 | 0 | 0 | 0 | 0 |
+| Measurement | PR-21 to PR-24 | 1 | 3 | 0 | 0 | 0 |
+| Behaviour that makes control meaningful | PR-25 to PR-28 | 0 | 2 | 0 | 0 | 2 |
+| All | PR-01 to PR-28 | 13 | 10 | 0 | 3 | 2 |
+
+: The requirements of the plant record by group and status. {#tbl-plant-req-summary}
+
+<!-- source: counted from @tbl-plant-requirements by docs/local/research/plant_record_review_2026-11-20/tally_requirements.py (tally_requirements.txt); groups as the subsections of docs/local/testing/plant_vv_record_v0.md §2 -->
+
+The statuses differ from the draft record's own tally (8 met, 14 partial, 4 gap, 2 limit). Four rows changed by decisions of the author (PR-07 a limit, PR-17 met for the final benchmark, PR-26 and PR-27 future work) and nine when the separate automated review was applied, among them PR-09 and PR-22, which fell from met to partial because the benchmark's braking measure misses part of the automated cars' braking beyond the service limit (L15; @tbl-plant-changes). Since much of the record's evidence was produced for earlier configurations, @tbl-plant-requirements states for each requirement whether its evidence covers the final benchmark: for 16 it does, for 8 partly, for 4 not. No new run was made for the record. Of the seventeen requirements on which the record rests statements on delay, close-following, braking or a gain over a tuned rule, nine are met.
+
+<!-- source: docs/local/writing/brief.md, V704 items 8, 10, 14 and 26; docs/local/writing/plant_record_review.md (verdict, F2, F3); docs/local/testing/plant_vv_record_v0.md §1 (Tally), §3 (traceability: PR-02, 03, 21, 25; PR-09, 17, 22, 23, 24; PR-10 to 15, 18, 28); met among them by tally_requirements.txt: PR-03, 10, 11, 12, 14, 15, 17, 18, 21; changed by the review: PR-03, 06, 10, 11, 20, 21 to met, PR-02 gap to partial, PR-09 and PR-22 met to partial -->
+
+By an earlier decision of the author, wording stronger than "documented for a stated use" needs the record reviewed and PR-15, PR-24 and PR-28 closed. PR-15 is met, but PR-24 and PR-28 are partial and no person outside the project has reviewed the record, so the thesis uses no stronger wording.
+
+<!-- source: docs/local/decisions.md V462 (3), V536; docs/local/testing/plant_vv_record_v0.md §1 (Wording, Tally) -->
+
+## Verification {#sec-plant-verification}
+
+Verification asks whether the plant does what its specification says. @tbl-plant-verification summarises the checks; @sec-app-plant-verification gives each with its numbers.
+
+| Check | What it showed | Where it stops |
+|---|---|---|
+| Unit tests | 628 test functions; deliberately wrong code passed 34 of 35 tests before they were extended, none of 40 after | no map from tests to requirements; five tests not located |
+| Tool checks before a study | eligible cars held the commanded level in 100 % of samples; the fixed short gap (FG, 0.8 s for every automated car) had 12.8 to 29.6 % less delay of finished vehicles than no control, intervals above zero | one demand level, 10 scenarios |
+| Determinism | 200 replays reproduced all 28,555 stored values; rows equal across machines | across processor models equal on traffic values only; three exceptions to traceability |
+| Read-back of inputs | configured values held by the simulator; applied gap equal to the command in 28 development runs | class shares on single-ramp routes only |
+| Tracing counters | one counter withdrawn (it counted stopped queues); three counters traced in 18 runs without a failure | five counters untraced |
+| Sampling resolution | close-following at 1 Hz agreed with 0.1 s within ±3 points | one scenario cell |
+| Smoke checks | each condition's change appeared in its row | laptop memory test not recorded |
+| Stored rows of the final benchmark | linked automated cars held the commanded level in 99.93 to 100 % of their seconds; the one-second braking sample caught 57 to 68 % of the automated cars' over-limit seconds under control, 97 % under no control | computed after the data; descriptive |
+| Teleports and contact | no teleport, by setting; a vehicle standing 300 s in 4 of 7,500 nominal runs; no flagged too-small gap was a contact | final benchmark only; lateral contact outside the model |
+| Runner checks | in every run the runner checked that each vehicle is accounted for and that the simulator reported no error; the stored console output of the final benchmark's machines holds no error line | the checks' results were not stored with the rows |
+
+: Verification of the plant, in summary. {#tbl-plant-verification}
+
+<!-- source (rows added after the audit of 2026-11-26): runner checks: code at tag baseline-v6 v5b2/sim/runner.py:172-264 (vehicle conservation H-R1, H-S2, H-E2, H-E3; simulator errors H-E4; not returned into the row); /home/catalin/work/phd/v5b1_runs/baseline_v6/laptop/bench_run.log and machines/b0-b5/fetched/machine/run.log (no line with "Error", "FAILED" or "Traceback"); carry_over F2. Third exception to traceability: @sec-app-plant-verification, Determinism -->
+
+<!-- source: as in @sec-app-plant-verification: /home/catalin/work/phd/wt/t1116/tests/*.py at tag baseline-v6 (628 functions in 48 files); docs/local/decisions.md V381 (34 of 35, 0 of 40), V398 (200 replays, 28,555 values), V437, V455, V461, V519, V380, V283, V386; docs/local/research/conf3/prerun_output.txt (100 % on level; FG against NC: delay 29.6 [24.8, 48.7], 19.9 [15.8, 22.1], 12.8 [9.0, 24.8] %); docs/local/research/results/merge_vv/reading.md §1 (V1: 18 runs; V2: ±3 points); /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md §3 (teleports = 0 in 52,500 of 52,500; laptop memory test missing, F4); /home/catalin/work/phd/v5b1_runs/baseline_v6/collisions/read.txt and docs/local/decisions.md V682 (no contact); stored rows: docs/local/research/plant_record_review_2026-11-20/appendix_closings.txt (level held; 300-s standing) and docs/local/research/t1116_extra/brake16.md (braking at two resolutions) -->
+
+**No teleport and no contact.** PR-17 reads: "No vehicle is teleported, and no two vehicles come into physical contact." It is met for the final benchmark, with two qualifiers. Teleporting is switched off by a simulator setting, so its absence from the 52,500 runs is not a test result; a vehicle standing still for 300 s, which teleporting would otherwise hide, is counted instead and occurred in 4 of the 7,500 nominal runs (computed after the data). And every event in which the simulator flagged a gap below its set minimum was traced: the gaps were 2.46 to 2.50 m, none a contact. The simulator checks every pair in a lane, so a same-lane contact would always have been flagged; lateral contact lies outside its lane-based model (@sec-app-plant-verification, L21).
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md §3 ("teleports = 0", PASS, 52,500 of 52,500); code at tag baseline-v6 v5b2/freeway/reference_day.py:134-135 (--time-to-teleport -1); toolchain sumo-src/src/microsim/MSFrame.cpp:442 ("non-positive values disable teleporting"); docs/local/research/plant_record_review_2026-11-20/appendix_closings.txt (stuck300: nominal 4 of 7,500; hard_slowdown 250 of 3,750; overload 19 of 3,750); docs/local/writing/plant_record_review.md F4 (SUMO checks after movements and lane changes; lateral contact outside the model); /home/catalin/work/phd/v5b1_runs/baseline_v6/collisions/read.txt (gap at the event: min 2.46, median 2.49, max 2.50 m; at or under 0: 0); docs/local/decisions.md V682 (every flagged row replayed with a read-only trace; traced rows equal stored rows; none a contact), V701 (3) (the set gaps, from the SUMO 1.27.1 source); docs/local/writing/brief.md, V704 item 10; details in @sec-app-plant-verification -->
+
+## Comparison with field knowledge {#sec-plant-field}
+
+@tbl-plant-field states what in the plant was compared with field knowledge and what was not. A comparison is not a calibration: nothing in the plant was changed to match.
+
+| Item | Field knowledge used | Outcome | Standing |
+|---|---|---|---|
+| Time-gap parameter of human drivers | close following on a UK motorway [@AlObaedi2019] [VERIFY] | 0.934 s against 1.15 s | difference stated |
+| Acceleration of human drivers | 1.8 to 2.2 m/s² [@Long2000] [VERIFY] | plant uses 2.6 m/s² | difference stated; not directly comparable |
+| Desired speeds | free-flow speed bins of British motorways | used to set the distribution | parameter source only |
+| Default gap of automated cars | the regulation's 1.6 s at 60 km/h [@UNECE2025] [VERIFY] | the plant goes to 100 km/h and 0.8 s | limit (@sec-plant-parameters) |
+| Length of the acceleration lanes | three design guides | inside their ranges for some conditions; no taper | design context |
+| Gap accepted by merging human drivers | trajectories at two congested Californian sites | 1.58 s against 1.09 s and 1.10 s | compared; no verdict |
+| Stops before merging | the same two sites | could not be read | not informative |
+| Standing at the end of an acceleration lane | one field study; the simulator's documentation | the study judges the simulator's behaviour unrealistic; the documentation says human drivers behave differently | limit |
+| Capacity drop | published range | not measured with a usable estimator | future work |
+| Lane flows and speeds | freeway detector data | proposed, not done | future work |
+| Lane-change assertiveness; the no-passing rule | none | none | own model |
+| Commanded automated cars in traffic | none exists | none | @sec-evidence |
+
+: What was compared with field knowledge. {#tbl-plant-field}
+
+<!-- source: docs/local/testing/plant_vv_record_v0.md PR-01, PR-05, PR-07, PR-08, PR-26, PR-27, §4; docs/local/extracts/2026-11-05_09-18/plant_readback.json; docs/local/research/results/merge_vv/reading.md §4 (V4, V5, V6); docs/local/research/results/b0/stage_a.json; standings of PR-07, PR-26 and PR-27: docs/local/writing/brief.md, V704 items 8 and 14 -->
+
+**Capacity drop and detector data.** Field studies summarised in a recent paper report reductions of the queue discharge flow of 3 % to 18 % at active bottlenecks [@Han2026] [VERIFY]. No capacity drop is claimed for the plant, because no usable estimator was applied to it (@sec-app-plant-field), and the author decided not to build a plant calibrated to a field capacity drop. That comparison and one of lane flows and speeds with detector data need new runs and are future work (L24, L25).
+
+<!-- source: docs/local/decisions.md V244, V245, V271; docs/local/testing/plant_vv_record_v0.md PR-26, PR-27; docs/local/writing/literature_notes.md (Han2026: a secondary statement of earlier field studies); docs/local/writing/brief.md, V704 items 8 and 26 -->
+
+## The merge study {#sec-plant-merge}
+
+### Why the merges were studied
+
+In the plant, a vehicle on an acceleration lane that finds no gap drives to the end of the lane, stops and waits. A verification of an earlier confirmatory result found that the advantage of its learned policies in one of its two decision cells, in this plant, with 295-m acceleration lanes ending without a taper, arose after the slowdown, mostly at merge 2 and on the link; it also found that the cell was met only because the counting filter left out a fifth grid rule, with which 3 of 5 policies cleared the reading and the cell was not met (@sec-ch6-conf). An advantage that rests on a behaviour the simulator renders poorly is an artefact of the plant.
+
+A first check found that the standing depends strongly on the lane: with the acceleration lane of merge 2 at 595 m instead of 295 m, lane-end standing there fell from 526.5 to 48.5 vehicle-seconds per run without control (medians over 60 scenarios, @tbl-plant-lane2). Every reading at merge 2 is therefore labelled as dependent on the lane's length.
+
+<!-- source: docs/local/research/results/c1/checks.json (a.tests: printed end_stop2 for nc at 295 and 595 m); docs/local/research/protocols/c1_screen.md §6 (a) (60 scenarios); docs/local/decisions.md V396 ("The win depends on the filter excluding a4400_10_1 (with it, 3 of 5)"), V523; analysis/conf3/verification_rev4.md:33; analysis/audit1/results/infer_conf3.json, sensitivity.variants "D4 none" and "D4 tune" (X2.tuned_won false, numbers.X2.tuned 3; post hoc, audit of 2026-11-26, report-only); plant_vv_record_v0.md §1 (Label); details and statistic in @sec-app-plant-merge -->
+
+A plan approved before any run then put nine arms, among them the earlier learned policy (LP-E) and the two settings of the look-ahead rule (LA, and LA2, which was picked under the slow trucks of the earlier disturbance study, @sec-ch7-disclosures), in one scenario cell on 480 fresh scenarios with both acceleration lanes at 295 m and at 600 m; it stated in advance that such runs measure dependence on lane length and cannot say whether the behaviour at 295 m is an artefact (@sec-app-plant-merge).
+
+<!-- source: docs/local/research/protocols/merge_vv.md §0, §1 (VV-D2, VV-D3, VV-D7), §2 (V3 runs), §5; docs/local/decisions.md V532, V536 -->
+
+### What the runs showed
+
+@sec-disturbed-rests reports the readings of these runs (@tbl-disturbed-checks, @tbl-disturbed-length, @tbl-disturbed-standing). In short: in this plant, with 295-m acceleration lanes ending without a taper, the earlier learned policy had less close-following than both settings of the look-ahead rule, as in the study it replicated.^[D](#sec-ch7-disclosures)^ With 600-m lanes it had more than the one setting, and a difference from the other was not shown, so the advantage depends on the length of the lanes.^[D](#sec-ch7-disclosures)^ With 600-m lanes most lane-end standing disappeared for the controlled arms, and every rule still had more than 10 % less delay than no control.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentences of this paragraph that speak of the rules of the lane-length test as a set or of one of them unnamed, LA2 among them, which the definition covers and which carried none -->
+
+<!-- source: docs/local/research/results/merge_vv/reading.md §1, §2, §4 (standing at 600 m; delay against no control); the post hoc reading (§3) is in @sec-app-plant-merge. The table of readings and the paragraphs with their numbers that stood here repeated the section of the chapter on disturbed plants and were removed in the consistency pass. -->
+
+A separate study put the two learned policies of the final benchmark on 600-m lanes, on 40 scenarios. It stopped at its initial stage by its rule fixed in advance, and its printed values show no gain on any measure against the reference rule^[D](#sec-ch7-disclosures)^; @sec-disturbed-rests reports it.
+
+<!-- source: docs/local/decisions.md V664; docs/local/writing/brief.md "The lane-length finding"; the mark on the second sentence, by docs/local/decisions.md V734: the one rule of the benchmark policies' 600-m check is LA2, /home/catalin/work/phd/v5b1_runs/t1112_remote/pre/run_a.log:14298, a pick of the slow-truck condition (docs/local/decisions.md V726) -->
+
+### Merging against field data
+
+@sec-app-plant-merge gives the field comparisons of merging in full. Human drivers in the plant accepted longer gaps when merging than drivers at two congested Californian sites (median 1.58 s against 1.09 s and 1.10 s). A check of stops before merging stopped at its initial stage by its own rule, because the field data lacked the coverage; its outcome, *not informative*, is a result. One field study and the simulator's own documentation speak against the standing at lane ends.
+
+<!-- source: docs/local/research/results/merge_vv/reading.md §4 (V4: 1.58 against 1.09 and 1.10 s; V6); docs/local/research/protocols/b0_merge_stops.md §4; docs/local/research/results/b0/stage_a.json; docs/local/decisions.md V542; toolchain sumo-src/docs/web/docs/Simulation/Motorways.md:26-27 -->
+
+### The limit that follows
+
+The merge study leaves one limit that no run in this thesis removes:
+
+> The standing of vehicles at the ends of the acceleration lanes has no field support, and what field knowledge was found speaks against it. The earlier learned policy's advantage, found in this plant, with 295-m acceleration lanes ending without a taper, sits mostly where that standing occurs and depends on the length of the lanes.
+
+The standing is not confined to the earlier policy. In the final benchmark it occurs in every arm: lane-end standing at merge 2 had medians of 228 to 361.5 vehicle-seconds per run across the arms, and full 9 m/s² decelerations of automated cars slower than 2 m/s, the pattern of creeping at a lane end, numbered 10 to 14 per run (medians, computed after the data; @sec-app-plant-laneend, L10).
+
+Three things are not established. Whether the behaviour at 295 m is an artefact of the simulator is not answered. Whether the advantage of the two learned policies of the final benchmark, which holds in this plant, with 295-m acceleration lanes ending without a taper, sits in the same places is settled only in part: a split read after the data puts its clearest part on the downstream acceleration-lane section, and the stored road groups do not separate the upstream acceleration lane from the other roads (@sec-ch6-vs-controllers). <!-- source (post hoc, audit of 2026-11-26, report-only): analysis/audit1/results/metrics2_roads.json (H32; told in @sec-ch6-vs-controllers) --> And the lane-change settings were not varied.
+
+<!-- source: docs/local/testing/plant_vv_record_v0.md §4 (M1), restated for the final benchmark by docs/local/writing/plant_record_review.md F5; docs/local/research/plant_record_review_2026-11-20/appendix_closings.txt (end_stop2 medians 228 LP-R to 361.5 NC; alks_full_creep medians 10 to 14); docs/local/research/results/merge_vv/reading.md §5; docs/local/research/protocols/merge_vv.md §5 (VV-D11); docs/my_thesis/qmd/outline.qmd (open point 3 on the claim) -->
+
+## The plant's successive configurations {#sec-plant-history}
+
+The plant was not designed once. @tbl-plant-history in @sec-app-plant-history lists its eight configurations, from a lane-drop corridor on which two means of the human drivers were scaled, through a single merge adopted after earlier results were withdrawn as artefacts of a junction model (@sec-earlier-withdrawal), to the frozen reference, each with its reason and whether it was fixed before or after the data that prompted it. Twice, the plant was found to cause hard braking that the once-per-second measure missed, first through its own no-passing rule and then through the instant return of the gap; part of a gain recorded earlier had come from the first defect.
+
+<!-- source: docs/local/decisions.md V187-V188 (step 1), V256, V258, V264 (step 2), V314, V322-V329 (step 3), V354 (step 4), V367-V371 (step 5; V371: "part of P0's recorded gain came from the hidden braking"), V372-V376 (step 6), V377-V383 (step 7); table and evidence in @sec-app-plant-history -->
+
+Two choices were made after their data and are disclosed: the lane-change setting was the author's pick from a table of runs without a controller, and the look-ahead and braking bound of the no-passing rule were chosen after a failed check, on used scenarios.
+
+<!-- source: docs/local/decisions.md V323, V324, V328 (author's pick from a table), V374-V376 (chosen after the failure, on used scenarios) -->
+
+The order of events limits what the record can say. A caveat recorded when synthetic plants were chosen asks that the properties of a plant that bear on control be fixed before any control result. That order was kept for each check and broken for the sequence as a whole: steps 5 to 7 came after controllers had run on the earlier configurations, and the stated use was written after two studies had used the final one. Each change corrected a measured defect in what the plant did, not a ranking of controllers. This is reported, not repaired.
+
+<!-- source: docs/local/decisions.md V245 (caveat); docs/my_papers/paper_1/qmd/_ported/s3_the_instrument.md ("What verification changed, and when") -->
+
+## Limits carried by every result {#sec-plant-limits}
+
+Every requirement that is partial, an open gap, a stated limit or future work maps to at least one numbered limit that results carry, and so do the conditions of met requirements and the items without a requirement. The 28 limits are listed in @tbl-plant-limits (@sec-app-plant-limits), each with the requirements it comes from; @tbl-plant-limits-summary groups them.
+
+| Group | Limits | In short |
+|---|---|---|
+| Model and calibration | L1 to L8 | no site; human-driver means scaled elsewhere; own lane-change and no-passing settings; default automated-car model; regulation not analysed; no human adaptation; time steps not varied |
+| Geometry and merging | L9, L10 | 295-m lanes without a taper; lane-end standing in every arm |
+| Actuator and information | L11 to L14 | ideal information; return rate 0.2 s per second; hard braking through short gaps; earlier inputs not normalised |
+| Measurement | L15 to L18 | one-second braking sample; close-following at 1 Hz; five counters untraced; delay reference |
+| Checks of the mechanics | L19 to L23 | draws partly checked; slowdowns; teleports and contact; reproducibility |
+| Field comparisons and location of gains | L24 to L26 | capacity drop and detector data future work; gains located for one cell |
+| Scope and record | L27, L28 | beyond the stated use; no review by a person outside the project |
+
+: The numbered limits of the plant, by group. {#tbl-plant-limits-summary}
+
+<!-- source: grouping of @tbl-plant-limits; map checked by docs/local/research/plant_record_review_2026-11-20/tally_requirements.py (tally_requirements.txt: 28 limits, no map problems); docs/local/writing/plant_record_review.md F7 -->
+
+
+## How far the final benchmark goes beyond the stated use {#sec-plant-beyond}
+
+The final benchmark of @sec-drl-vs-rules runs on the frozen configuration: its plant settings equal those of the plant file the record documents. Its scenarios do not stay inside the stated use. @tbl-plant-beyond sets the two side by side.
+
+| Dimension | Stated use | Final benchmark, nominal | Stress conditions |
+|---|---|---|---|
+| Share of automated cars | 50 %; 30 to 70 % in steady traffic at 5,300 veh/h | drawn per scenario in 25 to 50 % | 10 to 20 % in one condition |
+| Demand | constant within a run, 4,090 to 6,000 veh/h | a ramp in 60-s steps between two levels in 4,500 to 6,000 veh/h | 6,000 to 6,500 veh/h; a surge of ±700 veh/h; an oscillation of ±500 veh/h; ramp arrivals in bursts |
+| Slowdown | none, or a tapered slowdown: the two fixed ones and, by the later reading of @sec-app-plant-use, the one of the merge study | drawn: none with probability one third; otherwise one on one of three sections, to 25 to 60 km/h for 60 to 180 s (342 of 500 scenarios) | 15 km/h for 300 s; a human-driven car braking to 30 km/h every 120 s |
+| Human drivers and trucks | as in @tbl-plant-drivers | the same | assertiveness 2.0 for human-driven cars; gaps about 12 % shorter; heavy rain; ten trucks capped at 40 km/h |
+| Link between automated cars | ideal | ideal | lost for 120 s |
+| Acceleration lanes | 295 m | 295 m | 295 m |
+
+: The stated use against the conditions of the final benchmark. {#tbl-plant-beyond}
+
+<!-- source: docs/local/testing/plant_vv_record_v0.md §1; /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md §2, §3; code v5b2/freeway/disturbances.py:68-74 (random slowdown: none with probability one third; section 3, 4 or 5; 25-60 km/h; 60-180 s; onset 400-1,200 s; taper 20 s); v5b2/freeway/environments.py:97-104 at tag baseline-v6, from which the worktree differs since decision V723 (60-s steps); /home/catalin/work/phd/v5b1_runs/baseline_v6/reading/reading.md line 213 (342 with a slowdown); docs/local/writing/brief.md "Close drivers"; analysis/t1107/data/env_v3.json against docs/local/research/baseline_v3/plant_c3.json -->
+
+Three points follow.
+
+**The nominal scenarios lie beyond what the record checked.** Shares of 30 and 70 % were checked only in steady traffic at one demand level. The benchmark combines shares down to 25 % with changing demand and, in about two scenarios of three, a randomly drawn slowdown, the kind that an earlier decision labelled as outside the use. No stored record extends the stated use to these ranges. The benchmark is therefore reported as going beyond the stated use, and the use is not amended (L27).
+
+<!-- source: docs/local/writing/brief.md, V704 item 7 -->
+
+[TODO: two records disagree on whether the nominal benchmark lies inside the stated use; both are quoted in the comment below]
+
+<!-- TODO detail: plant record §1 (Amendment): "Other demands and perturbed traffic at shares other than 50 % stay outside until checked". Benchmark protocol t1116_bench.md §6: "Every stress row is outside the plant's validated intended use and is labelled so (V245)", which implies that the nominal rows are inside. Of the entries of docs/local/decisions.md that mention the intended use (V456, V462, V480, V510, V521, V523, V531, V665), none amends the share beyond 30 to 70 % in steady traffic at 5,300 veh/h (V510, V521 C-D14, V523). On slowdowns: V462 (4) labels rows under the "random training slowdown draw" as "outside the plant's stated intended use", and V521 C-D2 reads the two named slowdowns as examples for one further cell; see the TODO in @sec-app-plant-use. /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md also says of the stress conditions only: "Outside the plant's validated intended use". -->
+
+**The stress conditions lie further out.** Each changes one thing in the plant, and several of the values were chosen, not derived: the overload range, the oscillation, the braking of the human-driven car, the hard slowdown, and the time and length of the link's loss. The stress part of the benchmark describes; it does not test a claim.
+
+**What carries over, and what does not.** The mechanics are the same in every scenario: the execution of commands, the counters, the checks of determinism and of plant identity per machine, and a smoke check per condition. Evidence that the plant behaves plausibly does not carry over: for the stated use it is partial, and beyond it there is only the smoke check.
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md §3 (values chosen, not derived), §5, §6; docs/local/testing/plant_vv_record_v0.md §1 -->
+
+## Discussion {#sec-plant-discussion}
+
+The research question asked what a plant must satisfy and whether this one does. The record gives the requirements, and the answer to the second part is: partly. The thirteen that are met concern mechanics: the network, the insertion queue, the gap command, determinism, traceability and, for the final benchmark, teleports and same-lane contact. The ones that are open concern behaviour and measurement: whether congestion in the plant has the features of real congestion, whether lane flows are plausible, whether merging at the lane end resembles what drivers do, and how much hard braking a once-per-second sample misses. The first two need new runs against field data and are left to future work.
+
+That split is the main finding of the chapter. Verification of the mechanics was possible and largely done, and it changed the plant three times. Comparison with field behaviour, attempted where data could be reached, gave one difference (longer accepted gaps than at two field sites), one comparison that could not be read, and outside judgements against the standing at lane ends. Two practices are carried into the method of @sec-method: counting at the resolution of the fastest actuator, which found braking that 1-Hz measures had missed twice in the plant's history and once, after the data, in the final benchmark, and tracing a sample of what a counter counts.
+
+For the rest of the thesis the chapter yields the scope sentence. Every statement of the learned policies' advantage holds in this plant, with 295-m acceleration lanes ending without a taper, and with the plant's return rate of the gap command.
+
+::: {.callout-warning}
+## What this does not show
+
+- **That the plant resembles a real freeway.** No output of the plant was calibrated to a site. The capacity drop is not settled and lane flows were not compared with detector data; both comparisons are future work.
+- **That merging in the plant is realistic.** Its human drivers accepted longer gaps than drivers at two field sites; the comparison of stops before merging could not be read; the one field study found judges the standing at lane ends unrealistic; and the simulator's own documentation says that human drivers behave differently there.
+- **That the 295-m behaviour is an artefact.** The lane-length runs measure how much a result depends on lane length. They cannot say which length is closer to reality.
+- **That commanded automated cars would behave as modelled.** The cars follow a textbook model with default parameters, an ideal link and exact roadside information. No field data of commanded automated cars exists.
+- **That the results hold at another return rate of the gap command.** A slower return changed the braking picture in a screen; the results were not re-tested at other rates.
+- **That the final benchmark lies inside the documented use.** Its shares, demand ramps and random slowdowns go beyond the stated use, and its stress conditions further.
+- **That the benchmark's braking counts are complete.** Under control its one-second sample catches only 57 to 68 % of the automated cars' seconds of braking beyond the service limit.
+- **That the record is complete.** It is a draft, reviewed by a separate automated review but not by a person outside the project, with 10 requirements partly met and two field comparisons left to future work.
+:::
+
+## Chapter summary {#sec-plant-summary}
+
+- The plant is a synthetic 6.8-km freeway with two on-ramps, in which the time gap of automated cars can be commanded at four levels. A command takes effect only behind another automated car within 150 m, moves one level per 10 s, and returns to the default at 0.2 s per second.
+- Four components are this thesis's own model and have no field comparison: the no-passing rule, the lane-change assertiveness, the return rate of the gap, and the slowdown taper.
+- The plant is documented for a stated use in a draft record of 28 requirements (@sec-app-plant-record): 13 met, 10 partial, no open gap, 3 stated limits, 2 future work. The evidence covers the final benchmark fully for 16 of them.
+- Verification removed two sources of hard braking that 1-Hz measures did not see, and one counter that did not count what it was read as. In the final benchmark teleporting was off by setting, a vehicle stood still for 300 s in 4 of 7,500 nominal runs, and no two vehicles came into same-lane contact.
+- The plant's merging drivers accepted longer gaps than field drivers; a second field comparison was not informative.
+- In this plant, with 295-m acceleration lanes ending without a taper, the earlier learned policy had less close-following than the look-ahead rule; with 600-m lanes it did not.
+- The final benchmark goes beyond the stated use, which is not amended. Every result carries the limits of @tbl-plant-limits.
+
+<!-- source: summary of this chapter; tally counted from @tbl-plant-requirements by docs/local/research/plant_record_review_2026-11-20/tally_requirements.py (tally_requirements.txt); 300-s standing: appendix_closings.txt in the same folder -->
+

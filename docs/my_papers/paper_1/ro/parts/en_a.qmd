@@ -1,0 +1,135 @@
+---
+title: "Learned versus rule-based time-gap control for automated cars at a simulated freeway merge"
+author:
+  - name: Catalin Niculescu
+date: today
+abstract: |
+  We compare per-vehicle learned time-gap policies with three rule controllers carried over from earlier studies, a predictive rule selector that switches among those rules, and no control, on a synthetic three-lane freeway with two on-ramps and 25-50 % automated cars. The measures, their margins and the interval level were fixed in the analysis code before the evaluation runs. On 500 scenarios not used before, in this plant, with 295-m acceleration lanes ending without a taper, two trainings of five learners each had less close-following (time-to-collision below 3 s, a surrogate measure) than each of the four controllers (median paired difference 10-13 % of the controller's median), with delay not worse by more than 1 %. Against no control, every controller reduced delay by 16-18 %, none had clearly less close-following, and all braked beyond the service limit more often. In this plant, with 295-m acceleration lanes ending without a taper, the result held in part in subsets of the scenarios and under twelve stress conditions: not, among others, at a mean demand of 5,500-6,000 veh/h, for one training at 4,500-5,000 veh/h, or at 10-20 % automated cars. Every statement is conditional on this plant, and the rules were not re-tuned for the benchmark.
+keywords: [automated cars, time gap, freeway merging, deep reinforcement learning, microscopic simulation, benchmark]
+bibliography: references.bib
+---
+
+## Introduction
+
+Automated cars that accept a commanded time gap give a road operator a new actuator. Short gaps raise the flow a lane can carry; long gaps leave room for merging vehicles. Deciding where and when each automated car should keep which gap is a control problem. For related freeway problems such as variable speed limits, learned controllers have been proposed beside model predictive ones [@Kusic2020; @Hegyi2005].
+
+Two obstacles stand between a simulated result and a statement about such control. One is that traffic with a large share of command-following automated cars exists on no road, so no field data of it can be collected. Nor can a learning controller explore randomly on live traffic, because random exploration is costly [@Han2022]. The other is that a simulated comparison is only as strong as its opponents and its conditions: a learned policy that beats an untuned rule on scenarios chosen after the fact shows little. For deep reinforcement learning, reported gains are hard to interpret when variance across runs and statistical uncertainty are not reported [@Henderson2018; @Agarwal2021].
+
+This paper addresses the second obstacle and is explicit about the other. It asks one question: *on a synthetic freeway merge, documented for a stated use, do per-vehicle learned time-gap policies improve on rule controllers at equal delay?* Equal delay means delay not worse by more than 1 % (@eq-main).
+
+The paper reports one benchmark. Two learned trainings meet three rules carried over from earlier studies, a predictive rule selector built on those rules and no control, on 500 scenarios that no arm had been tuned or trained on. The measures, the margins and the interval level were fixed in the analysis code before the runs, and every effect fixed in advance was recomputed from the stored runs by an automated review with separately written code. Subsets of the scenarios and twelve stress conditions show where the result holds and where it does not; that part is descriptive.
+
+All results are statements about the simulated plant. @sec-limits lists what they do not show.
+
+## Related work
+
+Learned traffic control has been studied for variable speed limits on freeways [@Kusic2020; @Han2022; @WuY2020], and for automated cars in mixed traffic [@Kheterpal2018; @Kreidieh2022]. Part of this work, and of non-learning control with automated cars, is evaluated on synthetic or benchmark networks: a three-lane synthetic freeway stretch [@Han2022], a ring road [@Kheterpal2018], or, for a predictive controller, a hypothetical freeway [@Li2019]. The plant used here belongs to that tradition and makes no claim to represent a particular road.
+
+Because crash records of mixed traffic do not exist, one study assesses risk with time-to-collision and a default threshold of 3 s [@HuaFan2024] [VERIFY]. We use the same threshold and name the measure a surrogate throughout.
+
+Classical freeway controllers, including model predictive control of ramp metering and speed limits [@Hegyi2005], are the natural opponents of a learned policy. Concerns about how learned controllers are evaluated, such as variance across runs and the treatment of uncertainty, are documented for deep reinforcement learning [@Henderson2018; @Agarwal2021]; this benchmark uses paired scenarios, intervals over scenarios and learners, and measures and margins fixed in advance.
+
+## System model {#sec-model}
+
+### The plant
+
+The plant is a synthetic 6.8-km freeway with three main lanes and two single-lane on-ramps, simulated in SUMO 1.27.1 [@Lopez2018] with a 0.1-s step (@fig-plant). Every lane has a 100-km/h limit. The ramps join at 3.5 km and 5.0 km, each through an acceleration lane of 295 m that ends without a taper. Vehicles enter as a Poisson stream; the demand is the total over the three entries, split 70/15/15 over the mainline and the two ramps. A run lasts 1,800 s: 300 s of warm-up and a 1,500-s measurement window, to which every measure refers.
+
+![The synthetic freeway (not to scale). Merging takes place on the two acceleration lanes, which end without a taper.](figures/fig_plant.svg){#fig-plant}
+
+The plant is documented for a stated use in a plant record (supplementary material), which is a draft and has not been reviewed. Its stated use is the comparison of gap controllers at 50 % automated cars, in steady traffic or with two fixed slowdowns. The benchmark's range of shares, its demand ramps and its random speed-limit drops go beyond that use, and the stress conditions go further.
+
+The model rests on the following assumptions.
+
+- **A1.** Human-driven cars and trucks follow the car-following model that SUMO calls Krauss, which the simulator's documentation describes as the Krauß model [@Krauss1998] with some modifications. Of all vehicles, 7.5 % are trucks, limited to 90 km/h.
+- **A2.** Automated cars are modelled as cars with an automated lane-keeping system (ALKS) that keeps a time gap. They follow the Intelligent Driver Model [@Treiber2000] with a default time gap of 1.6 s, act every 0.5 s and desire exactly the speed limit.
+- **A3.** The geometry is synthetic and the driver models are not calibrated to a site. The means of the human drivers' gap parameter and action step were scaled on another synthetic road to a published capacity-drop range, and some bounds of their distributions have no source.
+- **A4.** Messages between automated cars within 150 m, and from the roadside, arrive without delay or loss. The roadside measures the mean speeds of the road sections and the counts on the acceleration lanes without error or delay, and each automated car knows its position.
+- **A5.** Human drivers do not change their behaviour in response to automated cars.
+- **A6.** Automated cars do not pass on the right: above 60 km/h and outside the acceleration lanes, their speed is capped at that of a slower vehicle ahead in the lane to the left within 8 s of travel, reached with braking of at most 4.4 m/s². This rule is our own model. Lane changes follow the simulator's lane-change model, with an assertiveness of 1.4 for all vehicles, a value we set from a score of runs without a controller. That score combined six quantities, among them close-following and two counts of braking, measures of the kind on which the controllers are later compared with no control. Neither the rule nor the value was compared with field data.
+
+@tbl-drivers gives the driver and vehicle parameters behind A1 to A3 as the simulator holds them. The accelerations, the decelerations and the standstill distance are the simulator's defaults for the vehicle class. The human drivers' time-gap parameter is drawn from a beta distribution with a mean of 1.15 s and a standard deviation of 0.43 s, values taken from a study of close following on two motorways [@AlObaedi2019] [VERIFY], whose abstract gives about 1.1 s and 0.42 s, and then scaled by 0.8; their imperfection and action step are drawn from the percentiles that a calibration study of this car-following model on a signalised urban corridor reports [@Schrader2024], the action step scaled by 0.5 (A3). The automated cars' default gap of 1.6 s is the minimum time gap that UN Regulation No. 157 lists for cars at 60 km/h, the highest speed of its table [@UNR157]; the plant uses it at all speeds, as a placeholder.
+
+| Parameter | Human-driven car | Truck | Automated car |
+|---|---|---|---|
+| Car-following model | Krauss | Krauss | Intelligent Driver Model |
+| Time-gap parameter, s | drawn; realised mean 0.93 (5th to 95th percentile 0.38 to 1.46) | 1.0 | 1.6; commanded down to 0.8 |
+| Imperfection | drawn; realised mean 0.37 | 0.5 | none |
+| Action step, s | drawn; realised mean 0.21, median 0.1 | 0.1 | 0.5 |
+| Acceleration, m/s² | 2.6 | 1.1 | 2.6 |
+| Service deceleration, m/s² | 4.5 | 4.0 | 4.5 |
+| Emergency deceleration, m/s² | 9.0 | 7.0 | 9.0 |
+| Standstill distance, m | 2.5 | 2.5 | 2.5 |
+| Desired speed over the limit | drawn; mean 0.98, standard deviation 0.12 | drawn; mean 0.878, standard deviation 0.055; capped at 90 km/h | exactly 1.0 |
+| Lane-change assertiveness | 1.4 | 1.4 | 1.4 |
+
+: Driver and vehicle parameters of the plant. "Realised" values come from a read-back of the draws. {#tbl-drivers}
+
+Under A2, an automated car $i$ with speed $v_i$, approaching its leader at rate $\Delta v_i$, seeks the gap
+
+$$
+s_i^{*} = s_0 + \max\!\Big(0,\ v_i \tau_i + \frac{v_i \, \Delta v_i}{2\sqrt{a b}}\Big),
+$$ {#eq-gap}
+
+where $s_0 = 2.5$ m is the standstill distance, $a = 2.6$ m/s² the acceleration, $b = 4.5$ m/s² the service deceleration and $\tau_i$ the time gap. At steady speed the desired gap is $s_0 + v_i \tau_i$; the gap the car keeps is larger, and much larger near its desired speed, because the model's acceleration also holds a free-road term. At 100 km/h the commanded part $v_i \tau_i$ is 22 m at 0.8 s and 44 m at 1.6 s.
+
+### The actuator
+
+The controlled quantity is $\tau_i$ in @eq-gap, with four levels: 1.6, 1.2, 1.0 and 0.8 s. Controllers are called every 5 s. A rule or the predictive rule selector requests a level for every automated car at each call; a learned policy requests one for a car every 10 s. A car's level moves one step towards the requested level, at most once per 10 s, so going from 1.6 s to 0.8 s takes at least 20 s. The finer grid is an advantage given to the rules; its size was not measured.
+
+The level takes effect only while the car follows another automated car within 150 m and has had the same leader on two consecutive 1-s updates; otherwise the default 1.6 s applies. The applied gap rises by at most 0.2 s per second.
+
+### The control problem
+
+A controller maps an observation to a requested level for each automated car. The learned policies observe 16 quantities that are available on board or broadcast by the roadside, among them the car's position and speed, the gap to its leader and the number of vehicles on the two acceleration lanes. One network with two hidden layers of 64 units is shared by all cars and was trained with proximal policy optimisation [@Schulman2017]. A *training* is one configuration; each was run five times with different seeds, and each run is a *learner*.
+
+The reward of car $i$ for a 5-s control step is
+
+$$
+r_i = \big\langle\, p_i + g - w_e\, e \,\big\rangle - w_m\, m_i ,
+$$ {#eq-reward}
+
+where $\langle\cdot\rangle$ is the mean over the seconds of the step, $p_i$ is the per-car part, $g$ a part shared by all cars, $e$ the number of new events in that second that the simulator flags because a vehicle came closer to its leader than a set gap (the 2.5-m minimum gap for human-driven cars, a tenth of it for automated cars; $w_e = 10$), and $m_i = 1$ if the car's level changed in the step ($w_m = 0.01$).
+
+The per-car part is
+
+$$
+p_i = \tfrac{1}{2}\Big(\min\big(\tfrac{v_i}{v_{\max}},1\big)-1\Big) + \tfrac{1}{2}\Big(\min\big(\tfrac{\bar v_i}{v_{\max}},1\big)-1\Big) + w_q \min\big(\tfrac{q_i}{q_{\mathrm{ref}}},1.5\big) - w_s\Big(c_i + h_i + \tfrac{1}{2}\,(c_{f(i)} + h_{f(i)})\Big),
+$$ {#eq-percar}
+
+where $v_{\max} = 100$ km/h, $\bar v_i$ is the mean speed in the car's 200-m road section, $q_i$ the car's speed divided by its spacing, $q_{\mathrm{ref}} = 0.6$ veh/s, $c$ and $h$ indicate a time-to-collision below 3 s and braking at 3 m/s² or harder, $f(i)$ is the car's follower, $w_q = 0.4$ and $w_s = 10$. The shared part is $g = (\tilde q / d - 1) + (\bar v / v_{\max} - 1) - (n / n_{\mathrm{ref}} - 1)$, with $\tilde q$ the smoothed flow past the second merge, $d$ the demand, $\bar v$ the mean speed of all vehicles, $n$ the number of vehicles in the system and $n_{\mathrm{ref}}$ its value under no control.
+
+Each learner ran 500 updates on three environments, each episode at one constant demand level (seven levels, 4,500-6,000 veh/h) with the random speed-limit drop of @sec-protocol. No learned policy was trained on a demand ramp, and no rule was tuned on one. The predictive rule selector's cost model was fitted on 40 scenarios drawn like the benchmark's (25-50 % automated cars, a demand ramp, the random speed-limit drop), on separate seeds. The three rules and both learned trainings had been run on scenarios of this kind in the earlier study on whose data they were picked. The close-following term $c$ of @eq-percar is the measure of @eq-main, so the learned policies were trained on the measure they are judged on.
+
+### The arms
+
+@tbl-arms lists the arms. Nothing was re-tuned or retrained on the benchmark's 500 scenarios.
+
+| Arm | Decides from | Rule or model | How it was set |
+|---|---|---|---|
+| No control (NC) | nothing | every automated car keeps 1.6 s | reference |
+| Look-ahead rule (LA) | roadside mean speeds in 200-m sections | 1.2 s if the mean speed in the two 200-m sections ahead of the car's own section (those holding a vehicle) is below 16 m/s, else 0.8 s | picked from a grid of 70 rules in an earlier study, 12 of them of this form, on 20 tuning scenarios at 50 % automated cars, 5,300 veh/h and two fixed speed-limit drops after the downstream merge |
+| Zone rules (ZR1, ZR2) | the car's position and speed, and a roadside count of vehicles on the two acceleration lanes | in each of five zones along the road, one of two tuned levels; the second applies when the car's speed is below a threshold and the count is at least another | evolutionary search (CMA-ES [@Hansen2001] with a diagonal covariance matrix [@Ros2008] [VERIFY]) at 50 % automated cars and 5,300 veh/h, ZR1 with the same two fixed drops and ZR2 with one fixed drop between the merges; stopped at 40 generations while still improving |
+| Predictive rule selector (PRS) | roadside state | @eq-prs | cost model fitted on data from 40 separate scenarios drawn like the benchmark's |
+| Learned policies (LP-F, LP-R) | the car's observation | a shared neural policy | 500 updates, five learners each; LP-F trained at a fixed 37.5 % of automated cars, LP-R over 25-50 % |
+
+: The arms of the benchmark. {#tbl-arms}
+
+The three rules are transfers. They were tuned for another operating point and were not re-tuned for the benchmark's shares, demand ramps or random speed-limit drops; "rule" in this paper always means such a transferred rule. The predictive rule selector is not a transfer in this sense: its cost model was fitted on scenarios drawn like the benchmark's.
+
+LA was picked for close-following, not for delay. Of the grid's 70 rules, 49 had at most 10 % more delay than a fixed 0.8-s gap on the 20 tuning scenarios, and LA had the least close-following among them. On those scenarios it had 38 % less close-following than the fixed gap (97.5 % interval 27 to 48 %) and 8 % more delay (from 20 % more to 3 % less), as median paired differences in % of the fixed gap's median. The pick was recomputed for this paper from the stored tuning runs and equals the stored one.
+
+ZR1 is a candidate of the fourth of its search's 40 generations. The search only penalised delay beyond 1 % above that of a fixed 0.8-s gap; the three candidates with a lower loss when re-scored at its end, two from later generations and the search's mean, had 2.4 to 2.6 % more delay than the fixed gap on the tuning scenarios, above the 2 % limit that the pick applied.
+
+The arms do not see the same roadside data. LA reads the mean speeds of the two 200-m sections ahead of a car's own, and the predictive rule selector speeds and counts in every zone and the ramp queues. A learned policy observes the mean speed of its own section and of the zone around the upstream merge, and the vehicles on the two acceleration lanes. This is an advantage in information given to LA and the predictive rule selector; its size was not measured.
+
+The predictive rule selector (PRS) is not model predictive control in the classical sense, in which a traffic-flow model predicts the effect of the control inputs (for an example in freeway control see [@Hegyi2005]). A small neural network $f_\theta$, fitted on simulated runs, predicts the cost over the next 300 s of holding each of $K = 4$ candidates (LA, ZR1, ZR2 and a fixed 0.8-s gap), and every 30 s the controller switches to the cheapest:
+
+$$
+k_t = \arg\min_{k \in \{1,\dots,K\}} f_\theta(x_t, k).
+$$ {#eq-prs}
+
+The cost is delay plus 10 times close-following; it has no braking term. The roadside state $x_t$ holds speeds and counts per zone, counts on the acceleration lanes and ramp queues, and neither the share of automated cars nor the demand. The network was fitted on data from 40 scenarios outside the benchmark, drawn like the benchmark's on separate seeds (28 for the weights, 4 for early stopping, 8 held out; held-out R² 0.84). On 30 further scenarios the controller's median cost was below that of LA alone, which was the check fixed in advance, and above that of ZR1, ZR2 and the fixed 0.8-s gap alone.
+
+The arms were chosen after an earlier study, on its data, and before the benchmark was run. The three rules come from that study's 27 arms without learning (no control and an earlier predictive rule selector among them), each for its own reason: LA was clearly beaten by no other arm, ZR1 was the strong rule against which the learned policies showed no clear advantage in that study, and ZR2 tied for the lowest delay. The two learned trainings are two of eight evaluated in that study, six of which, these two among them, it could not tell apart. Eight of the 27 arms have an origin that must be told: seven rules were tuned, and the earlier selector was fitted in part, under a slow-truck condition of a still earlier study (LA, ZR1 and ZR2 were tuned before that condition was run, and the selector of this benchmark was fitted anew for it), and that condition came to be evaluated only because a plant check it had failed was exchanged for a new one once the failure was known, which that study's record lists as a departure from its protocol.
+

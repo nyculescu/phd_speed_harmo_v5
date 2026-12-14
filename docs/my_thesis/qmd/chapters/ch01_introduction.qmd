@@ -1,0 +1,299 @@
+# Introduction {#sec-introduction}
+
+::: {.callout-note appearance="simple"}
+## In brief {.unnumbered}
+
+- Automated cars keep a set time gap to the vehicle ahead. This thesis asks whether a traffic controller that sets that gap for each automated car separately, by a rule written by hand or by a policy learned with deep reinforcement learning, does better than rules and than leaving the gap at its default.
+- No road carries such traffic, so everything is studied on one simulated, synthetic freeway. Every result is a statement about that model, and the thesis argues what such a statement is worth.
+- In the final benchmark of 500 simulated scenarios, in this plant, with 295-m acceleration lanes ending without a taper, the two learned policies had 9.9 to 13.1 % less close-following (time spent closing on the vehicle ahead with a time-to-collision below 3 s, a surrogate measure) than three rules carried over from earlier studies and a selector built on them, at delay not worse by more than 1 %.
+- Every controller, learned or not, had 16.5 to 18.3 % less delay than no control and braked harder than the service limit more often. With 600-m acceleration lanes the learned policies showed no gain on any measure against the reference rule^[D](#sec-ch7-disclosures)^, and with 10-20 % automated cars every controller lost most of its delay gain over no control.
+- Controllers that chose among stored rules by the traffic condition did not improve on the rules they were built from, in delay or close-following.
+:::
+
+<!-- source (in brief): as in @sec-intro-results: runs/baseline_v6/reading/reading.json (9.9 to 13.1 %, delay within 1 %); local/research/t1116_extra/extra16.md (16.5 to 18.3 %, braking against no control, 10-20 % automated cars); runs/t1112_remote/a/a_reading.json (600-m lanes); runs/baseline_v6/reading/reading.md, runs/baseline_v5/runs/planb_s34_remote/asch/asch.json, runs/t1113_remote/read.txt (selecting or looking up rules); the mark on the clause on the 600-m lanes, by local/decisions.md V734: the one rule of the benchmark policies' 600-m check is LA2, runs/t1112_remote/pre/run_a.log:14298, a pick of the slow-truck condition (local/decisions.md V726) -->
+
+<!-- Paths in the source comments: runs/ = /home/catalin/work/phd/v5b1_runs/; local/ = /srv/shared/Workspace/phd/phd_speed_harmo_v5b1/docs/local/; code/ = /home/catalin/work/phd/wt/t1116 at tag baseline-v6 (line numbers under this path are those of the files at that tag, read with git show baseline-v6:PATH; three files of the worktree were changed after the tag, v5b2/freeway/environments.py, v5b2/freeway/evaluate.py and v5b2/sim/runner.py, by the port of decision V723, so their lines there differ); outline = /srv/shared/Workspace/phd/phd_speed_harmo_v5b1/docs/my_thesis/qmd/outline.qmd. Every number below is also reported, with its source, in the chapter named beside it. -->
+
+## Motivation {#sec-intro-motivation}
+
+A freeway carries its traffic well until a merge, a lane drop or a slowdown asks more vehicles to pass a point than the road can serve. A queue then forms. At many active bottlenecks the flow that leaves the queue is lower than the flow that passed before it formed: a recent paper summarises earlier field studies as reporting reductions of 3 to 18 % [@Han2026] [VERIFY]. Much of freeway control aims at this loss (@sec-lit-drop). Ramp meters, variable speed limits and mainline signals try to keep a bottleneck out of the congested state, or to dissolve a jam once it has formed. Simple control laws with a few parameters have been run on real motorways, among them a coordinated ramp-metering strategy on six consecutive on-ramps [@Papamichail2010] [VERIFY] and a speed-limit algorithm against moving jams [@Hegyi2010] [VERIFY]. A survey reviews the control approaches developed for freeways over the last decades [@Siri2021] [VERIFY]; @sec-literature reviews the field as far as this thesis needs it.
+
+Automated cars add an actuator. In this thesis an *automated car* is a car with an automated lane keeping system (ALKS), the system type approved under UN Regulation No. 157 [@UNR157] [VERIFY], modelled as a car that keeps a set time gap to the vehicle ahead. Up to 60 km/h the regulation fixes minimum time gaps that rise to 1.6 s; above that speed it refers to the following distances of the country of operation [@UNECE2025] [VERIFY]. The time gap is a capacity lever. At steady speed the distance a car keeps grows with its time gap, so a lane of cars at short gaps can carry more vehicles per hour, while long gaps leave room for vehicles that merge. A field and simulation study reports that the time-gap policy of the regulation gives stable but lower traffic flow [@Mattas2021] [VERIFY]. Changing the time gap of cars with adaptive cruise control per motorway section has been proposed as a traffic control strategy [@Manolis2020] [VERIFY], and reinforcement learning has been used to set the time gap of adaptive cruise control for each freeway section [@Elmorshedy2023] [VERIFY] and to regulate density near bottlenecks through time-gap or distance commands to it [@Veksler2024] [VERIFY]. A learned policy has also set the gap of each equipped vehicle: in simulation, as a distance chosen every second [@Das2021SAINT] [VERIFY], and on a fleet of 100 vehicles on a freeway, as one of three gap settings of the stock cruise control [@Jang2025] [VERIFY].
+
+This thesis uses the actuator at that resolution: a controller requests a time gap for each automated car separately, from what that car and the roadside observe. A rule written by hand can do this. So can a policy learned by deep reinforcement learning, which offers a way to find a feedback law per car without writing it down. Learned traffic controllers, however, are trained in simulators, because random exploration in live traffic is costly, and their performance then depends on the accuracy of the simulator [@Han2022Jam] [VERIFY]. How they are evaluated has also been questioned: a survey of reinforcement learning for dynamic traffic control states that only a few studies isolated the training and the testing environments [@Han2023Survey] [VERIFY], and the authors of an open collection of traffic controllers state that many published studies still rely on single-run evaluations [@Riehl2026] [VERIFY].
+
+Two questions follow, and the thesis is built around them. When does adaptation pay in this setting: when does a controller that reacts to the traffic around each car do better than a constant setting, or than a rule tuned elsewhere? And how can that be measured honestly when the system in question exists on no road?
+
+<!-- source: outline ("When does adaptation pay in road traffic, and how do we measure it honestly?"); local/writing/literature_notes.md (Han2026, Papamichail2010, Hegyi2010, Siri2021, UNECE2025, Mattas2021, Manolis2020, Elmorshedy2023, Veksler2024, Han2022Jam, Han2023Survey, Riehl2026) -->
+
+The title of the thesis, "Adaptive driving algorithms for intelligent road traffic systems", is read in this sense. The *driving algorithms* are controllers that set one parameter of how automated cars drive, the time gap they keep. *Adaptive* means feedback on local traffic: the command depends on the current traffic around the car or on the road ahead. It does not mean adaptive control in the formal sense, in which a controller adjusts its own parameters during operation, and the thesis does not claim that the learned policies adapt better than the rules; that was not shown (@sec-learning-or-adaptation). *Intelligent road traffic systems* are the roadside and vehicle systems through which a road operator would issue such commands. In the United States reference architecture for intelligent transport systems, the nearest service packages in the pages read are speed harmonisation (TM21), speed recommendations to vehicles with cooperative adaptive cruise control (VS15) and coordinated merging between connected vehicles (VS16) [@ARCIT2026] [VERIFY]; none of them, as described there, has the roadside command the time gap of automated cars.
+
+<!-- source: local/writing/literature_notes.md (ARCIT2026: TM20, TM21, VS15, VS16 as read on the ARC-IT 9.4 pages); docs/my_thesis/qmd/outline.qmd (ARC-IT framing marked [VERIFY codes]) -->
+
+## The system and why it cannot be observed on a road {#sec-intro-system}
+
+### The controlled system {#sec-intro-controlled}
+
+The system studied is a freeway on which a quarter to a half of all vehicles are automated and take a time-gap command from a traffic controller, while the other vehicles are driven by people. It is studied in one simulated plant (@sec-plant): a synthetic freeway of 6.8 km with three main lanes and two single-lane on-ramps, simulated in SUMO [@Lopez2018] [VERIFY] with a step of 0.1 s. Each ramp joins through an acceleration lane of 295 m that ends without a taper. Every lane has a limit of 100 km/h. The network models no site, and no parameter was fitted to a site. @fig-intro-context shows the system and what crosses its boundaries.
+
+```{mermaid}
+%%| label: fig-intro-context
+%%| fig-cap: "The controlled system and its context. Everything inside the large box is simulated in the plant of @sec-plant; the road operator is not modelled. A requested time gap binds only behind another automated car within 150 m; human-driven vehicles never receive a command. Measures are read from the simulator's state, never from what a controller reports."
+flowchart TD
+  OP["Road operator<br/>(not modelled)"]
+  subgraph SYS["Simulated in one plant"]
+    RS["Roadside<br/>section and zone speeds,<br/>vehicle counts, ramp queues"]
+    TC["Traffic controller<br/>no control, a rule, the<br/>selector or a learned policy"]
+    subgraph ROAD["Synthetic freeway: 6.8 km, 3 lanes, 2 on-ramps"]
+      AC["Automated cars<br/>25-50 % of all vehicles"]
+      HV["Human-driven cars<br/>and trucks"]
+    end
+    ME["Measures<br/>delay, close-following, braking"]
+  end
+  OP -.->|"would issue commands through"| TC
+  ROAD -- "traffic state" --> RS
+  RS -- "every 5 s" --> TC
+  AC -- "own state, leader, follower,<br/>every 5 s" --> TC
+  TC -- "requested time gap:<br/>1.6, 1.2, 1.0 or 0.8 s" --> AC
+  AC <-->|"car following,<br/>lane changes, merging"| HV
+  ROAD -- "simulator state" --> ME
+```
+
+<!-- source: code/v5b2/freeway/environments.py:38 (150 m), :39 (levels), :996-1048 (16 values per automated car: own state, leader, follower, section and zone speeds, count on the acceleration lanes), :834-857 (binding), :840-853 (commands only to automated cars); code/v5b2/freeway/supervisory.py:92-98 (the selector also reads zone counts and ramp queues); code/v5b2/freeway/evaluate.py:91 (call every 5 s); code/v5b2/freeway/vehicles.py:93-95, :197-201 (share of all vehicles, 7.5 % trucks); local/research/baseline_v2/r2m3_spec.json (geometry) -->
+
+The command has four levels: 1.6, 1.2, 1.0 and 0.8 s, where 1.6 s is the default and the setting under no control. At 100 km/h the part of the desired gap that the command sets is 44 m at 1.6 s and 22 m at 0.8 s. Three properties of the actuator shape every result.
+
+- **Reach.** A level takes effect only while the car follows another automated car within 150 m and has kept the same leader for two consecutive 1-s updates; otherwise the default applies. At shares of 25-50 % the command binds in about 12-25 % of vehicle-seconds, for rules and learned policies alike.
+- **Timing.** Controllers are called every 5 s. A rule or the predictive rule selector requests a level for every automated car at each call; a learned policy requests one for a given car every 10 s. A car's level moves one step towards the requested level at most once per 10 s, so going from 1.6 s to 0.8 s takes at least 20 s (@fig-plant-timing). The finer request grid is an advantage given to the rules; its size was not measured.
+- **Return.** A shorter gap applies at once; a longer gap is approached by at most 0.2 s per second. This rate is a setting of the plant, not a property of real vehicles, and it turned out to matter (@sec-disturbed).
+
+<!-- source: code/v5b2/freeway/network.py, environments.py:38-39, :670-679, :751-763, :834-857 and evaluate.py:91, as cited in @sec-plant and in docs/my_papers/paper_1/qmd/index.qmd (System model); local/testing/plant_vv_record_v0.md PR-01 (294.72 m, no taper); 44 m and 22 m = 27.78 m/s x 1.6 s and x 0.8 s, arithmetic; local/research/protocols/t1109.md line 9 (about 12-25 % of vehicle-seconds) -->
+
+### The controllers {#sec-intro-controllers}
+
+@tbl-intro-controllers lists the controllers that appear in the thesis. Their full definitions are in @sec-drl-vs-rules and @sec-learning-or-adaptation.
+
+| Controller | Short name | What it does | How it was set |
+|---|---|---|---|
+| No control | NC | every automated car keeps 1.6 s | reference |
+| Fixed short gap; fixed 1.2-s gap | FG; FG-1.2 | every automated car requests 0.8 s (FG) or 1.2 s (FG-1.2) | no parameters; FG a reference rule of the earlier studies, FG-1.2 an arm of the screen of the return rate (@sec-disturbed) |
+| Look-ahead rule | LA | 1.2 s if the mean roadside speed over the next 400 m is below 16 m/s, else 0.8 s | a parameter grid in an earlier study, at 50 % automated cars, 5,300 veh/h and fixed slowdowns |
+| Look-ahead rule, second setting | LA2 | the same rule with a threshold of 13 m/s | the same grid, picked under the slow trucks of the earlier disturbance study (@sec-ch7-disclosures) |
+| Zone rules 1 and 2 | ZR1, ZR2 | in each of five zones along the road, one of two levels, chosen by the car's speed and a roadside count of vehicles on the acceleration lanes | evolutionary search at 50 % automated cars, 5,300 veh/h and fixed slowdowns, stopped at 40 generations while still improving |
+| Predictive rule selector | PRS | every 30 s switches among LA, ZR1, ZR2 and FG by a fitted cost model | cost model fitted on 40 separate scenarios drawn like those of the final benchmark |
+| Learned policies | LP-E, LP-F, LP-R | one neural policy shared by all automated cars, trained by proximal policy optimisation (PPO) [@Schulman2017] [VERIFY] | LP-E: an earlier training, used in the studies at 50 % automated cars; LP-F: trained at a fixed 37.5 %; LP-R: trained over 25-50 % |
+
+: The controllers of the thesis. {#tbl-intro-controllers}
+
+<!-- source: code/analysis/t1107/data/arms.json (lr400_16_1: r 400, th 16, level 1; grid_lr400_13_1: r 400, th 13, level 1; 3ex1, 3ex2; p333); local/research/protocols/c1_confirm.md and t1107.md (tuning conditions, 40 generations, still improving); runs/baseline_v6/protocols/t1116_mpc.md (PRS: four candidates, 30 s, 40 fit scenarios); runs/baseline_v6/BASELINE.md (trainings); runs/baseline_v6/protocols/t1115.md (fixed 1.2-s gap as an arm); names: local/writing/brief.md, table "Names for readers" and V704 item 13 -->
+
+The predictive rule selector differs from model predictive control in the classical sense. It contains no traffic-flow model and optimises no sequence of inputs: a small fitted network predicts the cost of holding each of four candidate rules over the next 300 s, and the selector switches to the cheapest (@sec-learning-or-adaptation).
+
+The three rules of the final benchmark are transfers. They were tuned at 50 % automated cars, 5,300 veh/h and fixed slowdowns, not for the benchmark's shares, demand ramps and random slowdowns, and the searches for the two zone rules stopped while still improving. Wherever this thesis writes "tuned rules", it means such transferred rules. A zone rule re-tuned for 25-50 % automated cars existed in the study before the benchmark and was not among the three picked. The learned side was picked too: LP-F and LP-R are two of eight trainings of that study, six of which it could not tell apart.
+
+<!-- source: local/writing/brief.md ("The rules are transfers", "The learned trainings were picked too", "The predictive controller is not model predictive control in the classical sense"); runs/baseline_v6/protocols/t1116_bench.md §1; runs/baseline_v6/decisions_V662-V685.md V666-V668 -->
+
+### Why the system cannot be observed {#sec-intro-no-field}
+
+To the author's knowledge no road carries traffic in which a quarter to a half of all vehicles take time-gap commands from a traffic controller; @sec-evidence sets this statement beside the field evidence that the literature search of the thesis found. Field data of the controlled system therefore does not exist, and no effort of one project could have produced it. The path from a simulator to a road has been walked for neighbouring systems. A learned policy for variable speed limits, trained in a simulator, was deployed on 67 controllers over 17 miles of Interstate 24 [@Zhang2026Deployment] [VERIFY], and a mixed fleet of 100 longitudinally controlled vehicles served as traffic actuators on the same road [@Lee2025] [VERIFY]. Neither commands the time gap of a share of automated cars. Nor could a learned gap controller be trained on such a road, since random exploration in live traffic is costly [@Han2022Jam] [VERIFY].
+
+"No field data" would nevertheless be a wrong summary of the project, and the record is told as it is (@sec-evidence).
+
+- **Used.** Real vehicle trajectories recorded on freeways in the United States were used in an earlier line of work on a car-following margin that calibrates itself online. Under a protocol fixed before the data was opened, the margin was valid in every gated regime and showed no gain over its rivals (@sec-earlier-margin). Detector data of a real corridor were used in another earlier line to fit a macroscopic model, whose calibration stopped at its own check (@sec-earlier-daypattern).
+- **Tried.** Merging in the plant was compared with trajectories from two congested Californian freeway sites. Human drivers in the plant, in runs without gap commands, accepted longer gaps when merging (a median of 1.58 s against 1.09 s and 1.10 s), and a second comparison, of stops before merging, ended as not informative: at one site most mergers were in view for too short a time, and at the other the power was too low.
+- **Proposed and not made.** A comparison of lane flows and speeds with freeway detector data is a requirement of the plant record; it remains an open gap and is declared future work.
+- **Declined.** A plant calibrated to a capacity drop measured in the field was not built, by the author's decision; synthetic plants were preferred.
+- **Nowhere.** Field data of traffic with commanded automated cars does not exist.
+
+<!-- source: local/research/results/confirm_1_result.md (margin line); git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D5.5 (corridor calibration stop); local/research/results/merge_vv/reading.md §4 V4 (1.09, 1.10, 1.58 s); local/research/results/b0/stage_a.json and local/decisions.md V542 (not informative); local/testing/plant_vv_record_v0.md PR-27 (open gap); local/writing/brief.md V704 item 8 (detector comparison declared future work); local/decisions.md V245 (calibrated plant declined); local/writing/literature_notes.md (Zhang2026Deployment, Lee2025, Han2022Jam, Elmorshedy2023, Veksler2024) -->
+
+### What follows for every claim {#sec-intro-conditional}
+
+Every result of this thesis is therefore a conditional claim: if traffic behaves as the plant models it, then, over the stated scenarios, one controller differs from another on a stated measure by an amount with a stated interval. @eq-conditional in @sec-evidence writes the step from the plant to the road as that statement plus a bridging premise, and the bridging premise is established nowhere in this thesis. The scope sentence that accompanies every statement of the learned policies' advantage, "in this plant, with 295-m acceleration lanes ending without a taper", is the visible form of the condition.
+
+The lack of field data is argued here, not apologised for. A conditional claim earns trust by surviving tests that could have broken it inside the model world, and several earlier readings of this project were broken by such tests (@tbl-method-cases). Its credibility is argued for a stated use, in a record of requirements and evidence (@sec-plant). Where realism cannot be shown, the dependence of a result on stated changes of the plant can, and the fragile results are the informative ones (@sec-disturbed). And each main result names the field measurement that would refute it (@tbl-evidence-refute, @sec-synth-refute).
+
+## Research questions {#sec-intro-rq}
+
+The research questions are the six of the second outline of the thesis, approved by the author, the sixth among them. @tbl-intro-rq states them in the terms of this text.
+
+| RQ | Question | Answered in |
+|---|---|---|
+| RQ1 | What must a microsimulation plant satisfy before it can support conclusions about controllers that command single automated cars, and does the plant of this thesis satisfy it? | @sec-plant, with @sec-evidence |
+| RQ2 | How should learning and tuned rule controllers be compared so that a claim survives fresh scenarios, stronger opponents and measures read at the simulator's step? | @sec-method, with cases from @sec-earlier-lines |
+| RQ3 | Where, on which measures and by how much does per-vehicle learned control beat, tie with or lose against tuned rules and no control? | @sec-drl-vs-rules |
+| RQ4 | Does a controller that adapts by selecting or looking up rules, without a learned policy, match the learned policies on the same plant? | @sec-learning-or-adaptation |
+| RQ5 | Does the answer change when the plant is disturbed? | @sec-disturbed |
+| RQ6 | What can a simulation study claim about a traffic system for which no field data exists, and what makes such a claim trustworthy? | @sec-evidence |
+
+: Research questions. {#tbl-intro-rq}
+
+<!-- source: outline, table "Research questions and contributions" (RQ1-RQ6); local/writing/brief.md V704 items 5 (RQ1-RQ6 approved, RQ6 a research question) and 6 (RQ4 wording) -->
+
+Three of the questions concern how to judge a learned controller without field data (RQ1, RQ2, RQ6); three apply that judgement to one controller and one plant (RQ3 to RQ5). A few words in them need their scope from the start.
+
+- *Beat, tie or lose* (RQ3) is read through conditions fixed before the data: a learned training is said to be better on a measure only where the stated margin and the interval clear it, and "equal delay" means delay not worse by more than 1 % (@sec-method). A tie is an interval that does not clear the margin.
+- *Tuned rules* (RQ2, RQ3) are the transferred rules described above.
+- *Without a learned policy* (RQ4) means that no policy trained by reinforcement learning sets the gap. The predictive rule selector contains a fitted neural network, but the network only predicts the cost of each rule and the selector chooses among the rules, so it falls under RQ4.
+- *Disturbed* (RQ5) means one stated change of the plant at a time, fixed before any control result under it: of the traffic, of the drivers, of the link between cars, of the road or of a setting of the actuator.
+
+## Contributions {#sec-intro-contributions}
+
+The thesis makes two contributions. No element of the first is new on its own; the thesis contributes their combination for this comparison and the record of where each changed a conclusion. The second is a map of results, not a new algorithm.
+
+1. **A way to judge, without field data, whether a learning traffic controller deserves its claim, applied to per-vehicle gap control.** It has three parts. The plant is documented for a stated use in a draft record, not reviewed by a person outside the project, of 28 requirements, each with a verification method, evidence and status, whose unmet items become numbered limits that every result carries; the statuses stand as in the record's tally (@sec-app-plant-record): 13 met, 10 partly met, 3 stated as limits and 2 declared future work, with none open as a gap (@sec-plant). The final benchmark goes beyond the stated use, and the record's evidence covers that benchmark for 16 requirements and partly for 8 (@sec-app-plant-record). The comparison follows a protocol fixed before the data: paired scenarios, the median paired difference with an interval over scenarios and learners, margins on the interval's ends, fresh seeds by role, an opponent set defined by a rule on data (from which the benchmark's arms were picked by hand), an early stop when control cannot help, recomputation of each deciding reading by separately written code, and a trace of what each count measures; the record of the project gives eleven cases in which one of these elements changed a conclusion, in both directions (@sec-method). And an evidence argument says what a conditional claim about a system that exists on no road can be worth, mapping each principle to a practice of the thesis (@sec-evidence).
+2. **The full map of where the learned controller was better than rules carried over from earlier studies, where it tied and where its advantage disappeared.** Every advantage on this map holds in this plant, with 295-m acceleration lanes ending without a taper. The map covers a chain of twelve studies ending in a benchmark of two learned trainings against three transferred rules, the predictive rule selector and no control on 500 scenarios, split into nine subsets (@sec-drl-vs-rules); controllers without a learned policy that select, schedule or look up rules by condition (@sec-learning-or-adaptation); twelve stress conditions, a longer acceleration lane and a slower return of the gap command (@sec-disturbed); and six earlier lines in which adaptation did not pay or a measured gain was withdrawn (@sec-earlier-lines).
+
+<!-- source: local/testing/plant_vv_record_v0.md (tally of 2026-11-16: 8 met, 14 partial, 4 gap, 2 limit of 28; PR-17 partial there); local/writing/brief.md V704 items 9 (record as appendix A) and 10 (PR-17 met for the final benchmark); @tbl-method-cases (eleven cases); @tbl-ch6-chain (twelve studies); runs/baseline_v6/BASELINE.md (500 scenarios, arms) -->
+
+@tbl-intro-contributions relates the two contributions to the six components named in the outline.
+
+| Component | What it is | Part of contribution | Chapter |
+|---|---|---|---|
+| C1 | the plant record: requirements, method and evidence per requirement, traceability, numbered limits | 1 | @sec-plant |
+| C2 | the evaluation protocol, with the project's ledger of where each element changed a conclusion | 1 | @sec-method |
+| C3 | the operating map of per-vehicle learned control against transferred rules and no control | 2 | @sec-drl-vs-rules |
+| C4 | the learned policies against controllers that select or look up rules, on the same plant | 2 | @sec-learning-or-adaptation |
+| C5 | disturbed plants, each disturbance fixed before control results | 2 | @sec-disturbed |
+| C6 | an evidence argument for conditional claims, mapped to the practices of this thesis | 1 | @sec-evidence |
+
+: Components of the two contributions. {#tbl-intro-contributions}
+
+<!-- source: outline, table "Research questions and contributions" (C1-C6) -->
+
+### Results in brief {#sec-intro-results}
+
+The main result comes from the final benchmark. Each of 500 scenarios, not used before by any arm, drew a share of automated cars in 25-50 %, a demand that ramps between two levels in 4,500-6,000 veh/h and, in 342 of them, a temporary speed-limit drop. All 15 arms (no control, three rules, the predictive rule selector and five learners of each of two trainings) ran every scenario with the same vehicles: 7,500 runs. The measures, the margins and the interval level were fixed in analysis code committed before the runs, and after the results of the study before the benchmark, on the same policies and rules, were known. How these conditions are read, and what they do not include, is set out in @sec-method-conditions.
+
+<!-- source: runs/baseline_v6/protocols/t1116_bench.md §1-§4; runs/baseline_v6/review_reading/report.md §3 (342 with a slowdown; reader committed before the earliest run); local/writing/brief.md, "Decisions taken on 2026-11-20 (V701)" (verdict sentence) -->
+
+Two main conditions were fixed in advance: delay not worse by more than 1 %, and close-following lower by at least 5 % with the interval above zero. Close-following is the time vehicles spend closing on a leader with a time-to-collision below 3 s, a surrogate measure. In this plant, with 295-m acceleration lanes ending without a taper, both learned trainings met both conditions against each of the three transferred rules and the predictive rule selector: they had less close-following, by a median paired difference of 9.9 to 13.1 % of the controller's median, with every interval above zero, at delay effects of +0.3 to +1.0 %. In this plant, with 295-m acceleration lanes ending without a taper, the learned trainings also had 2 to 9 fewer vehicle-seconds of braking beyond the service limit per run than these controllers, of medians of 26 to 34, in once-per-second samples. Counted at every 0.1-s step for automated cars, the difference is smaller but remains: 5.1 to 19.3 % of the controller's median, with every interval above zero. A braking event is one vehicle's uninterrupted braking at 3 m/s² or harder, classed by its hardest step. In all vehicles' braking events beyond 4.55 m/s², the difference was 3.8 to 12.8 %, not shown for LP-F against LA. All three figures were computed after the data, the last on 499 of the 500 scenarios. <!-- source (post hoc, report-only; decision V790): t1116/core 1693b47, analysis/t1116/results/replay_pack/brake_classes.json, R3."All scenarios"."events beyond 4.55 (the wide class)" (n 499; V0 and M5 against lr400_16_1, 3ex1, 3ex2, MPC-F2: +3.8 to +12.8; V0 against lr400_16_1 +3.8 [-0.0, +7.5], includes 0) --> No condition had asked for this.
+
+Against no control, every controller, rules, selector and learned policies alike, had 16.5 to 18.3 % less delay, with every interval above zero; the rules' effects against no control were computed after the data. The thesis reads against no control the bar set for it before the benchmark: delay at least 10 % lower with the interval above zero, and close-following not shown to be harmed, where harm means more than 10 % above no control's with the interval clear of zero. Every controller passes it, because the largest excess of close-following over no control was 5.5 % (ZR2), so the bar does not separate the controllers. The benchmark's own conditions, applied to no control, are stricter and no controller met them: none had clearly less close-following (the learned trainings had about as much as no control, the rules and the selector more), and every controller braked beyond the service limit more often than no control; counted at every step for automated cars, every controller had about twice no control's seconds (medians of 36.5 to 44.7 s per run against 17.5 s). How the bar was chosen is disclosed in @sec-method-conditions.
+
+<!-- source: runs/baseline_v6/reading/reading.json (nominal: delay +0.3 to +1.0, close-following +9.9 to +13.1; PRS, LP-F, LP-R against nc: delay +18.2, +18.1, +18.3, lower ends above 15; close-following -5.3, +2.2, +2.3); local/research/t1116_extra/extra16.md (computed after the data: rules against no control, delay +16.5 to +17.2 with lower ends 14.4 to 15.3, close-following -3.9 to -5.5, -5.5 for ZR2; braking against no control negative for every arm; braking samples per run 2, 9, 8, 6 of 26, 34, 32, 29); local/research/protocols/round_2.md "Harm" (more than 10 % above, interval's upper end below 0); local/decisions.md V459 (thesis bar); local/writing/brief.md V704 item 3; @sec-drl-vs-rules -->
+<!-- source (step resolution): local/research/t1116_extra/brake16.md, computed after the data (paired effects of LP-F and LP-R on automated cars' step seconds beyond 4.51 m/s² against LA, ZR1, ZR2, PRS: +5.1 to +19.3, every interval above zero; medians 17.5 for no control, 36.5 to 44.7 for the six controllers, also in runs/baseline_v6/reading/reading.md, "Medians per run", "automated seconds over the limit") -->
+
+The advantage did not hold everywhere. In this plant, with 295-m acceleration lanes ending without a taper, both main conditions held against all four controllers in five of nine subsets of the scenarios; they failed mainly at a mean demand of 5,500-6,000 veh/h, where delay was not shown to be within the margin against three of the four, and for one training at 4,500-5,000 veh/h, where the close-following intervals reached zero. Under twelve stress conditions, each a single change of the plant, they held against all four controllers in 8 (LP-F) and 11 (LP-R) conditions, a summary chosen after the data; for LP-R the count is 10 when repeated resamplings are pooled. With 10-20 % automated cars every controller lost most of its delay gain over no control, and, in this plant, with 295-m acceleration lanes ending without a taper, the learned policies' close-following condition held against one controller of four. In one scenario cell at 50 % automated cars, on 480 scenarios, the earlier learned policy had 16.0 % less close-following than the look-ahead rule in this plant, with 295-m acceleration lanes ending without a taper, and 21.0 % more with 600-m lanes; in a 40-scenario check with 600-m lanes, where close-following nearly vanished, the two trainings of the benchmark showed no gain on any measure over the lowest-delay rule (@sec-disturbed).^[D](#sec-ch7-disclosures)^
+
+<!-- source: local/research/t1116_extra/extra16.md ("Subsets summary": 5 of 9 groups; "Stress summary": 8 and 11 of 12; few automated cars); runs/baseline_v6/reading/reading.json (regimes, stress); local/research/results/merge_vv/reading.md §1 (+16.0, -21.0 [98.75 %: -29.0, -11.4]); runs/t1112_remote/a/a_reading.json and local/decisions.md V664 (40 scenarios, no gain on any measure); the mark on the last sentence, by local/decisions.md V734: the one rule of the benchmark policies' 600-m check is LA2, runs/t1112_remote/pre/run_a.log:14298, a pick of the slow-truck condition (local/decisions.md V726) -->
+
+No controller without a learned policy that selected, scheduled or looked up rules by condition improved on the fixed rules it was built from in delay or close-following: the predictive rule selector was not shown to differ from its three rules on delay or close-following, a scheduler tuned to switch between rules chose never to switch, and a lookup of stored rules by hidden driver condition gained nothing the screen could see (@sec-learning-or-adaptation).^[D](#sec-ch7-disclosures)^ The earlier lines tell the same story from other angles (@sec-earlier-lines). @sec-synthesis answers each research question with its strength and its limit.
+
+<!-- source: runs/baseline_v6/reading/reading.md (rows MPC-F2 against lr400_16_1, 3ex1, 3ex2); runs/baseline_v5/runs/planb_s34_remote/asch/asch.json (pick "never"); runs/t1113_remote/read.txt (no measure reaches its bar); @sec-learning-or-adaptation -->
+
+## What is claimed and what is not {#sec-intro-claims}
+
+The thesis claims, conditional on the plant, its stated use and its numbered limits:
+
+- the documentation of the plant for a stated use, with the status of each requirement and the limits that follow;
+- the evaluation method and its record, including the cases where it was not followed;
+- in this plant, with 295-m acceleration lanes ending without a taper, at 25-50 % automated cars, the effects of the final benchmark with their intervals, the conditions that were and were not met, the reading of the bar against no control, and the subsets and stress conditions in which the conditions did not hold;
+- the null results on adaptation by selecting or looking up rules and on the earlier lines, as results.
+
+It does not claim:
+
+- **anything about a real road.** No travel time, capacity or delay saving of an existing or planned freeway is stated, and no value is offered for the bridging premise that would carry a simulated effect to a road;
+- **a plant shown to represent a road.** The plant is documented for a stated use; its record is a draft with open requirements, not reviewed by a person outside the project, and the final benchmark's shares, demand ramps and random slowdowns go beyond that use;
+- **less risk.** Close-following is a surrogate measure, longitudinal and in the same lane, sampled once per second, and a term of the learned policies' reward. Nothing is said about crashes;
+- **superiority over tuned rules in general.** The rules are transfers and picks, two of them from searches that had not converged; a comparison with all 21 rules that an earlier study's reading admitted, on scenarios reserved for it, was planned and not run;
+- **an improvement on no control beyond delay.** Every controller passes the bar against no control, which therefore does not separate them; every one bought its delay gain with more braking beyond the service limit, in once-per-second samples and at step resolution, and none had clearly less close-following;
+- **an advantage that holds after a change of the road.** The advantage was found in this plant, with 295-m acceleration lanes ending without a taper; in a 40-scenario check with 600-m lanes, where close-following nearly vanished, the two trainings showed no advantage on any measure over the lowest-delay rule^[D](#sec-ch7-disclosures)^;
+- **better adaptation, or adaptive control in the formal sense.** The policies are frozen after training; they respond to local traffic, as the rules do;
+- **a property of the learning method.** Two trainings of one recipe, with five learners each, were picked from eight;
+- **anything below 25 % automated cars** beyond the one stress condition at 10-20 %, or **real-time operation**.
+
+<!-- source: @sec-evidence-not-claimed; local/writing/brief.md (wording rules; facts established by the review of paper 1); runs/baseline_v6/protocols/best_rules_v1.md (21 best rules); local/research/protocols/t1108.md §7 and @tbl-method-seeds (reserved seeds, not run); the mark on the point on a change of the road, by local/decisions.md V734: the one rule of the benchmark policies' 600-m check is LA2, runs/t1112_remote/pre/run_a.log:14298, a pick of the slow-truck condition (local/decisions.md V726) -->
+
+The author has settled the choices that shape the claim: the final benchmark is its headline evidence, with the later tuning-and-test round reported as history (@sec-ch6-rounds); the bar against no control is the one set for the thesis before the benchmark (@sec-method-conditions); and the claim sentence of @sec-synth-claim follows paper 1 and is used only after one independent claim review.
+
+<!-- source: local/writing/brief.md V704 items 1 (headline), 2 (claim sentence after one independent claim review), 3 (bar), 4 (earlier round as history); the round meant is the later tuning-and-test round, study 7 of @tbl-ch6-chain (chapters/ch06_drl_vs_rules.qmd), not study 6: wave 3's hand-off on round naming, docs/local/audits/v5b2_2026-11-26/resolution/w3_texts_left.md:293-295, applied here to the same naming (the round whose two cells item 4 reports as history is the later one, as @sec-ch6-discussion says); local/decisions.md V704, V714 -->
+
+## The systems-engineering frame {#sec-intro-se}
+
+The thesis treats the comparison of controllers as an engineering problem with a need, a stated use, requirements, an architecture, a design, verification, validation for the stated use, and evaluation. A US federal rule defines systems engineering, for intelligent transportation projects funded from highway trust funds, as a structured process for arriving at a final design of a system that considers the total life cycle of the project [@FHWA2001Rule940]. The current federal guide on systems engineering for such projects describes the steps of a project on a Vee diagram with decision gates, asks for traceability in both directions, from needs through requirements, design and testing to the final system, and defines validation as the confirmation that the needs identified in the concept of operations have been met by the operational system [@FHWA2022SEITS] [VERIFY]. A process standard sets out the life-cycle processes of engineered systems in general [@ISO2023Lifecycle] [VERIFY].
+
+<!-- source: local/writing/literature_notes.md (FHWA2001Rule940: full text; FHWA2022SEITS: sections 1.1, 3.3.1, 3.3.11, 3.4.3; ISO2023Lifecycle: abstract) -->
+
+Two things change when the system exists on no road. The object that can be engineered and checked is the plant, the model on which controllers are compared, so the plant is the system of interest of the requirements, the verification and the validation. And validation in the guide's sense, against an operational system, is impossible; what can be done is to assess the model for its stated use, compare it with field knowledge where such knowledge exists, and state where it stops being usable (@sec-evidence). @fig-intro-vee sets the elements on a Vee, the form of diagram the guide uses for the steps of a project, with each element of the specification joined to the check that answers it; @tbl-intro-se says what each element holds.
+
+![The systems-engineering elements of the thesis on a Vee, with the chapters that hold them. Dashed lines join each element of the specification with the check that answers it. The dashed outline marks validation, which for a system that exists on no road can only be an assessment of the model for its stated use.](../figures/charts/system_vee.svg){#fig-intro-vee fig-alt="A V-shaped diagram. The left arm descends from Need through Stated use, Requirements, and Architecture and design to Implementation at the bottom; the right arm rises through Unit tests and tool checks, Verification of the plant, Validation for the stated use (dashed) and Evaluation. Dashed horizontal lines join Need with Evaluation, Stated use with Validation, Requirements with Verification, and Architecture and design with Unit tests. A band below names traceability and the decision record as running across all levels."}
+
+<!-- source: drawn by docs/my_thesis/qmd/figures/system_vee.py from the rows of @tbl-intro-se; the implementation box from @tbl-plant-identity -->
+
+| Element | In this thesis | Chapter |
+|---|---|---|
+| Need | a road operator who can command the time gap of automated cars needs to know whether a learned controller does better than rules, and where | @sec-introduction, @sec-plant |
+| Stated use | the plant is for comparing gap controllers on paired differences, at 50 % automated cars in steady traffic or with two fixed slowdowns; one amendment admits 30-70 % in steady traffic; the benchmark goes beyond it | @sec-plant |
+| Requirements | 28 requirements on the plant; five requirements on an evaluation (R1 to R5) | @sec-plant, @sec-literature |
+| Architecture | the scenario, the environment layer, the simulator, the measurement and the controller, with their interfaces and clocks | @sec-plant |
+| Design | the rules and the selector as functions, the learned policy's observation, action, reward and training | @sec-drl-vs-rules, @sec-learning-or-adaptation |
+| Verification | unit tests, tool checks before a study, determinism, read-backs of inputs, traces of what a counter counts, recomputation of readings | @sec-plant, @sec-method |
+| Validation for the stated use | what was compared with field knowledge, what could not be, and the limits that follow | @sec-evidence, @sec-plant |
+| Evaluation | the chain of studies, the final benchmark and its operating map, the controllers that select or look up rules, the stress conditions and plant changes | @sec-drl-vs-rules, @sec-learning-or-adaptation, @sec-disturbed |
+| Traceability | each number names its stored source; each result row is tied to frozen code, a plant file and a scenario | all chapters [TODO: the appendix from the baselines that the outline plans] |
+| Decision record and failure analysis | the dated decisions log, the corrections it records, and the lines that were stopped, killed or withdrawn | @sec-method, @sec-earlier-lines |
+
+: The systems-engineering elements and where they sit. {#tbl-intro-se}
+
+<!-- source: outline, table "The systems-engineering view"; local/testing/plant_vv_record_v0.md §1 (use, amendment), §2 (28 requirements); @sec-open-impl-validity (R1 to R5) -->
+
+The work was done by a single author with the assistance of an AI system, as the declaration in the front matter states. Where this text speaks of an independent recomputation, it means a separate automated review with separately written code, not a second person.
+
+<!-- source: @sec-method-review and @sec-method-discussion; local/writing/brief.md ("Independent recomputation"; "AI assistance is acknowledged specifically in each paper and declared in the thesis front matter") -->
+
+## The thesis and the two papers {#sec-intro-papers}
+
+Two conference papers are in preparation. They share no number, table, figure or paragraph; paper 2 cites paper 1 for the plant it builds on. The thesis contains both, in its own words.
+
+- **Paper 1** reports the final benchmark: does a per-vehicle learned time-gap controller improve on rules carried over from earlier studies at equal delay? It draws on the protocol of @sec-method, the plant of @sec-plant in brief, the benchmark of @sec-drl-vs-rules, the predictive rule selector of @sec-learning-or-adaptation as an arm, and the stress conditions of @sec-disturbed. It states the check with 600-m lanes in one sentence and cites this thesis for its data. Its title is "Learned versus rule-based time-gap control for automated cars at a simulated freeway merge".
+- **Paper 2** asks whether, before a new learned controller is built, there is room for one over rules searched on the same plant. It draws on plant c4, the searched opponents and gate G1 [TODO: chapter for plant c4 and gate G1, open (a new chapter or sections of chapters 5-7), V919]. The comparison with the existing learned policy LP-R is labelled as computed after the data. Its title is open.
+
+@sec-literature, @sec-evidence, @sec-earlier-lines and most of @sec-learning-or-adaptation belong to the thesis alone.
+
+<!-- source: local/writing/brief.md, "The two papers and the thesis" and V701; docs/my_papers/paper_1/qmd/index.qmd (title, checklist item 5); docs/my_papers/paper_2/qmd/index.qmd ("Boundary with paper 1"; title options open) -->
+
+## Structure of the thesis {#sec-intro-structure}
+
+@fig-intro-structure shows how the chapters depend on each other.
+
+```{mermaid}
+%%| label: fig-intro-structure
+%%| fig-cap: "The chapters and how they depend on each other. Dashed lines lead to the two papers."
+flowchart TD
+  I["1 Introduction"] --> L["2 Literature and<br/>theoretical background"]
+  L --> M["3 Method"]
+  M --> E["4 Evidence without<br/>field data"]
+  E --> P["5 The plant and its<br/>documentation"]
+  P --> R["6 Per-vehicle learned control<br/>against tuned rules"]
+  R --> A["7 Learning or adaptation?"]
+  A --> D["8 Disturbed plants"]
+  M --> H["9 Earlier lines"]
+  D --> S["10 Synthesis"]
+  H --> S
+  R -.-> P1["Paper 1:<br/>the final benchmark"]
+  D -.-> P1
+  P -.-> P2["Paper 2: what the earlier<br/>advantage rests on"]
+  D -.-> P2
+```
+
+- @sec-literature reviews freeway control, learning-based control and its field tests, automated cars as actuators, the traffic physics a plant must reproduce, the evaluation of learned controllers and three public implementations.
+- @sec-method states the evaluation method and eleven cases in which one of its elements changed a conclusion.
+- @sec-evidence argues what a simulation study can claim about a system for which no field data exists.
+- @sec-plant documents the plant for its stated use: architecture, system model, requirements, verification, comparison with field knowledge, the merge study and the limits every result carries.
+- @sec-drl-vs-rules defines the controllers and reports the chain of studies up to the final benchmark and its operating map.
+- @sec-learning-or-adaptation asks whether controllers that adapt by selecting or looking up rules, without a learned policy, match the learned policies.
+- @sec-disturbed reports driver and stress conditions, the checks on the earlier policy's advantage, the 600-m acceleration lanes and the gap command's return rate.
+- @sec-earlier-lines reports six earlier lines in which adaptation did not pay or a gain was withdrawn.
+- @sec-synthesis answers the research questions, restates the contributions and names the limits, the refuting measurements and the open work.
+
+@sec-earlier-lines is placed after the results although its lines came first in time, because it is read best once the method and the plant are known.
+
+## Conventions {#sec-intro-conventions}
+
+- **Names.** Controllers carry the names of @tbl-intro-controllers, and the front matter lists every abbreviation. Studies are named by what they did ("the final benchmark", "the earlier confirmation study").
+- **Measures.** *Delay* is the total delay of all vehicles, including those waiting to enter, against travel at the speed limit. *Close-following* is the follower-seconds with a time-to-collision below 3 s, a surrogate measure. *Braking beyond the service limit* is the vehicle-seconds of braking harder than 4.5 m/s², sampled once per second for every vehicle in the tables of the final benchmark; a count at every simulation step exists for automated cars only and is a different number. The one-second samples miss part of that braking, more under control than under no control (@sec-method-measures), so wherever braking of the final benchmark is reported, the step-resolution figure stands beside the one-second one.
+- **Effects.** An effect is the median of paired differences in per cent of the opponent's median, with a percentile bootstrap interval (@eq-method-effect); positive favours the arm named first. A difference of medians is not an effect. Numbers computed after the data are labelled as such.
+- **Markers of this draft.** [VERIFY] follows a citation of a work not read in full, and the sentence then says only what its abstract or the passage read supports. [TODO] marks a missing source or an open check; [DECISION] marks a choice that is the author's.
+
+<!-- source: local/writing/brief.md (wording rules, names for readers, truth rules); runs/baseline_v6/protocols/t1116_bench.md §4.1 (statistic); code/v5b2/freeway/evaluate.py:364-377 (1-Hz braking over the limit) -->

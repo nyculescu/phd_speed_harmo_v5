@@ -1,0 +1,44 @@
+project:
+  type: book
+  output-dir: ../html
+
+book:
+  title: "Adaptive driving algorithms for intelligent road traffic systems"
+  subtitle: "PhD thesis, working draft"
+  author: "Catalin Niculescu"
+  date: today
+  chapters:
+    - index.qmd
+    - outline.qmd
+    - chapters/ch01_introduction.qmd
+    - chapters/ch02_literature.qmd
+    - chapters/ch03_method.qmd
+    - chapters/ch04_evidence.qmd
+    - chapters/ch05_plant.qmd
+    - chapters/ch06_drl_vs_rules.qmd
+    - chapters/ch07_learning_or_adaptation.qmd
+    - chapters/ch08_disturbed_plants.qmd
+    - chapters/ch09_earlier_lines.qmd
+    - chapters/ch10_synthesis.qmd
+    - references.qmd
+  appendices:
+    - appendices/app_a_plant_record.qmd
+    - appendices/app_b_studies.qmd
+    - appendices/app_c_stress.qmd
+
+bibliography: references.bib
+
+crossref:
+  custom:
+    - kind: float
+      key: alg
+      reference-prefix: Algorithm
+      caption-prefix: Algorithm
+
+format:
+  html:
+    theme: cosmo
+    mermaid:
+      theme: neutral
+    toc: true
+    number-sections: true

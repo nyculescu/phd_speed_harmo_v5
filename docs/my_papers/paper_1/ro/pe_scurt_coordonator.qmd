@@ -1,0 +1,106 @@
+---
+title: "Articolul 1, pe scurt"
+subtitle: "Notă pentru coordonator: ce întreabă articolul, cum răspunde și ce mai am de făcut"
+author: "Catalin Niculescu"
+lang: ro
+author-title: "Autor"
+format:
+  html:
+    embed-resources: true
+    toc: false
+    number-sections: false
+---
+
+## Întrebarea
+
+Pe o autostradă simulată circulă și mașini automatizate, care primesc o comandă pentru distanța față de vehiculul din față. Articolul întreabă un singur lucru: **un program care a învățat singur să dea această comandă o dă mai bine decât niște reguli simple, fără să crească întârzierea cu mai mult de 1 %?**
+
+Titlul de lucru, în engleză: *Learned versus rule-based time-gap control for automated cars at a simulated freeway merge*.
+
+## Situația studiată
+
+- **Drumul.** O autostradă sintetică de 6,8 km, cu trei benzi și două bretele de acces. Fiecare bretea se termină cu o bandă de accelerare de 295 m. Totul este simulat pe calculator; nu există date de pe un drum real.
+- **Vehiculele.** Între 25 și 50 % sunt mașini automatizate și conectate. Restul sunt mașini conduse de oameni și camioane.
+- **Comanda.** Fiecare mașină automatizată primește un *interval de timp* față de vehiculul din față: 0,8, 1,0, 1,2 sau 1,6 secunde. La 100 km/h, 0,8 s înseamnă circa 22 m, iar 1,6 s circa 44 m; distanța păstrată efectiv este ceva mai mare.
+- **Conflictul.** Cu interval scurt trec mai multe mașini pe oră. Cu interval lung, mașinile care vin de pe bretea au loc să intre. La intrări, cele două cerințe se contrazic, deci cineva trebuie să aleagă intervalul, pentru fiecare mașină și în fiecare moment.
+
+## Ce este „învățarea prin întărire", fără formule
+
+Este o metodă prin care un program învață să ia decizii încercând.
+
+1. Programul ia o decizie în simulator (alege un interval pentru o mașină).
+2. Traficul simulat răspunde.
+3. Programul primește o notă, calculată din ce s-a întâmplat: viteză și flux de vehicule, mers prea aproape de vehiculul din față, frânări puternice.
+4. Își schimbă puțin comportamentul, ca să adune note mai mari, și repetă de foarte multe ori.
+
+Nimeni nu îi arată răspunsul corect, pentru că nimeni nu îl cunoaște. Programul îl caută prin încercări. De aceea învățarea se poate face numai în simulator: pe un drum real, încercările la întâmplare ar costa prea mult.
+
+Două lucruri sunt importante pentru cititor:
+
+- **După antrenare, programul este înghețat.** În test nu mai învață nimic. Este o funcție fixă: primește 16 numere pe care mașina le cunoaște (viteza ei, distanța până la vehiculul din față, câte vehicule sunt pe benzile de accelerare și altele) și dă unul dintre cele patru intervale.
+- **Rezultatul antrenării variază.** Două antrenări cu aceleași setări, dar cu alte numere aleatoare de pornire, dau programe puțin diferite. De aceea fiecare antrenare a fost repetată de cinci ori, iar statistica ține cont de toate cele cinci.
+
+## Cu cine este comparat programul învățat
+
+| Variantă | Cum alege intervalul |
+|---|---|
+| Fără control | Nu alege nimeni: toate mașinile automatizate rămân la 1,6 s |
+| Trei reguli simple | Forma este scrisă de mână (de exemplu „dacă traficul din față este lent, mărește intervalul"); parametrii au fost reglați prin căutare, într-un studiu anterior |
+| Selector predictiv | La fiecare 30 s alege, dintre cele trei reguli și un interval fix de 0,8 s, varianta pe care o estimează ca fiind cea mai bună |
+| Program învățat | Două antrenări, fiecare repetată de cinci ori |
+
+## Cum este făcută comparația
+
+- Toate variantele rulează pe **aceleași 500 de situații de trafic**, pe care niciuna nu le-a mai văzut.
+- Măsurile, statistica și pragurile au fost **fixate în codul de analiză înainte de rulări**.
+- Se compară diferențe pe aceeași situație de trafic, cu intervale de încredere.
+- Rezultatele au fost **recalculate separat**, cu un cod scris independent.
+- **O condiție lăsată deoparte, spusă deschis.** Regula fixată dinainte avea și o a șaptea condiție, pe semnalările simulatorului că un vehicul a ajuns sub distanța sa minimă. După ea, verdictul era „fără câștig" față de trei dintre cele patru controlere: 1 și 3 semnalări în câte 2.500 de rulări ale programului învățat, față de niciuna la acele controlere. O verificare făcută după date a arătat că nicio semnalare nu a fost un contact între vehicule (distanțe de 2,46 până la 2,50 m). Condiția a fost lăsată deoparte după date, iar articolul spune acest lucru.
+
+## Ce a ieșit
+
+- **Întârziere.** Toate controlerele reduc întârzierea cu 16,5 până la 18,3 % față de lipsa controlului. Programul învățat nu este mai lent cu peste 1 % decât niciunul dintre celelalte.
+- **Mers prea aproape.** Cu programul învățat, mersul prea aproape de vehiculul din față (timp până la coliziune sub 3 secunde) a fost cu 10 până la 13 % mai redus decât cu fiecare dintre cele trei reguli și decât cu selectorul. Este un indicator de risc, nu un număr de accidente.
+- **Nu în fiecare situație.** Programul învățat a avut mai puțin mers prea aproape în circa 61 % din comparații și mai mult în circa 38 %. Avantajul este deci o deplasare a unei distribuții largi, nu un câștig sigur în fiecare caz. Acest calcul a fost adăugat acum.
+- **Față de lipsa controlului,** niciun controler nu a avut clar mai puțin mers prea aproape, iar toate au frânat mai des peste limita de serviciu.
+
+Pe scurt: la întârziere, programul învățat este la egalitate cu regulile (efecte punctuale de cel mult 1 %). Diferența este la mersul prea aproape.
+
+## Ce nu arată articolul
+
+- Este o simulare, pe un singur drum sintetic. Modelele de șofer nu sunt calibrate pe un loc real.
+- Avantajul depinde de drum: într-o verificare separată, cu benzi de accelerare de 600 m, nu a mai apărut.
+- Nu s-a păstrat la cererea de trafic cea mai mare (5.500-6.000 vehicule pe oră), pentru una dintre antrenări nici la cea mai mică (4.500-5.000), și nici când doar 10-20 % dintre mașini sunt automatizate.
+- Trei dintre comparațiile pe subseturi și trei dintre cele de stres depind de numerele aleatoare ale calculului statistic; articolul le numește.
+- Regulile nu au fost reglate din nou pentru acest test.
+- Intervalele scurte nu sunt permise astăzi peste tot: Franța cere cel puțin două secunde, iar Germania amendează intervalele sub 0,9 s la peste 80 km/h.
+
+## Ce am făcut acum în articol
+
+- Am adăugat tabelul cu parametrii șoferilor și ai vehiculelor.
+- Am adăugat figura cu diferențele pe fiecare situație de trafic.
+- Am verificat din datele păstrate cum a fost aleasă una dintre reguli.
+- Am verificat sursele citate, cu ajutorul unui asistent AI care a citit textele accesibile online. Din 23 de surse externe, 20 sunt confirmate; unele numai din rezumat.
+- Am adăugat lucrările conexe care lipseau: intervale adaptate la trafic, controlul mașinilor automatizate la intrări și urmărirea învățată a vehiculului din față (14 lucrări, verificate în același fel; în total 37 de surse externe).
+- Am corectat articolul după o recenzie externă făcută cu alt asistent AI: fiecare observație a fost verificată pe datele păstrate și pe cod, iar cele confirmate au fost aplicate.
+
+## Ce mai am de făcut
+
+1. **Trei surse rămân marcate „de verificat"**, pentru că textul lor nu a putut fi citit online: o carte de statistică, un articol despre metoda de căutare a regulilor și un articol despre intervalele păstrate de șoferi. Trebuie citite cu acces de bibliotecă.
+2. **Citirea surselor de către mine.** Verificarea de acum a fost făcută de asistent; sursele importante trebuie citite și de autor.
+3. **Alegerea conferinței,** de care depind lungimea finală și regulile de formă.
+4. **Unde pot fi obținute datele și codul.** Propoziția lipsește din articol.
+5. **Un ultim experiment** rulează separat. El nu schimbă cifrele articolului; poate adăuga o propoziție la limite.
+
+## Mic glosar
+
+| Termen | Înțeles |
+|---|---|
+| Mașină automatizată și conectată | Mașină care își păstrează singură distanța și primește comenzi prin radio; nu este o mașină fără șofer |
+| Interval de timp | Timpul în care mașina ar ajunge unde este acum spatele vehiculului din față; este valoarea comandată, iar cea păstrată efectiv este ceva mai mare |
+| Controler | Cel care alege intervalul: o regulă, selectorul sau programul învățat |
+| Program învățat (politică învățată) | O rețea neuronală mică, antrenată prin încercări în simulator |
+| Antrenare | Perioada în care programul încearcă, primește note și se schimbă |
+| Întârziere | Timpul pierdut de toate vehiculele față de mersul la 100 km/h |
+| Mers prea aproape | Secundele în care un vehicul se apropie de cel din față cu un timp până la coliziune sub 3 s |
+| Interval de încredere | Plaja de valori ale unei diferențe compatibile cu datele; dacă nu conține zero, diferența este considerată clară |

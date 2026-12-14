@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 176" width="800" height="176" role="img" aria-label="Autostrada sintetică: trei benzi și două bretele de acces cu benzi de accelerare care se termină fără pană de racordare">
+<rect width="800" height="176" fill="#fcfcfb"/>
+<path d="M10 20 H790 M10 92 H210 M330 92 H520 M640 92 H790" stroke="#52514e" stroke-width="2" fill="none"/>
+<path d="M10 44 H790 M10 68 H790 M210 92 H330 M520 92 H640" stroke="#52514e" stroke-width="1" stroke-dasharray="10 8" opacity="0.6" fill="none"/>
+<path d="M120 140 L210 116 H330 V92 M120 116 L210 92 M430 140 L520 116 H640 V92 M430 116 L520 92" stroke="#52514e" stroke-width="2" fill="none"/>
+<rect x="40" y="27" width="22" height="10" rx="2" fill="#8b8a84"/>
+<rect x="110" y="27" width="22" height="10" rx="2" fill="#2a78d6"/>
+<rect x="200" y="51" width="22" height="10" rx="2" fill="#8b8a84"/>
+<rect x="260" y="75" width="22" height="10" rx="2" fill="#2a78d6"/>
+<rect x="330" y="27" width="22" height="10" rx="2" fill="#8b8a84"/>
+<rect x="400" y="51" width="22" height="10" rx="2" fill="#8b8a84"/>
+<rect x="470" y="75" width="22" height="10" rx="2" fill="#2a78d6"/>
+<rect x="560" y="51" width="22" height="10" rx="2" fill="#8b8a84"/>
+<rect x="620" y="27" width="22" height="10" rx="2" fill="#2a78d6"/>
+<rect x="700" y="75" width="22" height="10" rx="2" fill="#8b8a84"/>
+<rect x="232" y="99" width="22" height="10" rx="2" fill="#8b8a84"/>
+<rect x="290" y="99" width="22" height="10" rx="2" fill="#2a78d6"/>
+<rect x="552" y="99" width="22" height="10" rx="2" fill="#8b8a84"/>
+<text x="216" y="134" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52514e">bandă de accelerare, 295 m, la km 3,5</text>
+<text x="526" y="134" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52514e">bandă de accelerare, 295 m, la km 5,0</text>
+<text x="716" y="13" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52514e">trafic →</text>
+<text x="12" y="13" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52514e">6,8 km, trei benzi, 100 km/h (nu la scară)</text>
+<rect x="12" y="156" width="22" height="10" rx="2" fill="#2a78d6"/><text x="40" y="166" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52514e">mașină automatizată</text>
+<rect x="190" y="156" width="22" height="10" rx="2" fill="#8b8a84"/><text x="218" y="166" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52514e">mașină condusă de om</text>
+</svg>

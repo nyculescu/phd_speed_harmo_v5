@@ -4,7 +4,7 @@
 # The job runs to completion or fails cleanly; nothing is resumed half-way.
 # Outputs: ~/work/phd/v5b1_runs/jobs/NAME/{result.json, stderr.log, EXIT, DONE}
 set -euo pipefail
-name=${1:?name}; prompt=${2:?prompt file}; wd=${3:-/srv/shared/Workspace/phd/phd_speed_harmo_v5b1}
+name=${1:?name}; prompt=${2:?prompt file}; wd=${3:-/srv/shared/Workspace/phd/phd_speed_harmo.worktrees/v5b6}
 [ -f "$prompt" ] || { echo "no prompt file: $prompt" >&2; exit 1; }
 C=$(ls -d "$HOME"/.vscode/extensions/anthropic.claude-code-*-linux-x64 2>/dev/null | sort -V | tail -1)/resources/native-binary/claude
 [ -x "$C" ] || { echo "claude binary not found" >&2; exit 1; }

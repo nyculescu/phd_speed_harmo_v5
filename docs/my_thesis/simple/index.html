@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The thesis in five minutes</title>
+<style>
+  :root {
+    --surface: #fcfcfb; --panel: #f3f2ef; --line: #dddcd6;
+    --text: #0b0b0b; --text-2: #52514e;
+    --learned: #2a78d6; --conventional: #eb6834; --none: #8b8a84;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1a1a19; --panel: #262624; --line: #3b3b38;
+      --text: #f0efec; --text-2: #c3c2b7;
+      --learned: #3987e5; --conventional: #d95926; --none: #8f8e88;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px 64px; }
+  section { padding: 44px 0 36px; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  .step { color: var(--text-2); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 8px 0 12px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 6px 0 14px; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .lead { font-size: 21px; }
+  .note { color: var(--text-2); font-size: 15px; }
+  .draft { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 15px; color: var(--text-2); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+  .card { background: var(--panel); border-radius: 10px; padding: 14px 16px; }
+  .card b { display: block; margin-bottom: 4px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .big { font-size: 40px; font-weight: 700; line-height: 1.1; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin: 16px 0 8px; }
+  .chart h3 { font-size: 16px; margin: 0 0 2px; }
+  .chart .sub { font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--text-2); }
+  svg .val { fill: var(--text); font-weight: 600; }
+  svg .axis { stroke: var(--line); stroke-width: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--text-2); margin-top: 6px; }
+  #tip { position: fixed; pointer-events: none; background: var(--text); color: var(--surface); font-size: 13px; padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; max-width: 240px; }
+  table { border-collapse: collapse; font-size: 14px; margin-top: 10px; width: 100%; }
+  th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  details summary { cursor: pointer; color: var(--text-2); font-size: 15px; margin-top: 8px; }
+  .road { background: var(--panel); border-radius: 10px; padding: 10px; margin: 14px 0; }
+  .road .lane { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 10 8; opacity: .6; }
+  .road .edge { stroke: var(--text-2); stroke-width: 2; fill: none; }
+  .road .car { fill: var(--none); }
+  .road .auto { fill: var(--learned); }
+</style>
+</head>
+<body>
+<main>
+
+<section>
+  <div class="step">PhD thesis · the five-minute version</div>
+  <h1>Adaptive driving algorithms for intelligent road traffic systems</h1>
+  <p class="lead">Can a learning algorithm guide automated cars through a busy motorway merge better than simple, well-tuned rules? And how can anyone know, when such traffic does not exist yet?</p>
+  <p class="draft">Draft. The wording of the results and of the contribution is not approved yet. Numbers come from the stored benchmark (baseline v6).</p>
+</section>
+
+<section>
+  <div class="step">1 · The setting</div>
+  <h2>A simulated motorway with two on-ramps</h2>
+  <div class="road" role="img" aria-label="Sketch of a three-lane motorway with two on-ramps and a mix of human-driven and automated cars">
+    <svg viewBox="0 0 800 150">
+      <path class="edge" d="M10 20 H790"/>
+      <path class="edge" d="M10 92 H210 M330 92 H520 M640 92 H790"/>
+      <path class="lane" d="M10 44 H790 M10 68 H790"/>
+      <path class="edge" d="M120 140 L210 116 H330 L330 92 M430 140 L520 116 H640 L640 92"/>
+      <path class="lane" d="M210 92 H330 M520 92 H640"/>
+      <g>
+        <rect class="car" x="40" y="27" width="22" height="10" rx="2"/><rect class="auto" x="110" y="27" width="22" height="10" rx="2"/>
+        <rect class="car" x="200" y="51" width="22" height="10" rx="2"/><rect class="auto" x="260" y="75" width="22" height="10" rx="2"/>
+        <rect class="car" x="330" y="27" width="22" height="10" rx="2"/><rect class="car" x="400" y="51" width="22" height="10" rx="2"/>
+        <rect class="auto" x="470" y="75" width="22" height="10" rx="2"/><rect class="car" x="560" y="51" width="22" height="10" rx="2"/>
+        <rect class="auto" x="620" y="27" width="22" height="10" rx="2"/><rect class="car" x="700" y="75" width="22" height="10" rx="2"/>
+        <rect class="car" x="232" y="99" width="22" height="10" rx="2"/><rect class="auto" x="290" y="99" width="22" height="10" rx="2"/>
+        <rect class="car" x="552" y="99" width="22" height="10" rx="2"/>
+      </g>
+      <text x="212" y="134">merge lane 1</text><text x="522" y="134">merge lane 2</text><text x="720" y="14">traffic →</text>
+    </svg>
+    <div class="legend"><span><span class="dot" style="background:var(--learned)"></span>automated car</span><span><span class="dot" style="background:var(--none)"></span>human-driven car</span></div>
+  </div>
+  <ul>
+    <li>Between a quarter and a half of all vehicles are automated cars.</li>
+    <li>A controller tells each automated car how much gap to keep to the car ahead: between 0.8 and 1.6 seconds.</li>
+    <li>Short gaps move more cars. Long gaps leave room for merging. The skill is choosing where and when.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="step">2 · The contest</div>
+  <h2>Four ways to set the gaps</h2>
+  <div class="cards">
+    <div class="card"><b><span class="dot" style="background:var(--none)"></span>No control</b>Every automated car keeps its default gap.</div>
+    <div class="card"><b><span class="dot" style="background:var(--conventional)"></span>Tuned rules</b>Three simple rules, each tuned as well as we could.</div>
+    <div class="card"><b><span class="dot" style="background:var(--conventional)"></span>A predictive controller</b>It forecasts the next minutes and picks the best rule.</div>
+    <div class="card"><b><span class="dot" style="background:var(--learned)"></span>Learned policies</b>Two neural networks trained by trial and error in the simulator.</div>
+  </div>
+</section>
+
+<section>
+  <div class="step">3 · The rules of the contest</div>
+  <h2>Judged so that it could fail</h2>
+  <ul>
+    <li>The rule for "who wins" was written down <b>before</b> the results existed.</li>
+    <li>500 traffic situations that no controller had seen before.</li>
+    <li>12 stress tests: surges, rain, aggressive drivers, a lost radio link and more.</li>
+    <li>A second, independent reader recomputed every number.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="step">4 · What came out</div>
+  <h2>Same travel time, calmer traffic</h2>
+  <p>In every chart a shorter bar is better. Values are for a typical run.</p>
+  <div class="charts" id="charts"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--none)"></span>no control</span>
+    <span><span class="dot" style="background:var(--conventional)"></span>rules and predictive controller</span>
+    <span><span class="dot" style="background:var(--learned)"></span>learned policies</span>
+  </div>
+  <details><summary>See the numbers</summary><table id="numbers"></table></details>
+  <ul style="margin-top:14px">
+    <li>Every controller cut delay by about 18 % compared with no control.</li>
+    <li>The learned policies matched the best rules on delay.</li>
+    <li>They had 10–13 % less close-following and 8–27 % less hard braking than the rules and the predictive controller.</li>
+    <li>But every controller, learned ones included, braked hard more often than no control.</li>
+  </ul>
+  <p class="note">Close-following means less than three seconds from hitting the car ahead if nothing changes. It is a stand-in for risk, not a count of crashes.</p>
+</section>
+
+<section>
+  <div class="step">5 · The limits</div>
+  <h2>Where the advantage weakens or disappears</h2>
+  <ul>
+    <li>With only 10–20 % of cars automated, it is mostly gone.</li>
+    <li>Under overload, heavy rain and a hard slowdown it remains, but with harder braking or a rougher ride than the best rule.</li>
+    <li>At the heaviest traffic the result on delay is mixed.</li>
+    <li>When the merge lanes are made twice as long, it does not hold.</li>
+  </ul>
+  <p>The last one matters most: the advantage rests on one feature of the simulated road. We looked for that weak point on purpose, and found it.</p>
+</section>
+
+<section>
+  <div class="step">6 · The hard question</div>
+  <h2>"But this is not a real road"</h2>
+  <ul>
+    <li>Roads with this many command-following automated cars do not exist. Nobody has such data.</li>
+    <li>So every result here means: <b>if traffic behaves as in this model, then…</b></li>
+    <li>Such a result earns trust only by surviving tests that could have broken it. Several of our earlier results did break, and we report them.</li>
+    <li>We also say which measurement on a real road would prove us wrong.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="step">7 · The contribution</div>
+  <h2>What this thesis adds</h2>
+  <p class="lead">A way to judge, without real-road data, whether a learning traffic controller deserves its claim, and an honest map of one such controller: where it was better than tuned rules, where it tied, and where its advantage vanished.</p>
+  <p><b>What it does not claim:</b> that learned control is safer, that it adapts better than rules, or that these numbers hold on a real motorway.</p>
+</section>
+
+</main>
+<div id="tip"></div>
+<script>
+const ARMS = [
+  ["No control", "none"], ["Look-ahead rule", "conventional"], ["Zone rule 1", "conventional"], ["Zone rule 2", "conventional"],
+  ["Rule selector", "conventional"], ["Learned F", "learned"], ["Learned R", "learned"]];
+const CHARTS = [
+  {title: "Delay", sub: "thousand vehicle-seconds per run", v: [148.6, 119.0, 120.6, 118.3, 119.3, 118.4, 118.3], fmt: x => x.toFixed(1)},
+  {title: "Close-following", sub: "vehicle-seconds per run", v: [648, 386, 411, 423, 360, 327, 319], fmt: x => x.toFixed(0)},
+  {title: "Hard braking", sub: "count per run", v: [19, 26, 34, 32, 29, 24, 24], fmt: x => x.toFixed(0)}];
+const NS = "http://www.w3.org/2000/svg", tip = document.getElementById("tip");
+const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; return e; };
+const W = 300, LEFT = 104, ROW = 26, BAR = 14, RIGHT = 44;
+for (const c of CHARTS) {
+  const box = document.createElement("div"); box.className = "chart";
+  box.innerHTML = `<h3>${c.title}</h3><div class="sub">${c.sub}</div>`;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${ARMS.length * ROW + 6}`, role: "img", "aria-label": `${c.title} per controller, ${c.sub}`});
+  const max = Math.max(...c.v), span = W - LEFT - RIGHT;
+  svg.append(el("line", {class: "axis", x1: LEFT, y1: 0, x2: LEFT, y2: ARMS.length * ROW}));
+  ARMS.forEach(([name, kind], i) => {
+    const y = i * ROW + (ROW - BAR) / 2, w = Math.max(4, span * c.v[i] / max);
+    svg.append(el("text", {x: LEFT - 8, y: y + 11, "text-anchor": "end"}, name));
+    svg.append(el("path", {d: `M${LEFT} ${y} h${w - 4} a4 4 0 0 1 4 4 v${BAR - 8} a4 4 0 0 1 -4 4 h${-(w - 4)} z`, fill: `var(--${kind})`}));
+    if (kind !== "conventional") svg.append(el("text", {class: "val", x: LEFT + w + 6, y: y + 11}, c.fmt(c.v[i])));
+    const hit = el("rect", {x: 0, y: i * ROW, width: W, height: ROW, fill: "transparent"});
+    hit.addEventListener("mousemove", e => { tip.textContent = `${name}: ${c.fmt(c.v[i])} (${c.sub})`; tip.style.left = Math.min(e.clientX + 12, innerWidth - 250) + "px"; tip.style.top = e.clientY + 14 + "px"; tip.style.opacity = 1; });
+    hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+    svg.append(hit);
+  });
+  box.append(svg); document.getElementById("charts").append(box);
+}
+document.getElementById("numbers").innerHTML = "<tr><th>Controller</th>" + CHARTS.map(c => `<th>${c.title}</th>`).join("") + "</tr>" +
+  ARMS.map(([n], i) => `<tr><td>${n}</td>` + CHARTS.map(c => `<td>${c.fmt(c.v[i])}</td>`).join("") + "</tr>").join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+---
+title: "Controlul învățat versus controlul pe bază de reguli al intervalului de timp pentru mașini automatizate la o zonă de intrare simulată pe autostradă"
+author:
+  - name: Catalin Niculescu
+date: today
+abstract: |
+  Comparăm politici învățate de interval de timp pentru fiecare vehicul cu trei controlere bazate pe reguli preluate din studii anterioare, un selector predictiv de reguli care comută între aceste reguli și varianta fără control, pe o autostradă sintetică cu trei benzi și două bretele de acces, cu 25-50 % mașini automatizate. Măsurile, marjele lor și nivelul intervalului de încredere au fost fixate în codul de analiză înainte de rulările de evaluare. Pe 500 de scenarii nefolosite anterior, în acest model de drum, cu benzi de accelerare de 295 m care se termină fără pană de racordare, două antrenări, fiecare cu cinci rulări de antrenare, au avut mai puțin mers prea aproape (timp până la coliziune sub 3 s, o măsură surogat) decât fiecare dintre cele patru controlere (mediana diferențelor pereche de 10-13 % din mediana controlerului), cu o întârziere nu mai rea cu mai mult de 1 %. Față de varianta fără control, fiecare controler a redus întârzierea cu 16-18 %, niciunul nu a avut în mod clar mai puțin mers prea aproape, iar toate au frânat mai des peste limita de serviciu. În acest model, cu benzi de accelerare de 295 m care se termină fără pană de racordare, rezultatul s-a menținut în parte în subseturi ale scenariilor și în douăsprezece condiții de stres: nu s-a menținut, printre altele, la o cerere de trafic medie de 5.500-6.000 veh/h, pentru o antrenare la 4.500-5.000 veh/h sau la 10-20 % mașini automatizate. Fiecare afirmație este condiționată de acest model, iar regulile nu au fost reglate din nou pentru testul comparativ.
+keywords: [mașini automatizate, interval de timp, zonă de intrare pe autostradă, învățare profundă prin întărire, simulare microscopică, test comparativ]
+bibliography: references.bib
+---
+
+## Introducere
+
+Mașinile automatizate care acceptă un interval de timp comandat oferă operatorului de drum un nou actuator. Intervalele scurte măresc debitul pe care îl poate prelua o bandă; intervalele lungi lasă loc vehiculelor care intră pe autostradă. A decide unde și când trebuie să mențină fiecare mașină automatizată ce interval este o problemă de control. Pentru probleme conexe de pe autostradă, precum limitele variabile de viteză, au fost propuse controlere învățate alături de cele predictive bazate pe model [@Kusic2020; @Hegyi2005].
+
+Două obstacole stau între un rezultat simulat și o afirmație despre un asemenea control. Primul este că traficul cu o pondere mare de mașini automatizate care urmează comenzi nu există pe niciun drum, deci nu se pot colecta date din teren despre el. Nici un controler care învață nu poate explora aleatoriu în trafic real, deoarece explorarea aleatorie este costisitoare [@Han2022]. Al doilea este că o comparație simulată este la fel de puternică precum sunt adversarii și condițiile ei: o politică învățată care învinge o regulă nereglată pe scenarii alese post factum arată puțin. Pentru învățarea profundă prin întărire, câștigurile raportate sunt greu de interpretat atunci când varianța între rulări și incertitudinea statistică nu sunt raportate [@Henderson2018; @Agarwal2021].
+
+Acest articol abordează al doilea obstacol și este explicit în privința celuilalt. El pune o singură întrebare: *la o zonă de intrare sintetică de pe autostradă, documentată pentru o utilizare declarată, aduc politicile învățate de interval de timp pentru fiecare vehicul o îmbunătățire față de controlerele bazate pe reguli, la întârziere egală?* Întârziere egală înseamnă o întârziere nu mai rea cu mai mult de 1 % (@eq-main).
+
+Articolul raportează un singur test comparativ. Două antrenări ale politicilor învățate se confruntă cu trei reguli preluate din studii anterioare, un selector predictiv de reguli construit pe aceste reguli și varianta fără control, pe 500 de scenarii pe care nicio variantă nu fusese reglată sau antrenată. Măsurile, marjele și nivelul intervalului de încredere au fost fixate în codul de analiză înainte de rulări, iar fiecare efect fixat dinainte a fost recalculat din rulările stocate printr-o revizuire automată cu cod scris separat. Subseturile scenariilor și cele douăsprezece condiții de stres arată unde se menține rezultatul și unde nu; această parte este descriptivă.
+
+Toate rezultatele sunt afirmații despre modelul simulat. @sec-limits enumeră ce nu arată ele.
+
+## Lucrări conexe
+
+Controlul învățat al traficului a fost studiat pentru limite variabile de viteză pe autostrăzi [@Kusic2020; @Han2022; @WuY2020] și pentru mașini automatizate în trafic mixt [@Kheterpal2018; @Kreidieh2022]. O parte din aceste lucrări, ca și din controlul fără învățare cu mașini automatizate, este evaluată pe rețele sintetice sau rețele de test comparativ: un sector de autostradă sintetică cu trei benzi [@Han2022], un drum inelar [@Kheterpal2018] sau, pentru un controler predictiv, o autostradă ipotetică [@Li2019]. Modelul folosit aici aparține acestei tradiții și nu pretinde să reprezinte un drum anume.
+
+Deoarece nu există date despre accidente din traficul mixt, un studiu evaluează riscul cu timpul până la coliziune și un prag implicit de 3 s [@HuaFan2024] [DE VERIFICAT]. Folosim același prag și numim peste tot măsura o măsură surogat.
+
+Controlerele clasice pentru autostradă, inclusiv controlul predictiv bazat pe model al dozării accesului pe bretele și al limitelor de viteză [@Hegyi2005], sunt adversarii naturali ai unei politici învățate. Preocupările privind modul în care sunt evaluate controlerele învățate, precum varianța între rulări și tratarea incertitudinii, sunt documentate pentru învățarea profundă prin întărire [@Henderson2018; @Agarwal2021]; acest test comparativ folosește scenarii pereche, intervale de încredere peste scenarii și rulări de antrenare, precum și măsuri și marje fixate dinainte.
+
+## Modelul sistemului {#sec-model}
+
+### Modelul de drum
+
+Modelul de drum este o autostradă sintetică de 6,8 km, cu trei benzi principale și două bretele de acces cu o singură bandă, simulată în SUMO 1.27.1 [@Lopez2018] cu un pas de 0,1 s (@fig-plant). Fiecare bandă are o limită de 100 km/h. Bretelele se unesc cu autostrada la 3,5 km și la 5,0 km, fiecare printr-o bandă de accelerare de 295 m care se termină fără pană de racordare. Vehiculele intră sub forma unui flux Poisson; cererea de trafic este totalul celor trei intrări, împărțit 70/15/15 între traseul principal și cele două bretele. O rulare durează 1.800 s: 300 s de încălzire și o fereastră de măsurare de 1.500 s, la care se raportează fiecare măsură.
+
+![Autostrada sintetică (nu este la scară). Intrarea în trafic are loc pe cele două benzi de accelerare, care se termină fără pană de racordare.](../qmd/figures/fig_plant_ro.svg){#fig-plant}
+
+Modelul este documentat pentru o utilizare declarată într-o fișă a modelului (material suplimentar), care este o ciornă și nu a fost revizuită. Utilizarea sa declarată este compararea controlerelor de interval la 50 % mașini automatizate, în trafic constant sau cu două încetiniri fixe. Gama de ponderi a testului comparativ, rampele sale ale cererii de trafic și reducerile sale aleatorii ale limitei de viteză depășesc această utilizare, iar condițiile de stres merg și mai departe.
+
+Modelul se bazează pe următoarele ipoteze.
+
+- **A1.** Mașinile conduse de om și camioanele urmează modelul de urmărire a vehiculului din față pe care SUMO îl numește Krauss, pe care documentația simulatorului îl descrie drept modelul Krauß [@Krauss1998] cu unele modificări. Dintre toate vehiculele, 7,5 % sunt camioane, limitate la 90 km/h.
+- **A2.** Mașinile automatizate sunt modelate ca mașini cu un sistem automatizat de menținere pe bandă (ALKS) care menține un interval de timp. Ele urmează Intelligent Driver Model [@Treiber2000] cu un interval de timp implicit de 1,6 s, acționează la fiecare 0,5 s și doresc exact limita de viteză.
+- **A3.** Geometria este sintetică, iar modelele de șoferi nu sunt calibrate pentru un amplasament. Mediile parametrului de interval și ale pasului de acțiune ale șoferilor umani au fost scalate pe un alt drum sintetic la o plajă publicată a scăderii capacității, iar unele limite ale distribuțiilor lor nu au o sursă.
+- **A4.** Mesajele dintre mașinile automatizate aflate la cel mult 150 m și cele de la echipamentul de la marginea drumului ajung fără întârziere sau pierdere. Echipamentul de la marginea drumului măsoară vitezele medii ale sectoarelor de drum și numărătorile de pe benzile de accelerare fără eroare sau întârziere, iar fiecare mașină automatizată își cunoaște poziția.
+- **A5.** Șoferii umani nu își schimbă comportamentul ca răspuns la mașinile automatizate.
+- **A6.** Mașinile automatizate nu depășesc pe dreapta: peste 60 km/h și în afara benzilor de accelerare, viteza lor este plafonată la cea a unui vehicul mai lent din față, de pe banda din stânga, aflat la cel mult 8 s de mers, atinsă printr-o frânare de cel mult 4,4 m/s². Această regulă este propriul nostru model. Schimbările de bandă urmează modelul de schimbare de bandă al simulatorului, cu o asertivitate de 1,4 pentru toate vehiculele, valoare pe care am stabilit-o pe baza unui scor al rulărilor fără controler. Acel scor a combinat șase mărimi, printre care mersul prea aproape și două numărători de frânare, măsuri de tipul celor pe baza cărora controlerele sunt comparate ulterior cu varianta fără control. Nici regula, nici valoarea nu au fost comparate cu date din teren.
+
+@tbl-drivers prezintă parametrii șoferilor și ai vehiculelor din spatele ipotezelor A1 până la A3, așa cum îi păstrează simulatorul. Accelerațiile, decelerațiile și distanța de staționare sunt valorile implicite ale simulatorului pentru clasa de vehicule. Parametrul de interval de timp al șoferilor umani este extras dintr-o distribuție beta cu media de 1,15 s și abaterea standard de 0,43 s, valori preluate dintr-un studiu al mersului prea aproape pe două autostrăzi [@AlObaedi2019] [DE VERIFICAT], al cărui rezumat indică aproximativ 1,1 s și 0,42 s, și apoi scalate cu 0,8; imperfecțiunea și pasul lor de acțiune sunt extrase din percentilele raportate de un studiu de calibrare al acestui model de urmărire a vehiculului din față pe un coridor urban semaforizat [@Schrader2024], pasul de acțiune fiind scalat cu 0,5 (A3). Intervalul implicit de 1,6 s al mașinilor automatizate este intervalul de timp minim pe care Regulamentul ONU nr. 157 îl indică pentru mașinile la 60 km/h, cea mai mare viteză din tabelul său [@UNR157]; modelul îl folosește la toate vitezele, ca valoare provizorie.
+
+| Parametru | Mașină condusă de om | Camion | Mașină automatizată |
+|---|---|---|---|
+| Model de urmărire a vehiculului din față | Krauss | Krauss | Intelligent Driver Model |
+| Parametru de interval de timp, s | extras; media realizată 0,93 (percentila a 5-a până la a 95-a, de la 0,38 la 1,46) | 1,0 | 1,6; comandat până la 0,8 |
+| Imperfecțiune | extrasă; media realizată 0,37 | 0,5 | niciuna |
+| Pas de acțiune, s | extras; media realizată 0,21, mediana 0,1 | 0,1 | 0,5 |
+| Accelerație, m/s² | 2,6 | 1,1 | 2,6 |
+| Decelerație de serviciu, m/s² | 4,5 | 4,0 | 4,5 |
+| Decelerație de urgență, m/s² | 9,0 | 7,0 | 9,0 |
+| Distanța de staționare, m | 2,5 | 2,5 | 2,5 |
+| Viteza dorită raportată la limită | extrasă; media 0,98, abaterea standard 0,12 | extrasă; media 0,878, abaterea standard 0,055; plafonată la 90 km/h | exact 1,0 |
+| Asertivitatea la schimbarea benzii | 1,4 | 1,4 | 1,4 |
+
+: Parametrii șoferilor și ai vehiculelor din model. Valorile „realizate” provin dintr-o recitire a valorilor extrase. {#tbl-drivers}
+
+Conform A2, o mașină automatizată $i$ cu viteza $v_i$, care se apropie de vehiculul din față cu rata $\Delta v_i$, urmărește distanța
+
+$$
+s_i^{*} = s_0 + \max\!\Big(0,\ v_i \tau_i + \frac{v_i \, \Delta v_i}{2\sqrt{a b}}\Big),
+$$ {#eq-gap}
+
+unde $s_0 = 2.5$ m este distanța de staționare, $a = 2.6$ m/s² accelerația, $b = 4.5$ m/s² decelerația de serviciu și $\tau_i$ intervalul de timp. La viteză constantă, distanța dorită este $s_0 + v_i \tau_i$; distanța pe care o menține mașina este mai mare, și mult mai mare aproape de viteza sa dorită, deoarece accelerația modelului conține și un termen de drum liber. La 100 km/h, partea comandată $v_i \tau_i$ este de 22 m la 0,8 s și de 44 m la 1,6 s.
+
+### Actuatorul
+
+Mărimea controlată este $\tau_i$ din @eq-gap, cu patru niveluri: 1,6; 1,2; 1,0 și 0,8 s. Controlerele sunt apelate la fiecare 5 s. O regulă sau selectorul predictiv de reguli solicită un nivel pentru fiecare mașină automatizată la fiecare apel; o politică învățată solicită unul pentru o mașină la fiecare 10 s. Nivelul unei mașini se mută cu un pas spre nivelul solicitat, cel mult o dată la 10 s, deci trecerea de la 1,6 s la 0,8 s durează cel puțin 20 s. Grila mai fină este un avantaj acordat regulilor; mărimea sa nu a fost măsurată.
+
+Nivelul are efect numai cât timp mașina urmează o altă mașină automatizată aflată la cel mult 150 m și a avut același vehicul din față la două actualizări consecutive de 1 s; în caz contrar se aplică valoarea implicită de 1,6 s. Intervalul aplicat crește cu cel mult 0,2 s pe secundă.
+
+### Problema de control
+
+Un controler asociază unei observații un nivel solicitat pentru fiecare mașină automatizată. Politicile învățate observă 16 mărimi disponibile la bord sau difuzate de echipamentul de la marginea drumului, printre care poziția și viteza mașinii, distanța față de vehiculul din față și numărul de vehicule de pe cele două benzi de accelerare. O rețea cu două straturi ascunse de câte 64 de unități este partajată de toate mașinile și a fost antrenată cu optimizarea proximală a politicii (PPO) [@Schulman2017]. O *antrenare* este o configurație; fiecare a fost rulată de cinci ori cu semințe diferite, iar fiecare rulare este o *rulare de antrenare*.
+
+Recompensa mașinii $i$ pentru un pas de control de 5 s este
+
+$$
+r_i = \big\langle\, p_i + g - w_e\, e \,\big\rangle - w_m\, m_i ,
+$$ {#eq-reward}
+
+unde $\langle\cdot\rangle$ este media pe secundele pasului, $p_i$ este partea pentru fiecare mașină, $g$ o parte comună tuturor mașinilor, $e$ numărul de evenimente noi din acea secundă pe care simulatorul le marchează deoarece un vehicul s-a apropiat de vehiculul din față mai mult decât o distanță stabilită (distanța minimă de 2,5 m pentru mașinile conduse de om, o zecime din aceasta pentru mașinile automatizate; $w_e = 10$), iar $m_i = 1$ dacă nivelul mașinii s-a schimbat în cursul pasului ($w_m = 0.01$).
+
+Partea pentru fiecare mașină este
+
+$$
+p_i = \tfrac{1}{2}\Big(\min\big(\tfrac{v_i}{v_{\max}},1\big)-1\Big) + \tfrac{1}{2}\Big(\min\big(\tfrac{\bar v_i}{v_{\max}},1\big)-1\Big) + w_q \min\big(\tfrac{q_i}{q_{\mathrm{ref}}},1.5\big) - w_s\Big(c_i + h_i + \tfrac{1}{2}\,(c_{f(i)} + h_{f(i)})\Big),
+$$ {#eq-percar}
+
+unde $v_{\max} = 100$ km/h, $\bar v_i$ este viteza medie din sectorul de drum de 200 m al mașinii, $q_i$ viteza mașinii împărțită la spațierea sa, $q_{\mathrm{ref}} = 0.6$ veh/s, $c$ și $h$ indică un timp până la coliziune sub 3 s și o frânare de 3 m/s² sau mai puternică, $f(i)$ este vehiculul din spatele mașinii, $w_q = 0.4$ și $w_s = 10$. Partea comună este $g = (\tilde q / d - 1) + (\bar v / v_{\max} - 1) - (n / n_{\mathrm{ref}} - 1)$, cu $\tilde q$ debitul netezit care trece de a doua zonă de intrare, $d$ cererea de trafic, $\bar v$ viteza medie a tuturor vehiculelor, $n$ numărul de vehicule din sistem și $n_{\mathrm{ref}}$ valoarea sa în varianta fără control.
+
+Fiecare rulare de antrenare a efectuat 500 de actualizări pe trei medii, fiecare episod la un nivel constant al cererii de trafic (șapte niveluri, 4.500-6.000 veh/h) cu reducerea aleatorie a limitei de viteză din @sec-protocol. Nicio politică învățată nu a fost antrenată pe o rampă a cererii de trafic și nicio regulă nu a fost reglată pe una. Modelul de cost al selectorului predictiv de reguli a fost ajustat pe 40 de scenarii extrase ca cele ale testului comparativ (25-50 % mașini automatizate, o rampă a cererii de trafic, reducerea aleatorie a limitei de viteză), pe semințe separate. Cele trei reguli și ambele antrenări ale politicilor învățate fuseseră rulate pe scenarii de acest fel în studiul anterior, pe ale cărui date au fost alese. Termenul de mers prea aproape $c$ din @eq-percar este măsura din @eq-main, deci politicile învățate au fost antrenate pe măsura după care sunt judecate.
+
+### Variantele
+
+@tbl-arms enumeră variantele. Nimic nu a fost reglat din nou sau antrenat din nou pe cele 500 de scenarii ale testului comparativ.
+
+| Variantă | Decide pe baza | Regulă sau model | Cum a fost stabilită |
+|---|---|---|---|
+| Fără control (NC) | nimic | fiecare mașină automatizată menține 1,6 s | referință |
+| Regula cu privire înainte (LA) | vitezele medii de la marginea drumului în sectoare de 200 m | 1,2 s dacă viteza medie din cele două sectoare de 200 m din fața sectorului propriu al mașinii (cele în care se află un vehicul) este sub 16 m/s, altfel 0,8 s | aleasă dintr-o grilă de 70 de reguli într-un studiu anterior, 12 dintre ele de această formă, pe 20 de scenarii de reglare la 50 % mașini automatizate, 5.300 veh/h și două reduceri fixe ale limitei de viteză după zona de intrare din aval |
+| Reguli pe zone (ZR1, ZR2) | poziția și viteza mașinii și o numărătoare de la marginea drumului a vehiculelor de pe cele două benzi de accelerare | în fiecare dintre cinci zone de-a lungul drumului, unul dintre două niveluri reglate; al doilea se aplică atunci când viteza mașinii este sub un prag, iar numărătoarea este cel puțin cât un alt prag | căutare evolutivă (CMA-ES [@Hansen2001] cu matrice de covarianță diagonală [@Ros2008] [DE VERIFICAT]) la 50 % mașini automatizate și 5.300 veh/h, ZR1 cu aceleași două reduceri fixe și ZR2 cu o reducere fixă între zonele de intrare; oprită la 40 de generații, încă în îmbunătățire |
+| Selector predictiv de reguli (PRS) | starea de la marginea drumului | @eq-prs | model de cost ajustat pe date din 40 de scenarii separate, extrase ca cele ale testului comparativ |
+| Politici învățate (LP-F, LP-R) | observația mașinii | o politică neuronală comună | 500 de actualizări, câte cinci rulări de antrenare fiecare; LP-F antrenată la o pondere fixă de 37,5 % mașini automatizate, LP-R pe gama 25-50 % |
+
+: Variantele testului comparativ. {#tbl-arms}
+
+Cele trei reguli sunt reguli transferate. Ele au fost reglate pentru alt punct de funcționare și nu au fost reglate din nou pentru ponderile, rampele cererii de trafic sau reducerile aleatorii ale limitei de viteză ale testului comparativ; în acest articol, „regulă” înseamnă întotdeauna o astfel de regulă transferată. Selectorul predictiv de reguli nu este un transfer în acest sens: modelul său de cost a fost ajustat pe scenarii extrase ca cele ale testului comparativ.
+
+LA a fost aleasă pentru mersul prea aproape, nu pentru întârziere. Dintre cele 70 de reguli ale grilei, 49 au avut cel mult cu 10 % mai multă întârziere decât un interval fix de 0,8 s pe cele 20 de scenarii de reglare, iar LA a avut cel mai puțin mers prea aproape dintre ele. Pe acele scenarii a avut cu 38 % mai puțin mers prea aproape decât intervalul fix (interval de încredere de 97,5 % de la 27 la 48 %) și cu 8 % mai multă întârziere (de la cu 20 % mai multă la cu 3 % mai puțină), ca mediane ale diferențelor pereche în % din mediana intervalului fix. Alegerea a fost recalculată pentru acest articol din rulările de reglare stocate și coincide cu cea stocată.
+
+ZR1 este un candidat din a patra dintre cele 40 de generații ale căutării sale. Căutarea a penalizat întârzierea numai peste 1 % deasupra celei a unui interval fix de 0,8 s; cei trei candidați cu o pierdere mai mică la reevaluarea de la sfârșitul ei, doi din generații ulterioare și media căutării, au avut cu 2,4 până la 2,6 % mai multă întârziere decât intervalul fix pe scenariile de reglare, peste limita de 2 % aplicată de alegere.
+
+Variantele nu văd aceleași date de la marginea drumului. LA citește vitezele medii ale celor două sectoare de 200 m din fața celui propriu al mașinii, iar selectorul predictiv de reguli vitezele și numărătorile din fiecare zonă și cozile de pe bretele. O politică învățată observă viteza medie a sectorului propriu și a zonei din jurul zonei de intrare din amonte, precum și vehiculele de pe cele două benzi de accelerare. Acesta este un avantaj de informație acordat lui LA și selectorului predictiv de reguli; mărimea sa nu a fost măsurată.
+
+Selectorul predictiv de reguli (PRS) nu este control predictiv bazat pe model în sens clasic, în care un model al fluxului de trafic prezice efectul intrărilor de control (pentru un exemplu de control pe autostradă a se vedea [@Hegyi2005]). O rețea neuronală mică $f_\theta$, ajustată pe rulări simulate, prezice costul pe următoarele 300 s al menținerii fiecăruia dintre $K = 4$ candidați (LA, ZR1, ZR2 și un interval fix de 0,8 s), iar la fiecare 30 s controlerul comută la cel cu costul cel mai mic:
+
+$$
+k_t = \arg\min_{k \in \{1,\dots,K\}} f_\theta(x_t, k).
+$$ {#eq-prs}
+
+Costul este întârzierea plus de 10 ori mersul prea aproape; nu are termen de frânare. Starea de la marginea drumului $x_t$ conține vitezele și numărătorile pe zone, numărătorile de pe benzile de accelerare și cozile de pe bretele, și nu conține nici ponderea mașinilor automatizate, nici cererea de trafic. Rețeaua a fost ajustată pe date din 40 de scenarii din afara testului comparativ, extrase ca cele ale testului comparativ, pe semințe separate (28 pentru greutăți, 4 pentru oprirea timpurie, 8 reținute; R² pe datele reținute 0,84). Pe alte 30 de scenarii, costul median al controlerului a fost mai mic decât cel al lui LA singur, aceasta fiind verificarea fixată dinainte, și mai mare decât cel al lui ZR1, ZR2 și al intervalului fix de 0,8 s luate singure.
+
+Variantele au fost alese după un studiu anterior, pe datele acestuia, și înainte ca testul comparativ să fie rulat. Cele trei reguli provin din cele 27 de variante fără învățare ale acelui studiu (printre ele varianta fără control și un selector predictiv de reguli anterior), fiecare dintr-un motiv propriu: LA nu a fost învinsă în mod clar de nicio altă variantă, ZR1 a fost regula puternică față de care politicile învățate nu au arătat un avantaj clar în acel studiu, iar ZR2 a fost la egalitate pentru cea mai mică întârziere. Cele două antrenări ale politicilor învățate sunt două dintre cele opt evaluate în acel studiu, dintre care șase, printre ele aceste două, nu au putut fi deosebite. Opt dintre cele 27 de variante au o origine care trebuie menționată: șapte reguli au fost reglate, iar selectorul anterior a fost ajustat în parte, într-o condiție cu camion lent dintr-un studiu și mai vechi (LA, ZR1 și ZR2 au fost reglate înainte ca acea condiție să fie rulată, iar selectorul acestui test comparativ a fost ajustat din nou pentru acesta), iar acea condiție a ajuns să fie evaluată numai pentru că o verificare a modelului pe care nu o trecuse a fost înlocuită cu una nouă după ce eșecul a devenit cunoscut, ceea ce registrul acelui studiu consemnează ca abatere de la protocolul său.
+

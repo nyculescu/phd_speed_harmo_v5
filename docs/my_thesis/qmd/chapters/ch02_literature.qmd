@@ -1,0 +1,497 @@
+# Literature Review and Theoretical Background {#sec-literature}
+
+::: {.callout-note appearance="simple"}
+## In brief {.unnumbered}
+
+- Freeway control usually acts through ramp meters, speed limits or mainline signals. Simple feedback rules with a few parameters have run on real motorways, and such rules are the reference a learned controller must face.
+- Learned traffic controllers are trained in simulators and depend on them. Surveys and studies question how they are evaluated: single runs, weak or project-specific baselines, and training and testing on the same traffic.
+- The time gap of automated cars sets how many vehicles a lane can carry. The studies found that use it for traffic control are simulations and, as far as their abstracts show, set it per road section or platoon, or regulate density, not per car.
+- What a simulated plant must reproduce is contested: how much capacity drops when a queue forms, how drivers merge, and what a surrogate measure says about crashes.
+- Three public implementations were read from their code and stored results to see what their evaluations can establish; none was run. The review is purposive, not systematic, and most works were read at abstract level only.
+:::
+
+This chapter reviews the work the thesis builds on and the theory it uses: freeway control without learning (@sec-lit-classical) and with it (@sec-lit-learning), automated cars as actuators (@sec-lit-cav), the traffic physics a simulated plant must reproduce (@sec-lit-physics), evaluation (@sec-lit-evaluation) and synthetic networks (@sec-lit-synthetic). @sec-open-impl reads three public implementations as primary sources; @sec-lit-summary lists what the thesis takes from all of it.
+
+## Scope and method of the review {#sec-lit-scope}
+
+The review is purposive, not systematic: works were collected by keyword searches and by following citations, with no protocol fixed in advance, so it says nothing about what the literature as a whole does or lacks. A citation followed by \[VERIFY\] was not read in full; its sentence says only what the abstract or a passage named in the text says. Four works carry no mark: @Chung2007 and @Hegyi2008, whose extracted text was read in full for this chapter (figures not inspected), and @Asgharzadeh2019 and @Winsberg2026, which the project's literature notes record as read in full. \[TODO: read the remaining works in full before submission and remove the marks one by one.\] Numbers are the cited authors' own and are not comparable across works.
+
+*Flow* $q$ (vehicles per hour), *density* $\rho$ (vehicles per kilometre) and mean speed $v$ satisfy $q=\rho v$. The *time gap* $T$ of a following car is its distance to the leader divided by its own speed. Car-following papers often call this parameter the time headway; this thesis says time gap throughout, the term the adaptive cruise control standard ISO 15622 is believed to use \[VERIFY\].
+
+## Freeway control by rules, feedback and optimisation {#sec-lit-classical}
+
+At a bottleneck (a merge, a lane drop, a curve), the discharge of a queue falls below the flow that passed before it formed: the capacity drop (@sec-lit-drop), the reason control can raise throughput at all. @Papageorgiou2008 \[VERIFY\] call it crucial for merging control (their section 2.4); without it, in their words, the only justification might be the traffic safety that more orderly merging may bring. @Siri2021 \[VERIFY\] survey freeway control approaches.
+
+### Ramp metering {#sec-lit-rm}
+
+@Papageorgiou2002 \[VERIFY\] review ramp metering from fixed-time plans to nonlinear optimal control. Its reference local law, ALINEA [@Papageorgiou1991] \[VERIFY\], is an integral feedback on measured occupancy, printed by @Papageorgiou2008 \[VERIFY\] (their section 2.7.1) as
+
+$$
+q(k)=q(k-1)+K_R\bigl[\hat{o}-o(k-1)\bigr],
+$$ {#eq-alinea}
+
+with $q(k)$ the entering flow of period $k$ (20 to 60 s), $o(k-1)$ the last measured occupancy, $\hat{o}$ its set-point and $K_R>0$ a gain. Later titles add local strategies [@Smaragdis2003] and a bottleneck far downstream of the ramp [@Wang2014] \[VERIFY both\]. HERO [@Papamichail2010] \[VERIFY\] coordinates local meters by feedback without a real-time model; at six on-ramps of the Monash Freeway it raised throughput and cut travel times against the earlier metering.
+<!-- source: docs/other_papers/ "Real-time merging traffic control with applications to toll plaza and work zone management.pdf" (the stored file name spells "traffic" with the ligature character), section 2.4 for the capacity-drop passage, section 2.7.1 and eq. (1) for the law and the period; docs/local/writing/literature_notes.md (Papageorgiou2002, Papamichail2010); titles of Smaragdis2003 and Wang2014 from docs/my_thesis/qmd/references.bib -->
+
+### Mainstream and speed-limit control {#sec-lit-mtfc}
+
+Mainstream traffic flow control holds back the mainline upstream of the bottleneck, as optimal control of large networks [@Carlson2010] or local feedback with speed limits [@Carlson2011] \[VERIFY both; titles only\]. In microscopic simulation, @Muller2015 \[VERIFY\] found a slower response to point limits and a more nonlinear relation between capacity flow and limit than macroscopic models had shown. @Papageorgiou2008VSL \[VERIFY\] find no clear evidence that operational speed limits improve flow efficiency; on one motorway they lowered the slope of the flow-occupancy diagram below critical occupancy and raised the critical occupancy. Mainline devices are a third option: @Papageorgiou2008 \[VERIFY\] apply @eq-alinea at toll plazas and work zones, and titles name merging control at a toll plaza [@Spiliopoulou2010] and work zones [@Tympakianaki2014], integrated ramp and mainline metering [@Ghiasi2018] and merging-bottleneck designs [@Hale2020] \[VERIFY all four; titles only\]. Mainline metering was an earlier line of this project (@sec-earlier-metering). By their titles, @Frejo2021a and @Frejo2021b \[VERIFY\] compare a logic-based controller for ramp metering and speed limits in simulation. \[TODO: read both parts. An earlier project note attributes to them a comparison with feedback controllers on a model of a real corridor; it is not used here until read.\]
+<!-- source: docs/local/writing/literature_notes.md (Muller2015, Papageorgiou2008VSL); titles of Carlson2010, Carlson2011, Spiliopoulou2010, Tympakianaki2014, Ghiasi2018 and Hale2020 from docs/my_thesis/qmd/references.bib; Papageorgiou2008 abstract in the stored PDF; the earlier line: docs/local/decisions.md V149, V256 -->
+
+### Optimisation and model predictive control {#sec-lit-mpc}
+
+@Kotsialos2002 \[VERIFY\] pose integrated motorway control (metering, route guidance, motorway-to-motorway control) as discrete-time optimal control. Model predictive control (MPC) solves such a problem in closed loop, predicting with a model $\hat f$ over $N_p$ steps and applying the first input:
+
+$$
+u^{\star}_{k:k+N_p-1}=\operatorname*{arg\,min}_{u}\sum_{j=k}^{k+N_p-1}\ell\bigl(\hat x_{j+1},u_j\bigr),\qquad \hat x_{j+1}=\hat f\bigl(\hat x_j,u_j,\hat d_j\bigr),\quad \hat x_k=x_k,
+$$ {#eq-mpc}
+
+where $\ell$ is usually the time spent in the network and origin queues and $\hat d$ the predicted demand. @Hegyi2005 \[VERIFY\] coordinate metering and speed limits this way (title only); @Hegyi2005Shock \[VERIFY\] coordinate discrete speed limits against shock waves on a 12-km benchmark link with six controlled 1-km segments. The result is no better than $\hat f$ and $\hat d$, and the optimisation must finish within the control period; their conclusion expects computation time to grow exponentially with inputs and horizon. The predictive rule selector (PRS) of this thesis is of another kind: a small fitted network predicts a 300-s cost, and the PRS switches among the three rules and a fixed 0.8-s gap (@sec-ch7-notmpc). "MPC" here means the classical form of @eq-mpc.
+<!-- source: docs/other_papers/papers_RL_RM/Optimal Coordination of Variable Speed Limits  to Suppress Shock Waves.pdf, abstract, section V and conclusions; the PRS: docs/local/writing/brief.md, "The predictive controller is not model predictive control in the classical sense" -->
+
+### Shock-wave based control {#sec-lit-specialist}
+
+@Hegyi2008 build on one relation of kinematic-wave theory: the front between traffic states 1 and 2 travels at
+
+$$
+w_{12}=\frac{q_2-q_1}{\rho_2-\rho_1}.
+$$ {#eq-shock}
+
+Their algorithm, SPECIALIST, lowers the limit upstream of a jam that travels upstream, creating a state of equal density and lower flow, so the jam's tail recedes more slowly than its head and the jam dissolves. It assumes that limited traffic leaves more efficiently than a queue from full congestion, so it too rests on a capacity drop. Its parameters are physical, and it acts, feed-forward, only on jams it judges resolvable. In a calibrated macroscopic model of about 14 km of the Dutch A12, total time spent fell by 9.1 % in the scenario shown and by 10 to 19 % in the others. In a field test there from September 2009 to February 2010 [@Hegyi2010] \[VERIFY\], shock waves were resolved in nearly 80 % of the activations made for them; about half of all activations concerned other jam types, where it was less effective.
+<!-- source: docs/other_papers/papers_RL_RM/SPECIALIST A dynamic speed limit control algorithm based on shock  wave theory.pdf, sections I to VI and Table I; docs/local/writing/literature_notes.md (Hegyi2010) -->
+
+## Learning-based freeway control {#sec-lit-learning}
+
+### The control problem {#sec-lit-mdp}
+
+Reinforcement learning treats control as sequential decisions: the controller observes $o_t$, draws an action $a_t$ from a policy $\pi_\theta(a\mid o)$ and receives a reward $r_t$, and training adjusts $\theta$ to maximise the expected discounted return,
+
+$$
+\max_{\theta}\;\mathbb{E}\Bigl[\sum_{t\ge 0}\gamma^{t}r_t\Bigr],\qquad 0<\gamma\le 1.
+$$ {#eq-rl}
+
+In deep reinforcement learning $\pi_\theta$ is a neural network. In the terms of @eq-loop below, $o_t$ and $a_t$ are the measurements $y_t$ and the command $u_t$ ($o_t$ is not the occupancy of @eq-alinea), and the learner may change the control law itself. The algorithms named here are proximal policy optimisation [@Schulman2017] \[VERIFY\] and soft actor-critic [@Haarnoja2018] \[VERIFY\]. \[TODO: add a textbook reference for the decision process to references.bib.\] @Han2022Jam \[VERIFY\] argue that a real traffic control system cannot accept random actions and that field data are no substitute, since real traffic follows a few pre-defined strategies; controllers are therefore trained in simulators, on whose accuracy they depend.
+<!-- source: docs/other_papers/papers_RL_VSL/A new reinforcement learning-based variable speed limit control approach to improve traffic efficiency against freeway jam waves.pdf, introduction, p. 2; docs/local/research/format_survey_2026-11-20/defence_passages.md, items 1 and 2 -->
+
+### What the surveys say {#sec-lit-surveys}
+
+Four surveys were read at abstract level. @Haydari2022 \[VERIFY\] cover deep reinforcement learning in transportation, signals in most detail; @Kusic2020Overview \[VERIFY\] relate the efficiency of learned speed limits to the algorithm class and the description of the section; @Han2023Survey \[VERIFY\] state that few studies isolated training and testing environments, that online exploration is costly and that offline methods rely strongly on the simulator's accuracy; and @Noaeen2022 \[VERIFY\], from 160 articles on signals, report little interaction between practitioners and researchers and a lack of shared testbeds.
+<!-- source: docs/local/writing/literature_notes.md (Haydari2022, Kusic2020Overview, Han2023Survey, Noaeen2022) -->
+
+### Reported results and their comparators {#sec-lit-reported}
+
+@tbl-lit-reported lists what eight abstracts report, and against what.
+
+| Study | Actuator | Plant | Compared with | Reported |
+|---|---|---|---|---|
+| @Belletti2018 | Ramp metering | Macroscopic; San Francisco Bay Bridge | ALINEA | On par, without model calibration |
+| @Wu2020 | Speed limits per lane | A recurrent bottleneck | Not named | Improved safety, efficiency and environment-friendliness, in the authors' words |
+| @Wang2022Integrated | Meters and speed limits | Simulation | Integrated feedback controller | "Can save more than 20 %" of total travel time; reference case not named |
+| @Han2022Jam | Speed limits against jam waves | A macroscopic model as the real process | Other learning methods | Less effect of model mismatch; lower learning costs |
+| @Zhang2024Marvel | Corridor speed limits, 34 agents | 17 miles of Interstate 24 | No control; the deployed algorithm | 63.4 % better "traffic safety" than no control, 58.6 % better "traffic mobility" than the deployed algorithm; neither measure defined |
+| @ElSamadisy2025 | Metering and speed limits | A hypothetical network; a real on-ramp | Regulator-based controllers | Metering more effective in heavy congestion, and chosen there |
+| @Yu2026 | Coordinated metering | A real-world network | Other learning methods | Better; no tuned non-learning comparator mentioned |
+| @Fauchet2026 | Speed limits from roadside units (title) | A learned surrogate, then microsimulation | A physics-based benchmark | The benchmark better above 50 % connected vehicles |
+
+: What eight abstracts report, and against what. Every row is \[VERIFY\]: abstract only. {#tbl-lit-reported}
+
+<!-- source: docs/local/writing/literature_notes.md (Belletti2018, Wu2020, Wang2022Integrated, Han2022Jam, Zhang2024Marvel, ElSamadisy2025, Yu2026, Fauchet2026); Fauchet2026 title from docs/my_thesis/qmd/references.bib -->
+
+Comparators vary. Two abstracts report no win over the non-learning law [@Belletti2018; @Fauchet2026] \[VERIFY\]; two of the larger figures lack a stated reference case or a defined measure.
+
+### Learning around a model-based controller {#sec-lit-hybrid}
+
+Some studies give the learner a bounded task beside a model-based controller: acting faster than an MPC [@Sun2024; @Onur2026], using the MPC's problem as function approximator [@Airaldi2025], or tuning a state feedback controller [@Onur2025] \[VERIFY all four\]; each abstract reports an improvement over a comparator. @sec-open-impl-design places them and this thesis on one axis: how much of the law the learner may change.
+<!-- source: docs/local/writing/literature_notes.md (Sun2024, Airaldi2025, Onur2025, Onur2026) -->
+
+### Field tests and deployments {#sec-lit-field}
+
+@tbl-lit-field lists the road tests cited in this thesis; those of 2024 to 2026 all concern Interstate 24.
+
+| Study | Controlled, and where | Reported |
+|---|---|---|
+| @Papamichail2010 | Six ramp meters, by rule; Monash Freeway | Higher throughput, lower travel times than the earlier metering |
+| @Hegyi2010 | Speed limits, by rule; Dutch A12, 2009 to 2010 | Shock waves resolved in nearly 80 % of the activations made for them |
+| @Stern2018 | One vehicle's speed, learning not stated; a circular track with more than 20 vehicles | Stop-and-go waves dampened |
+| @Jang2019 | A learned automated vehicle leading a platoon onto a roundabout; a 1:25 scale testbed | Trained without noise it crashed; trained with injected noise it kept its behaviour |
+| @Lichtle2024 | A learned cruise controller on four cars; Interstate 24 | Trained in a one-lane simulator built from 772 km of recorded driving, then deployed |
+| @Lee2025, @Jang2025, @Hayat2025 | Speeds of a 100-vehicle mixed fleet (learned in @Jang2025; "explicit local controllers" in the title of @Hayat2025), or of one automated vehicle; Interstate 24 | Central speed targets, vehicle controllers overriding stock cruise control; the learned controller deployed in @Jang2025 gave the stock cruise control a speed setting and one of three gap settings, about 1.2, 1.5 and 2.0 s; the single vehicle reduced rush-hour speed oscillations |
+| @Zhang2024Field, @Zhang2026Deployment | 67 learned speed-limit controllers; Interstate 24, from 8 March 2024 | The policy operated up to 98 % of the time, guards for the rest; superior to the earlier algorithm |
+
+: Field tests and deployments cited in this thesis, as their abstracts report them. Every row is \[VERIFY\]: abstract only, except the settings of @Jang2025, read in the action-space passage of its preprint. {#tbl-lit-field}
+
+<!-- source: docs/local/writing/literature_notes.md (Papamichail2010, Hegyi2010, Stern2018, Jang2019, Lichtle2024, Lee2025, Jang2025, Hayat2025, Zhang2024Field, Zhang2026Deployment); titles of Lee2025 and Hayat2025 from docs/my_thesis/qmd/references.bib; Jang2025 settings: arXiv 2402.17050v2, section "Action Space" -->
+
+\[TODO: read @Stern2018 for the kind of controller used. A project note (`rl_value_synthesis_v0.md`) names non-learned controllers for a field test on a ring without naming this paper.\]
+
+The learned speed-limit policy reached the road with action masking and overriding guards, and its authors quantify the mismatch between simulation and field [@Zhang2024Field] \[VERIFY\]. Every row commands speed limits or vehicle speeds; none commands the time gap of automated cars in traffic, and the studies that do (@tbl-lit-gap) are simulations, as far as these abstracts go.
+
+## Automated cars as actuators {#sec-lit-cav}
+
+### Time gap and capacity {#sec-lit-gap-capacity}
+
+Under a constant time-gap policy a car in steady following keeps a gap $s=s_0+Tv$, with $T$ its time-gap setting and $s_0$ the gap at standstill; @Li2022 \[VERIFY\] find this relation linear for commercial adaptive cruise control within the range of their data. A lane of such cars, of length $l_{\mathrm{veh}}$, would carry
+
+$$
+q(v)=\frac{v}{s_0+l_{\mathrm{veh}}+Tv}<\frac{1}{T}.
+$$ {#eq-gapflow}
+
+The bound $1/T$ is 2,250 vehicles per hour at $T=1.6$ s and 4,500 at $T=0.8$ s, the longest and shortest levels in this thesis; with the plant's standstill distance and car length, @eq-plant-flow gives about 1,950 and 3,440 at 100 km/h. The setting is a capacity actuator. @Kesting2010 \[VERIFY\] find in simulation about 0.3 % more capacity, before and after breakdown, per 1 % more adaptive-cruise-control vehicles with a suitable driving strategy; @Li2022 \[VERIFY\] report equilibrium capacities above 3,500 vehicles per hour at the minimum time-gap setting and jam spacings that can be much larger than in human traffic.
+<!-- source: gap levels 1.6 and 0.8 s from /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md ("What was run"); 2,250 and 4,500 are 3600/T, arithmetic; 1,950 and 3,440 from @eq-plant-flow and its source comment (docs/local/extracts/2026-11-05_09-18/plant_readback.json); docs/local/writing/literature_notes.md (Kesting2010, Li2022) -->
+
+### The stability of commercial adaptive cruise control {#sec-lit-acc}
+
+A platoon is string stable when a disturbance in the leader's speed does not grow from car to car. @tbl-lit-acc lists what experiments with commercial systems report.
+
+| Study | Basis | Reported |
+|---|---|---|
+| @Gunter2021 | Seven 2018 models, two makes | All seven fitted models string unstable; a 6 mph platoon disturbance grew to 25 mph |
+| @Shang2021 | Simulation, several shares | Literature parameters: stable, bottleneck capacity up to 7 % above all-human traffic; parameters calibrated on commercial vehicles: unstable, capacity down by up to 35 % in some scenarios |
+| @Shi2021 | Platoons, several time-gap settings | Longer settings more string stable: a mobility-stability trade-off |
+| @Mattas2021 | Two field experiments, one system | Time gap constant at highway speeds, longer at low speeds, which can induce capacity drop and string instability; the UN regulation's policy gives stable but lower flow |
+| @Yu2025 | Simulated on-ramp, calibrated on commercial trajectories | Short gaps: slightly lower breakdown probability, worse local congestion through string instability; long gaps: less capacity, cut-ins, abrupt braking |
+
+: Time gap, capacity and string stability of adaptive cruise control. Every row is \[VERIFY\]: abstract only. {#tbl-lit-acc}
+
+<!-- source: docs/local/writing/literature_notes.md (Gunter2021, Shang2021, Shi2021, Mattas2021, Yu2025) -->
+
+A plant whose automated cars are string stable at every setting credits short gaps with capacity at no cost. The plant record has no requirement on string stability per gap level, and the automated cars' law was not fitted to commercial systems: a limit. \[TODO: the plant chapter (@sec-plant) states no test of string stability at any gap level, and the plant record names none; decide whether that chapter lists it among its limits.\]
+<!-- source: docs/local/testing/plant_vv_record_v0.md (no requirement names string stability; PR-06; §4 "Uncalibrated SUMO model") -->
+
+### Time-gap setting as traffic control {#sec-lit-gapcontrol}
+
+@tbl-lit-gap lists the studies found that set the gap from outside the vehicle for the sake of the traffic stream, the actuator of this thesis, or come close.
+
+| Study | What sets the gap | Resolution | Plant | Compared with | Reported |
+|---|---|---|---|---|---|
+| @Manolis2020 | A rule: shorter gaps near capacity, minimum gaps at active bottlenecks | Per section | A real motorway, microsimulation, several equipped shares | Not named | Lower delay and fuel use, even at low shares |
+| @Elmorshedy2023 | Deep reinforcement learning | Per section and cycle | Freeway simulation | Fixed time-gap settings | Up to 57 % less system delay |
+| @Veksler2024 | Reinforcement learning | Aggregate density near bottlenecks, via time-gap or distance commands | Large-scale simulation | Human traffic; traditional speed limits | Up to 10.6 % and 6.7 % better flow |
+| @Das2021DACC | Deep Q-learning | Each equipped vehicle on the main lanes, a headway distance | SUMO with a V2X network simulator, a highway segment with a ramp, several equipped shares | The rule of @Manolis2020 | Up to 70 % better traffic flow |
+| @Das2021SAINT | Deep reinforcement learning, two agents | Each equipped vehicle, a distance of 1 to 25 m chosen every second | SUMO, highways with on-ramps and off-ramps, several equipped shares | "A state-of-the-art approach" | Better traffic flow, driving safety and comfort |
+| @Jang2025 | Reinforcement learning | Each vehicle of the fleet: a speed setting and one of three gap settings of the stock cruise control, about 1.2, 1.5 and 2.0 s | Trained in simulation, deployed on 100 vehicles on Interstate 24 | Not read | Not read |
+| @ElBaklish2025 | Variable time-gap feedback | Platoons | Numerical and traffic simulation | Constant time gap calibrated on field platoons | Platoon perturbations dampened |
+| This thesis | Rules; the PRS, which switches among them and a fixed 0.8-s gap; learned policies | Each automated car, levels 1.6, 1.2, 1.0 and 0.8 s | Synthetic three-lane freeway, two on-ramps, microscopic | No control beside rules and the PRS | Chapters [-@sec-drl-vs-rules] to [-@sec-disturbed] |
+
+: Studies that set the gap of automated cars for traffic control. The literature rows are \[VERIFY\]: abstract only, except @Das2021DACC, @Das2021SAINT and @Jang2025, where the passage on the action was also read in the preprint. {#tbl-lit-gap}
+
+<!-- source: docs/local/writing/literature_notes.md (Manolis2020, Elmorshedy2023, Veksler2024, ElBaklish2025, Das2021DACC, Das2021SAINT, Jang2025); this thesis: /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md and docs/local/testing/plant_vv_record_v0.md §1 -->
+
+Three of the learning studies set a gap for each vehicle [@Das2021DACC; @Das2021SAINT; @Jang2025]; the other two, as far as their abstracts show, set a time gap per section or regulate aggregate density. Setting the gap per car by a learned policy is therefore not particular to this thesis, which sets one of four time-gap levels per car. Its rules were tuned at 50 % automated cars, 5,300 vehicles per hour and fixed slowdowns and carried to the final benchmark's 25 to 50 %: transfers, not controllers tuned for it.
+<!-- source: docs/local/writing/brief.md, "The rules are transfers"; /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md ("Nominal scenarios") -->
+
+### Cooperative merging {#sec-lit-merging-coop}
+
+Automated cars can also plan the merge itself [@Gao2026] \[VERIFY\]. The US reference architecture for intelligent transport systems has service packages for speed recommendations and coordinated merging of connected vehicles [@ARCIT2026] \[VERIFY\], and a concept of operations exists for cooperative driving automation in traffic management [@Nallamothu2020] \[VERIFY\]. This thesis does not plan merges.
+
+### The regulation of automated lane keeping {#sec-lit-alks}
+
+ALKS are approved under UN Regulation No. 157 [@UNR157; @UNECE2025] \[VERIFY\]. The paragraphs read (5.2.3.1 to 5.2.3.3 of the 2025 revision) allow operation up to 130 km/h, and above 60 km/h only if the system can change lanes in a minimum-risk manoeuvre. Up to 60 km/h they set a minimum time gap for vehicles of categories M1 and N1 that rises from 1.0 s at 7.2 km/h to 1.6 s at 60 km/h; above 60 km/h the minimum following distances of the country of operation apply. A temporarily disrupted following distance is to be restored at the next opportunity without harsh braking, with strategies that aim to address significant string instability, unless an emergency manoeuvre is needed. @Mattas2022 \[VERIFY\] compare the driver models by which the regulation separates preventable from unpreventable scenarios. @Alms2025 \[VERIFY\] report from simulation that the mandatory control transitions of Level 3 systems can reduce capacity by up to 2,000 vehicles per hour (about 60 %) in a two-lane scenario with almost fully automated but unmanaged traffic, with effects growing at shares between 10 and 20 %.
+<!-- source: docs/local/writing/literature_notes.md (UNECE2025, Mattas2022, Alms2025) -->
+
+The automated cars' default gap, 1.6 s, is the regulation's minimum at 60 km/h. Shorter levels are commanded on a 100 km/h road, where the regulation defers to national following distances; whether it admits gaps below 1.6 s at 100 km/h was not analysed, a limit stated in @sec-plant-limits. Longer gaps grow by at most 0.2 s per second, a plant setting that bounds the braking a rising command itself causes, close in aim to the regulation's rule on restoring a gap; a command can still lead to hard braking through the short gaps it creates (@sec-plant-limits); a later trace, made after the data, still found most of the automated cars' braking harder than 5 m/s² within 3 s of the command rising. The results hold at this rate; other rates are future work (@sec-disturbed-rests). \[TODO: the plant chapter (@sec-plant) does not mention control transitions; its assumptions A1 to A9 would need one more if they are to say that none is modelled.\]
+<!-- source: docs/local/testing/plant_vv_record_v0.md (PR-01 100 km/h, PR-06 tau 1.6 s, PR-07 gap, PR-12 0.2 s per second); the later trace: /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1115.md, opening paragraph (13-14 s of 17-21 s per run), and BASELINE.md "Known limits"; the rate as a stated limit: docs/local/writing/brief.md, decisions V704 item 11 -->
+
+## The traffic physics a plant must reproduce {#sec-lit-physics}
+
+A plant is judged by whether its results can be expected to be reliable for the intended purpose [@Winsberg2026] (@sec-evidence). For controllers at merges, four things carry the result: the capacity drop, random breakdown, merging and the measures used in place of crashes.
+
+### Capacity drop {#sec-lit-drop}
+
+With $q_{\mathrm{pre}}$ and $q_{\mathrm{dis}}$ the discharge flows before and after a queue forms at an active bottleneck, the relative capacity drop is
+
+$$
+D=\frac{q_{\mathrm{pre}}-q_{\mathrm{dis}}}{q_{\mathrm{pre}}}.
+$$ {#eq-drop}
+
+@Chung2007 measured it at three bottlenecks (@tbl-lit-chung). Discharge varied by day, yet a drop occurred on every day but one, at a density reproducible per site; on the exception, density stayed low and high flow lasted the whole rush. They conclude that keeping density under a threshold might avert the drop.
+
+| Site | Geometry | Days | Drop $D$ | Mean density at the drop, per lane |
+|---|---|---|---|---|
+| Interstate 805, San Diego | On-ramp merge, four lanes | 12 | 5 to 18 %; 10 % or more on nine days; 5 % on the one day with rain | 55 veh/km |
+| State Route 24, Orinda | Reduction to two lanes | 3 | 5.1 to 8.5 % | 46 veh/km |
+| Gardiner Expressway, Toronto | Horizontal curve, three lanes | 5 | 3 to 12 % on four days; none on the fifth | 56 veh/km |
+
+: Capacity drops measured by @Chung2007 (their Tables 1 to 4). {#tbl-lit-chung}
+
+<!-- source: docs/other_papers/papers_DistRL/Relation between traffic density and capacity drop at three freeway bottlenecks.pdf, Tables 1-4 and sections 2-6 -->
+
+@Han2026 \[VERIFY\] summarise field studies as reporting reductions of 3 to 18 % at active bottlenecks (introduction read). For jams moving upstream, @Hegyi2008 quote a typical difference of about 30 % between free-flow capacity and queue discharge. From drone trajectories, @Han2025 \[VERIFY\] find that late responses of hesitant accelerating vehicles contribute significantly to the drop, more so at lower congestion speeds.
+<!-- source: docs/local/writing/literature_notes.md (Han2026, Han2025); Hegyi2008 section I -->
+
+The drop bounds the gain: @Hegyi2005Shock \[VERIFY\] expect at best about 5 to 10 % more flow from resolving congestion, and @Han2022Jam \[VERIFY\] note that speed-limit control assumes a drop and gains mainly by removing it. Too large a drop in a plant overstates the gain; none leaves nothing to gain. @Wang2023Capacity \[VERIFY\] require evaluation models to reproduce the drop and find commercial microscopic tools weak at ramp merges. Car-following models need not produce one: a project note records a jam outflow about equal to maximum flow for the intelligent driver model with standard parameters [@Treiber2000] \[VERIFY\], and a drop in one class of Krauß-model parameters but not another [@Krauss1998] \[VERIFY\].
+<!-- source: docs/other_papers/papers_RL_RM/Optimal Coordination of Variable Speed Limits  to Suppress Shock Waves.pdf, section I; docs/other_papers/papers_RL_VSL/A new reinforcement learning-based variable speed limit control approach to improve traffic efficiency against freeway jam waves.pdf, section 2; docs/local/writing/literature_notes.md (Wang2023Capacity); docs/local/research/capacity_drop_lit_v0.md §2d and §3 -->
+
+This project met the point: its early metering results rested on a single, near-deterministic and unrealistically large drop (about 42 %) and were withdrawn as claims (@sec-earlier-withdrawal), and on a second plant, whose recorded 5 to 8 % drop a later audit found unsupported as realistic, metering did not beat no control by the 10 % bar (@sec-earlier-metering). The plant record lists the final plant's drop as not settled.
+<!-- source: docs/local/decisions.md V147, V149 (the test on the second plant), V154 and V155 (corrections), V255 and V256 (audit and withdrawal); docs/local/testing/plant_vv_record_v0.md PR-26 and §4 -->
+
+<!-- consistency pass, 2026-11-20: the TODO that stood here asked the chapter on earlier lines to settle the metering numbers. It does: the first plant's drop is about 42 % by like-for-like 10-min means (tbl-earlier-stage0, tbl-earlier-withdrawn) and 50-54 % by the max-based statistic (sec-earlier-metering); 11.8 and 22.0 % are gains of the type plan over the presence plan, not over no control (tbl-earlier-ladder-verdicts, tbl-earlier-withdrawn). The quotes of the log were: "an unrealistic 40-50 % drop", "a 50-54 % drop", "unrealistically large (about 42 %)", "11-22 %", "over presence-only control ... not a gain over no control", 21-43 % by a difference of medians. -->
+<!-- source of the quotes, in order: docs/local/decisions.md V149; V139 and V154; V255 and V256; V149; V154; V154 -->
+
+### Breakdown as a random event {#sec-lit-breakdown}
+
+Capacity is random. @Brilon2007 \[VERIFY\] estimate its distribution with lifetime-data methods and report a Weibull distribution with considerable variance on German freeways; @Asgharzadeh2019 fitted a Weibull distribution to breakdown at seventeen US merge sites from fourteen months of five-minute detector data. Jams also form without a bottleneck, as evenly spaced vehicles on a circular road near the onset of instability lose the uniform state [@Sugiyama2008] \[VERIFY\]. A run is therefore one draw, and controllers are compared over many paired draws (@sec-lit-evaluation).
+<!-- source: docs/local/writing/literature_notes.md (Brilon2007, Asgharzadeh2019, Sugiyama2008) -->
+
+### Merging and acceleration-lane length {#sec-lit-merging}
+
+Field observations do not favour simple merging models. From helicopter video of 3,459 trajectories, 704 of them merging, @Daamen2010 \[VERIFY\] found most merges in the first half of the acceleration lane in free flow, relatively more at its end in congestion, and smallest accepted gaps of 0.75 to 1.0 s, and conclude that gap-acceptance theories in current models cannot reproduce the behaviour accurately. @Marczak2013 \[VERIFY\] found the distance to the lane end significant at only one of a Dutch and a French site. @Asgharzadeh2019 found significant effects of the number of lanes and of ramp metering on pre-breakdown flow, and none of acceleration-lane length (shorter against longer than 900 ft; p = 0.081, and p = 0.10 in the survival test at unmetered four-lane sites) or free-flow speed.
+<!-- source: docs/local/writing/literature_notes.md (Daamen2010, Marczak2013, Asgharzadeh2019) -->
+
+The plant's acceleration lanes are 295 m long and end without a taper. The plant record notes that the standing of unmerged vehicles at the lane end was not checked against field data and names a field comparison that judges such behaviour in the simulator unrealistic; a field comparison of merging tried here was not informative (@sec-plant-merge). Lanes of 445 or 595 m at the second on-ramp cut close-following and hard braking at that merge by about 35 to 98 % for no control and the fixed short gap. The learned policies' advantage was measured in this plant, with 295-m acceleration lanes ending without a taper; with 600-m lanes, a descriptive check of the two final policies found no gain on any measure against the reference rule (@sec-disturbed-rests).^[D](#sec-ch7-disclosures)^ The field result concerns pre-breakdown flow, so the two do not conflict. \[TODO: add the field comparison named in the plant record to the bibliography and read it.\]
+<!-- source: docs/local/testing/plant_vv_record_v0.md §1 (label) and §4 (M1), PR-01 (294.72 m, no taper); docs/local/decisions.md V542 and V664 ("Printed only"); the mark on the sentence on the two final policies, by docs/local/decisions.md V734: the one rule of the benchmark policies' 600-m check is LA2, /home/catalin/work/phd/v5b1_runs/t1112_remote/pre/run_a.log:14298, a pick of the slow-truck condition (docs/local/decisions.md V726) -->
+
+### Simulators and their calibration {#sec-lit-simulators}
+
+The thesis uses the open microscopic simulator SUMO [@Lopez2018] \[VERIFY\]. The abstract of the chapter that documents its lane-changing model reports no comparison with field data [@Erdmann2015] \[VERIFY\]; against radar trajectories of an urban corridor, its default car-following models tend to follow more closely in time than the data show, and calibration with the simulator in the loop reduces the difference [@Schrader2024] \[VERIFY\]. The US federal guideline calibrates one model variant per travel condition against a representative day, with criteria built on day-to-day variation, and names bottleneck throughput as one successful starting point [@Wunderlich2019] \[VERIFY\]. For automated driving, emergent behaviour in the closed loop may amplify small discrepancies and hampers comparison with experiments [@Dona2022] \[VERIFY\]. The plant of this thesis is not calibrated to a site, by the author's decision (@sec-evidence, @sec-plant).
+<!-- source: docs/local/writing/literature_notes.md (Erdmann2015, Schrader2024, Wunderlich2019, Dona2022); docs/local/decisions.md V245 -->
+
+### Surrogate measures {#sec-lit-surrogates}
+
+Crashes are rare, so studies count events thought to precede them. Time-to-collision (TTC) is the time until two vehicles would meet at their current speeds; @Vogel2003 \[VERIFY\] recommends it because it indicates the actual occurrence of dangerous situations. The link to crashes is open: from 549 studies, @Arun2021 \[VERIFY\] name reliable surrogate measures and rigorous conflict-crash relationships as critical research needs, and add, in the sections read, that validation is nascent, often assumed, and sensitive to the measure and threshold chosen. @Wang2021Surrogate \[VERIFY\] question whether conventional measures apply to simulated automated vehicles at all. This thesis therefore reports close-following, defined by a TTC below 3 s, as a surrogate measure and under that name, and makes no statement about crashes.
+<!-- source: docs/local/writing/literature_notes.md (Vogel2003, Arun2021, Wang2021Surrogate); docs/local/writing/brief.md, wording rules; docs/local/testing/plant_vv_record_v0.md PR-23 -->
+
+## How learned controllers are evaluated {#sec-lit-evaluation}
+
+### Evaluation practice in reinforcement learning {#sec-lit-rl-eval}
+
+Reinforcement learning has criticised its own experiments: earlier studies, @Henderson2018 \[VERIFY\] among them, found algorithms sensitive to hyperparameters and implementation details and practice statistically weak [@Patterson2024] \[VERIFY\], and misleading or unsupported claims persist while rigorous benchmarks are often prohibitively costly [@Jordan2024] \[VERIFY\]. Specific concerns, each read at abstract level \[VERIFY\], are too few random seeds [@Colas2018], point estimates from few runs [@Agarwal2021], tuning and testing on the same seeds, where the tuned setting can depend strongly on the tuning seed [@Eimer2023], single task instances, which can rank methods differently from a family of tasks, also in signal control [@Jayawardana2022], overfitting to benchmarks [@Castro2025], weak baselines and experimenter bias [@Patterson2024], and irreproducible results [@Pineau2021].
+<!-- source: docs/local/writing/literature_notes.md (Colas2018, Eimer2023, Jayawardana2022, Castro2025, Patterson2024, Pineau2021); Agarwal2021 as stated in @sec-open-impl-validity -->
+
+Reporting the best of several noisy results is optimistic in expectation; @sec-open-impl-validity gives the size for a simple case. Three works are cited for this from their titles only, on the optimiser's curse [@Smith2006], on bias in evaluating algorithm portfolios [@Cameron2016] and on double Q-learning [@vanHasselt2010] \[VERIFY all three\]. \[TODO: read the three and state what each shows.\]
+<!-- source: titles in docs/my_thesis/qmd/references.bib; the size: docs/local/research/replication/audit_facts.json (SelectionGap) -->
+
+### What it implies for traffic control {#sec-lit-traffic-eval}
+
+Traffic control raises the same concerns (@sec-lit-surveys). @Riehl2026 \[VERIFY\] find single-run evaluations and project-specific baselines common, publish open SUMO implementations of established controllers, ALINEA among them, and conclude from replications that variance-aware reporting and statistical tests are necessary. In signal control, some methods degrade sharply when incidents shift traffic from the training distribution [@Nguyen2026] \[VERIFY\], and direct transfer degrades performance for each of four simulator-reality gaps [@Rafi2026] \[VERIFY\]. Traffic adds a cost closed under displacement, a tuned opponent and measured side effects; @sec-open-impl-validity states these with two statistical requirements as R1 to R5.
+<!-- source: docs/local/writing/literature_notes.md (Riehl2026, Nguyen2026, Rafi2026) -->
+
+The method of this thesis (@sec-method) answers with protocols fixed before the data, known as preregistration [@Nosek2018] \[VERIFY\], paired draws with bootstrap intervals [@Efron1993] \[VERIFY\], unused seeds per study, a range of scenarios and rule controllers beside no control. Its shortfalls: the rules are transfers from other conditions, the two learned trainings were picked from eight of an earlier study, and stress results are descriptive.
+<!-- source: docs/local/writing/brief.md, "Facts established by the review of paper 1" -->
+
+## Studies on synthetic and benchmark networks {#sec-lit-synthetic}
+
+The network of this thesis is synthetic. @tbl-lit-synthetic lists, from a passage read in each, how works in the project's collection of reference papers use such networks; it is not a sample of the literature.
+
+| Work | Test network, as described | Use made of it |
+|---|---|---|
+| @Hegyi2005Shock | A benchmark link of 12 km | Illustrating coordinated speed limits |
+| @Belletti2018 | Discretised macroscopic models | A proof of concept of their control by a trained network |
+| @Han2022Jam | A three-lane synthetic freeway stretch; one macroscopic model stands for the real process, another generates offline data | Testing learning under model mismatch |
+| @Wu2020 | A freeway with a simulated recurrent bottleneck | Comparing reward signals; generalisation named as a way to bridge the gap to reality |
+| @Kheterpal2018 | A single-lane ring road, presented as a canonical benchmark | Demonstrating a training framework |
+| @SchmidtDumontManuscript | A hypothetical highway section from an earlier MPC study | A benchmark for learned ramp metering and speed limits |
+| @Greguric2022 | A synthetic motorway model with a scenario typical of urban motorways | Studying learned speed limits with connected vehicles |
+| @Kreidieh2022 (doctoral thesis) | Simplified (ring-road) representations of traffic | Learning behaviours meant to transfer to complex networks |
+| @Elmorshedy2023Thesis (doctoral thesis) | A generic freeway with one on-ramp bottleneck; another chapter uses a corridor model calibrated with loop-detector counts and speeds | Testing learned time-gap control |
+| @Shi2025Thesis (doctoral thesis) | Synthetic networks and a simulation of a real freeway, the Queen Elizabeth Way | Both kinds, side by side |
+
+: Works whose test network is synthetic, hypothetical or a benchmark. Every row is \[VERIFY\]: only the passage was read. The studies of @tbl-lit-reported on such networks are not repeated. {#tbl-lit-synthetic}
+
+<!-- source: docs/local/research/format_survey_2026-11-20/defence_passages.md; passages re-read in the PDFs on 2026-11-20: Kheterpal2018 abstract (p. 1); SchmidtDumontManuscript p. 3; Greguric2022 abstract and section 1 (pp. 1-3); Kreidieh2022 PDF p. 12; Elmorshedy2023Thesis PDF p. 98 (printed p. 81) and section 2.2 (printed pp. 19-20); Shi2025Thesis abstract (PDF p. 3) -->
+
+Such networks serve to compare methods or show a mechanism, not to show that results carry over to a road, and the field says so. @Kreidieh2022 \[VERIFY\] warns that inaccurate reconstructions of traffic widen the gap between simulation and reality and may invalidate learned policies; @Fauchet2026 \[VERIFY\] call their transfer between simulators a step towards reality, not a demonstration of it. Simulation is also used because the controlled system does not exist: @Wu2020 \[VERIFY\] note that connected and automated vehicles had not been deployed. This thesis therefore makes its claims conditional on the plant (@sec-evidence), documents the plant for a stated use (@sec-plant) and reports the stated plant changes under which the result holds or fails (@sec-disturbed).
+<!-- source: Kreidieh2022 PDF (docs/other_theses/2022_Kreidieh_Berkeley_PhD.pdf) p. 11; docs/local/research/format_survey_2026-11-20/defence_passages.md, items 3 and 9 -->
+
+## Open implementations: design choices and the evidence they support {#sec-open-impl}
+
+A review of papers compares what authors report. It cannot show which traffic draws produced a number, which run was selected, or which part of the road a travel time covers. Public code and stored results can. This section therefore reads three open implementations of learning-based motorway speed control as primary sources, alongside their publications where those exist, and asks three questions: where each places learning in the control loop, what its evidence can establish, and what it would take to run it again.
+
+The three are a purposive sample, chosen because they are public, built on SUMO and closest to the actuators studied here. They are not the result of a systematic search and no statement below generalises beyond them.
+
+- **ACMPC** An MPC of variable speed limits and ramp metering in which tabular Q-learning selects one model parameter online [@ACMPCRepo]. A search found no associated publication, so the repository is the only source.
+
+- **vsl2** A two-level soft actor-critic controller on the I-80 at Emeryville [@Vsl2Repo], derived from an earlier public code base [@LuSacVsl2022]. A search found no associated publication.
+
+- **DWL-ST-VSL** Distributed W-learning agents that adapt both the speed limit and the position of its zone [@KusicRepo], published in @Kusic2020, @Kusic2021ITSC and @Kusic2021Math \[VERIFY\].
+
+### Method of the review {#sec-open-impl-method}
+
+Each repository was fixed at one commit. A script reads the files at those commits as text, checks every statement used in this section against a specific file, and recomputes each quoted number from stored results; if any statement stops holding, it stops and writes nothing. The numbers printed below are generated by that script, which currently checks 77 statements.
+<!-- source: docs/local/research/replication/audit.py; docs/local/research/replication/audit_facts.json -->
+
+Three limits apply. Nothing has been executed: this section reports what the artefacts contain, not how the controllers perform. A repository is a snapshot, and a missing file is not evidence that the authors lacked it; published work may rest on material that was never released. Finally, the publications of DWL-ST-VSL could not be retrieved in full for this draft, and are marked accordingly until they are read. The original authors have not yet been contacted.
+
+### Where learning sits in the control loop {#sec-open-impl-design}
+
+All four systems discussed here, the three above and the one studied in this thesis, close the same loop. With traffic state $x_t$, measurements $y_t$, command $u_t$, and exogenous randomness $\xi$ (demand realisation, driver draws),
+
+$$
+x_{t+1}=f(x_t,u_t,\xi_t),\qquad u_t=\kappa\bigl(y_t;\theta_t\bigr).
+$$ {#eq-loop}
+
+They differ in what the learner is allowed to change: the parameter $\theta_t$ of a fixed law $\kappa$, or the law itself.
+
+##### Learning a parameter of a model-based controller (ACMPC). {.unnumbered .unlisted}
+
+A METANET prediction model in the tradition of @Hegyi2005 \[VERIFY\] is optimised over a horizon, with cost
+
+$$
+J_{\mathrm{MPC}}=T\sum_{k}\Bigl(\sum_i \rho_i(k)L_i\lambda_i+\sum_o w_o(k)\Bigr)+\text{penalties on the variation of }v^{\mathrm{ctrl}}\text{ and }r,
+$$
+
+where $\rho_i$ is density, $L_i$ and $\lambda_i$ are segment length and lanes, and $w_o$ are origin queues. The speed limit enters through the equilibrium speed. As implemented, with $V$ a reference speed and $\alpha$ the compliance parameter,
+
+$$
+\begin{gathered}
+b=\min\Bigl(\tfrac{v^{\mathrm{ctrl}}}{V}(1+\alpha),\,1\Bigr),\qquad v^{\star}=\min(bV,\,v_f),\\
+\rho^{\star}=\rho_{\mathrm{cr}}\bigl(1+A(1-b)\bigr),\qquad a^{\star}=a\bigl(E-(E-1)b\bigr).
+\end{gathered}
+$$ {#eq-frejo}
+
+The repository attributes this form to Frejo and co-authors \[TODO: identify and read the source\]; related forms appear in @Carlson2010 \[VERIFY\]. The learner is a tabular agent that, every 240 s, selects $\alpha$ from five values given one of six discrete states, by the update $Q(s,a)\leftarrow Q(s,a)+\eta\bigl(r+\gamma\max_{a'}Q(s',a')-Q(s,a)\bigr)$. The reward penalises total time spent, including ramp queues, and a clipped collision count. The learned object is thirty numbers, and the road never receives a command that the MPC did not produce.
+<!-- source: docs/local/research/replication/audit_facts.json -->
+
+##### Learning at two time scales (vsl2). {.unnumbered .unlisted}
+
+A manager selects one of eight limits between 30 and 100 km h^−1^ every 60 s, applied to the lanes of one edge. A worker adds an offset within ±3 m s^−1^ every 4 s, sent as one common speed to all connected vehicles on that edge. Both are trained by soft actor-critic [@Haarnoja2018] \[VERIFY\]. The manager is rewarded for travel time, with a term for smooth changes, and the worker for low speed variance. Connected vehicles are therefore commanded as a group: the worker has one output, not one per vehicle.
+<!-- source: docs/local/research/replication/audit_facts.json -->
+
+##### Arbitration between policies (DWL-ST-VSL). {.unnumbered .unlisted}
+
+Each agent holds local and remote policies, each with a Q-table and a W-table over 4,608 states. Eight actions combine four speed limits (60 to 120 km h^−1^) with two zone positions, and consecutive limits may differ by at most 20 km h^−1^. W estimates how much a policy stands to lose if another policy's action is followed. The action executed is that of the policy with the largest nominated weight,
+
+$$
+a^{\mathrm{win}}=\operatorname*{arg\,max}\bigl\{W^{\mathrm{LP}}_{\max},\;C\,W^{\mathrm{RP}}_{\max}\bigr\},\qquad C=0.75,
+$$
+
+every 150 s. What is learned here includes where control acts, not only how strongly.
+<!-- source: docs/local/research/replication/audit_facts.json -->
+
+##### A learned policy per car (this thesis). {.unnumbered .unlisted}
+
+The controllers studied here set the time gap of each automated car individually, through one neural policy shared by the fleet (Chapters [-@sec-plant] and [-@sec-drl-vs-rules]). The learned object is the largest of the four, and the command is the most finely resolved.
+
+@tbl-open-design sets the four side by side. The ordering suggests a trade-off that the rest of this thesis returns to: the smaller the learned object, the less a learning failure can cost and the less learning can gain. This can be stated exactly for the parameter case. Let $J(\pi,\xi)$ be the realised cost of a parameter schedule $\pi$ under randomness $\xi$, and let $\alpha$ range over constant parameters. The adaptation gain
+
+$$
+G=\frac{\min_{\alpha}\mathbb{E}_{\xi}\bigl[J(\alpha,\xi)\bigr]-\mathbb{E}_{\xi}\bigl[\min_{\pi}J(\pi,\xi)\bigr]}{\min_{\alpha}\mathbb{E}_{\xi}\bigl[J(\alpha,\xi)\bigr]}
+$$ {#eq-adaptation-gain}
+
+bounds from above the relative improvement of any causal scheduler over the best constant parameter, because the inner minimum sees $\xi$ in full. ACMPC's stored open-loop sweep gives one indication of the scale involved: across eight constant values of $\alpha$, total time spent varies by 1.2 to 3.8 % depending on the scenario. A spread over constants is not $G$, and the macroscopic model used for the sweep contains none of the model error that a microscopic plant would add, so this is a statement about sensitivity and not about the gain available in closed loop.
+<!-- source: docs/local/research/replication/audit_facts.json (AcSweepMin, AcSweepMax) -->
+
+| | ACMPC | vsl2 | DWL-ST-VSL | This thesis |
+|---|---|---|---|---|
+| Command on the road | Section speed limits and ramp metering, from the MPC | Limit on one edge; one common speed for connected vehicles on it | Limits per section, with variable zone position | Individual time gap per automated car, four levels from 1.6 to 0.8 s |
+| What is learned | One MPC parameter $\alpha$ | Limit level and a common offset | Limit level and zone position | The full per-car policy |
+| Learned object | Table, $6\times5$ | Two neural policies, soft actor-critic | Tables, $4{,}608\times8$ per policy | One shared neural policy, PPO |
+| Decision period | 240 s | 60 s and 4 s | 150 s | Controllers called every 5 s; a learned policy decides for each car every 10 s; a car's level moves at most one step per 10 s |
+| Road | Six segments and one on-ramp; called A3 in the documentation | I-80 Emeryville geometry; seven demand intervals | Described by its authors as a synthetic motorway | A synthetic three-lane freeway with two on-ramps; not calibrated, by decision <!-- source: docs/local/decisions.md V245 --> |
+
+: Where learning sits in four motorway control systems. ACMPC, vsl2 and DWL-ST-VSL are as found in the repositories at the pinned commits. {#tbl-open-design}
+
+<!-- source: docs/local/research/replication/audit_facts.json; this thesis's column: levels and timing as in @sec-plant-model and @sec-ch6-actuator, from code at tag baseline-v6 (v5b2/freeway/environments.py:39 levels, :670-679 5-s call and hold, :751-763 one step per hold) and code/analysis/t1107/data/env_v3.json (hold 10.0) -->
+
+### What an evaluation can establish {#sec-open-impl-validity}
+
+Deep reinforcement learning results are known to depend strongly on seeds, implementation details and reporting practice [@Henderson2018] \[VERIFY\], and point estimates from few runs can mislead [@Agarwal2021] \[VERIFY\]. The same concerns can be stated for a traffic controller $c$ compared with a baseline $b$ through the paired effect
+
+$$
+\Delta=\operatorname{med}_{\xi}\bigl[J_c(\xi)-J_b(\xi)\bigr].
+$$ {#eq-effect}
+
+Reading @eq-effect literally gives five requirements for a claim about $\Delta$.
+
+- **R1: the randomness is sampled.** $\Delta$ is a statement about a distribution over $\xi$, so $\xi$ must vary. With $n$ paired runs that all favour the controller, the exact two-sided sign-flip test still returns $p=2^{1-n}$. Three pairs cannot go below $p=0.25$, whatever the effect, and at least six pairs are needed to reach $p<0.05$.
+
+- **R2: selection is independent of the evaluation.** If $k$ runs from one distribution with standard deviation $\sigma$ are available and the lowest cost is reported, the reported value is optimistic in expectation by $c_k\sigma$, with $c_{99}\approx2.50$ for normal draws, even when the controller has no effect.
+
+- **R3: the cost is closed under displacement.** A vehicle's time decomposes as $T_i=T^{\mathrm{ins}}_i+T^{\mathrm{up}}_i+T^{\mathrm{sec}}_i+T^{\mathrm{down}}_i$: waiting to enter, upstream of the controlled area, within a measured section and downstream of it. A controller that holds vehicles back moves time from $T^{\mathrm{sec}}$ to $T^{\mathrm{up}}$ or $T^{\mathrm{ins}}$. A cost computed on $T^{\mathrm{sec}}$ alone improves even if the total does not.
+
+- **R4: the opponent is strong enough for the claim.** A gain over no control shows that control helps. It does not show that learning helps, since a simple tuned law may achieve the same.
+
+- **R5: the side effects are measured.** Efficiency can be bought with hard braking, close following or abrupt changes of the command, and these must be reported with stated tolerances.
+
+<!-- source: docs/local/research/replication/audit_facts.json (FloorThree, SelectionGap) -->
+
+@tbl-open-evidence reports what the three repositories contain against these requirements.
+
+| | ACMPC | vsl2 | DWL-ST-VSL | This thesis |
+|---|---|---|---|---|
+| R1 Traffic draws in evaluation | SUMO seed 42 for every repeat, unless the unreleased configuration overrides it | Three seeds (101–103) | One SUMO seed (28815), also used for training | Fresh paired seeds per study; the final benchmark has 500 scenarios with 25 to 50 % automated cars, each run by every controller |
+| R2 Policy selection | Not visible; 12 experiments committed | One stored checkpoint; no validation step in the training code | Analysis script takes the lowest of 99 exploitation runs | Trainings and rules picked on earlier studies' seeds (two of eight trainings, three of 21 rules); benchmark seeds read once |
+| R3 Scope of the cost | Time spent including ramp queues | Mean travel time on a 200 m section downstream of the controlled edge | Vehicles in the network; insertion backlog not counted | Door-to-door delay with origin and insertion queues |
+| R4 Opponents in the code | MPC with constant $\alpha$; speed limits only; metering only; no control | No control | No speed limits; the journal paper also reports W-learning and proportional control \[VERIFY\] | No control beside three rule controllers carried from other conditions and the PRS, which selects among them; a non-learning scheduler and per-condition lookup in @sec-learning-or-adaptation |
+| R5 Side effects | Collisions, inside the reward | None in the environment | None in the main script | Close-following (a surrogate measure), braking beyond the service limit sampled once per second (with automated cars' seconds at step resolution beside it), squared acceleration and jerk, with stated tolerances |
+| Inputs to run again | SUMO network in no commit | Present; SUMO version not recorded | Present; absolute Windows paths | In the repository, tagged |
+| Stored results | Open-loop sweeps and training logs; evaluation data not included | Nine evaluation files and one checkpoint | None | All runs in the ledger |
+| Automated tests | None, stated by the authors | None | None | Unit tests and the plant record, a draft (@sec-app-plant-record) |
+| Licence | MIT | BSD 3-Clause | GPL-3.0 | — |
+
+: Evidence in the repositories at the pinned commits, against the requirements of @sec-open-impl-validity. Absence from a repository does not establish absence from the published study. The last column gives the corresponding provision of this thesis. {#tbl-open-evidence}
+
+<!-- source: docs/local/research/replication/audit_facts.json; this thesis's column: /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md ("What was run"), protocols/t1116_bench.md §1, §2, §6 (arms, 500 scenarios, shares 25-50 %, measures and margins), as reported in @sec-ch6-arms and @sec-ch6-measures; the picks: @sec-method-opponents (docs/local/writing/brief.md, "The learned trainings were picked too"; protocols/best_rules_v1.md) -->
+
+### Findings per implementation {#sec-open-impl-findings}
+
+##### ACMPC. {.unnumbered .unlisted}
+
+This is the implementation from which this thesis can learn most. It runs an optimisation-based controller in closed loop with a microscopic simulator on a separate thread, so that the time a solve takes is part of the experiment. It gives learning a narrow, interpretable task on top of a controller that can already act. Its opponent for the learner is the same controller with a constant parameter, which isolates the value of adaptation; its reward counts ramp queues and collisions; and its documentation lists its own defects plainly, including the absence of tests and unseeded exploration.
+
+Several points limit what can be concluded from the repository alone. The SUMO network was never committed, so the microscopic experiments cannot be repeated from it. Every repeat is launched with seed 42 unless the unreleased configuration enables SUMO's random seeding; if it does not, repeats at constant $\alpha$ differ only through the timing of the solver thread, and the bootstrap intervals describe that timing and not traffic variability. The configuration of the final training uses a state feature that the current commit no longer implements; it is present at an earlier commit, so that experiment can still be targeted, at that commit. The evaluation data behind the report are not included, and no calibration of the prediction model against the microscopic plant appears in the code. Whether adaptive $\alpha$ improves on constant $\alpha$ in closed loop therefore remains open from this source.
+<!-- source: docs/local/research/replication/audit_facts.json -->
+
+##### vsl2. {.unnumbered .unlisted}
+
+The value of this implementation is architectural: it combines a limit for all drivers with a separate channel for connected vehicles, and it was designed for a sweep over connected-vehicle share. Its stored results allow an independent check. Recomputing from the nine stored evaluation files reproduces its summary table: at 10 % connected vehicles, mean travel time improves by 5.46 % over no control (6.69, 5.37 and 4.27 % in the three seeds), and the highest travel time changes by $-0.56$ % when pooled ($+3.61$, $+0.62$ and $-8.88$ % per seed), with positive values meaning improvement.
+<!-- source: docs/local/research/replication/audit_facts.json (VslGain, VslSeedA-C, VslPooledMax, VslMaxSeedA-C) -->
+
+The same files show three things the table does not. First, the connected-vehicle layer is effectively inactive in this policy: the worker's offset averages 0.0026 m s^−1^ and never exceeds 0.0064 m s^−1^, against a permitted range of ±3 m s^−1^. The reported effect is therefore consistent with the sign layer alone. Second, the reported travel time covers 200 m downstream of the controlled edge, while the sign holds 40 km h^−1^ for 43 to 44 % of the run; time spent on the controlled edge is outside the reported number (R3), although it is inside the manager's training reward. Third, the limit changes 86 to 92 times per run at one decision per minute, with steps of up to 70 km h^−1^ between consecutive decisions (R5). With three seeds and no control as the only opponent, R1 and R4 are also not met. Only the 10 % policy is stored, so the sweep it was built for is not available.
+<!-- source: docs/local/research/replication/audit_facts.json (VslBiasMean, VslBiasMax, VslShareFortyMin, VslShareFortyMax, VslChangesMin, VslChangesMax, VslJumpMax) -->
+
+##### DWL-ST-VSL. {.unnumbered .unlisted}
+
+This is the line of work that treats the position of the control zone as a decision variable, and the only one of the three for which publications were found and whose repository holds a complete set of simulation inputs. Its action set is physically constrained, with consecutive limits at most 20 km h^−1^ apart. Its abstract reports better performance than W-learning control and a proportional speed controller on static zones, at medium and high traffic loads [@Kusic2021Math] \[VERIFY\]. The latter comparison is not in the public code, which covers the two-agent, medium-load scenario.
+<!-- source: docs/local/research/replication/audit_facts.json (d_rate_limit_kmh, d_no_proportional) -->
+
+In the public code, training and evaluation share one SUMO seed and one route file of 5,860 vehicles, so traffic randomness is not sampled (R1). The analysis script reports the lowest total time spent among 99 runs without exploration and compares it with a single run without speed limits (R2). @Kusic2021Math \[VERIFY\] may report differently; this has to be checked against the full text before anything is concluded about the published numbers. \[TODO: Read the three papers: replication design, comparators, reported statistics.\]
+<!-- source: docs/local/research/replication/audit_facts.json (DwlVehicles, DwlExploitRuns) -->
+
+### Consequences for this thesis {#sec-open-impl-consequences}
+
+The review supports the design of the evaluation method of this thesis (@sec-method), and each requirement corresponds to a provision there: paired fresh seeds (R1); selection on seeds kept apart from the test seeds, which are read once, with the picks of trainings and rules disclosed (R2); door-to-door delay with origin and insertion queues (R3); rule controllers beside no control in every table (R4); and side effects measured with stated tolerances, braking beyond the service limit sampled once per second, with automated cars' seconds at step resolution beside it (R5; @sec-method-measures). These provisions are a response to known failure modes and to errors found during this project. They do not by themselves make the results here more correct; they make them easier to check.
+<!-- source: docs/local/decisions.md V244, V283, V294, V367, V386; the picks and the braking measure: @sec-method-opponents and @sec-ch6-measures -->
+
+The review also identifies where these implementations go further than this thesis, and those points are limits of the present work:
+
+1.  Physics-based MPC in closed loop. The model-based opponent used here, the PRS, switches among three rules and a fixed 0.8-s gap with a small fitted network that predicts a 300-s cost; it is not model predictive control in the classical sense (@sec-ch7-notmpc). It does not test prediction from a traffic-flow model or the effect of solve latency. <!-- source: docs/local/research/protocols/planb.md §3.5; docs/local/writing/brief.md, "The predictive controller is not model predictive control in the classical sense" -->
+
+2.  Learning as a bounded supervisor of a working controller. A per-vehicle residual has been tried here and did not pass validation. A learned scheduler on a tuned ramp meter was tried in an earlier line; a tuned constant rate beat it, and its result was withdrawn as a claim with the others measured on that plant (@sec-earlier-withdrawal). The scheduler of the gap rules in @sec-learning-or-adaptation does not learn. <!-- source: docs/local/decisions.md V449 (residual), V256 (withdrawal); git show claude/day-pattern-core:docs/lab/t1_meter_r6.md (learned scheduler); docs/local/research/protocols/planb.md §3.4 (non-learning scheduler) -->
+
+3.  Coordination with ramp metering. Mainline metering was closed on this project's plant, so coordinated actuation is outside the claim. <!-- source: docs/local/decisions.md V149 -->
+
+4.  A sweep over automated-car share beyond 50 %. The final benchmark draws a share between 25 and 50 % for each of its 500 scenarios and reports two share subsets descriptively (@sec-ch6-map); higher shares lie outside its target range. <!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md ("What was run"); protocols/t1116_bench.md §1, §6 -->
+
+5.  A named road. The plant here is synthetic by decision. None of the three repositories shows a calibration either, but a named corridor gives an external reference that a synthetic plant lacks. <!-- source: docs/local/decisions.md V245 -->
+
+### A replication programme {#sec-open-impl-replication}
+
+Reading an implementation shows what it claims to do, while running it shows whether the claim holds and whether this project can operate another group's controller at all. The programme therefore climbs an evidence ladder, in which each level is a precondition of the next (@tbl-open-ladder). Pass criteria are fixed before any run, in a protocol kept with the other protocols of this project. To date only the two levels that require no simulation have been carried out, and *no controller from these repositories has been executed by this project*.
+<!-- source: docs/local/research/protocols/replication_v0.md -->
+
+| Level | Question | ACMPC | vsl2 | DWL-ST-VSL |
+|---|---|---|---|---|
+| E0 Inventory | What exists, at which commit, under which licence? | Done | Done | Done |
+| E1 Recomputation | Do stored results give the reported numbers, without simulation? | Partial: sweeps only | Done: table reproduced | Not possible: no stored results |
+| E2 Execution | Does the pipeline run at its declared versions, and does a stored seed repeat? | Blocked: network missing | Planned | Planned |
+| E3 Claim reproduction | Does the reported effect appear with fresh seeds on the same plant? | Needs a reported effect | Planned | Planned |
+| E4 Common protocol | Same controller and plant under R1–R5, against tuned opponents? | Planned | Planned | Planned |
+| E5 Transfer | Does the idea survive on this thesis's plant? | Optional | Optional | Optional |
+
+: Evidence ladder and current status. Open entries are planned, not results. {#tbl-open-ladder}
+
+\[TODO: Fill E2 to E4 as they are executed; every open cell stays open until a run in the ledger supports it.\]
+
+## Chapter summary {#sec-lit-summary}
+
+The thesis takes the following from the literature.
+
+- Control gains through the capacity drop, so results are conditional on the plant's drop, which the plant record lists as not settled (Chapters [-@sec-evidence] and [-@sec-plant]).
+- Simple feedback laws are the reference: rule controllers, transfers from other conditions, stand beside no control in every comparison; the PRS lacks the traffic model and solver of classical MPC (Chapters [-@sec-method] to [-@sec-learning-or-adaptation]).
+- Learned controllers depend on their simulator and, in simulation, on the plant: the claims are conditional, the network is synthetic, and stated changes of the plant are tested (Chapters [-@sec-evidence] and [-@sec-disturbed]).
+- String stability at short gaps and the regulation's admission of gaps below 1.6 s at 100 km/h were not analysed; merging is contested in the field, so the learned policies' advantage is stated in this plant, with 295-m acceleration lanes ending without a taper (Chapters [-@sec-plant] and [-@sec-disturbed]).
+- Close-following is a surrogate measure, and nothing is said about crashes; evaluation follows protocols fixed before data, paired draws, separate seeds and R1 to R5 (Chapter [-@sec-method]).
+- Public code shows what papers cannot; a replication programme is fixed, and no run has been made (@sec-open-impl-replication).
+
+The chapter makes no claim that a question was left unstudied by others: the review was not systematic, most works were read at abstract level, and the tables are lists of what was read.

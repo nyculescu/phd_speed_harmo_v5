@@ -1,0 +1,120 @@
+---
+title: "Paper 2: is there room for learning? A test of per-vehicle time-gap control against searched rules, fixed before data"
+subtitle: "Skeleton v1 (V919). Nothing here is a claim yet."
+author:
+  - name: Catalin Niculescu
+date: today
+abstract: |
+  To be written last. It must carry the scope sentence below, the words "surrogate measure", and the label of the after-the-data comparison.
+keywords: [simulation, deep reinforcement learning, freeway merging, SUMO, evaluation design]
+---
+
+::: {.callout-important}
+## Swap (V919)
+
+Paper 2 was the E30 paper ("a learned close-following edge and the plant feature it rests on", skeleton v0, V544). The author swapped it for the gate G1 study. The old skeleton is archived in `docs/local/papers/paper_2_e30_v0`; its material (E30 confirmation, lane-length study, return-rate screen, the 600-m check) goes to the thesis only.
+:::
+
+::: {.callout-warning}
+## Boundary with paper 1 (V694, updated V919)
+
+- **This paper's question:** before a new learned controller is built, is there room for one over searched rules on this actuator? Evidence: plant c4 (stage 0 checks, the room scan), the opponents of stage 2 (stored rules, a searched look-ahead family, a searched zone rule), the two probes of G1 and their reading on block G.
+- **LP-R** appears twice: as the reference of the teacher's validity rule (fixed before the data) and in one comparison computed after the data, labelled as such in every sentence, table and figure that uses it.
+- **Not in this paper:** the T1116 benchmark on r2m3, its tables, stress tests or numbers; the E30, lane-length and return-rate results. Paper 1 holds the first; the thesis holds the rest.
+- **Shared ground:** r2m3 is summarised in new words with a citation to paper 1; c4's changes are described in full here. No paragraph, table or figure is reused.
+- Paper 1 no longer cites this paper for the 600-m check or for what its edge rests on; it cites the thesis. Whether paper 1 cites this paper at all is open.
+- The other manuscript is declared to the organisers if both are under review at the same time.
+:::
+
+::: {.callout-note}
+## Skeleton rules
+
+- Every number comes from a stored result; its source file is named beside it in a comment.
+- Scope sentence (draft): "In this plant (c4: a three-lane freeway with two on-ramps, 295-m acceleration lanes ending without a taper, a gap command that changes by at most 0.05 s per second), in eight demand cells with 25-50 % automated cars".
+- Close-following (`ttc3`) and braking over the limit (`b451`) are surrogate measures. Never "safe", "safety benefit" or "safer" (V462, V537).
+- P-T is never called a controller that could be deployed: it reads state no car has. Its pass is an existence result for the room, not a result of any new controller (G1 §1).
+- The LP-R comparison carries "computed after the data, on lines fixed before" (V919).
+- The amendment made before G was read is stated with its order: the protocol said a pass leads to building N; the author made that a separate decision before G was read (V907), and after the reading decided not to build N (V919).
+- Publication names (V696): LP-R, LA, ZR1, ZR2, PRS, FG (fixed 0.8 s, internal `p333` or f08). Names still needed: O1-L's pick (`L1000_19_2`), P-T, P-R, and the 29 O1 arms in the table [NAME].
+- No dates or durations in the text (V711); no talk of the simulator's collision count (V693); no "first" or "novel" without a systematic search; literature not read in full is marked [VERIFY].
+- About 5,000 words, at most 6 figures and 1-2 tables, about 23 references, 6-8 equations (V688-V690).
+:::
+
+## Title options (open decision)
+
+- Is there room for learning? A test of per-vehicle time-gap control against searched rules, fixed before data
+- Before building a new learned controller: a privileged-teacher test of the room over searched rules on a freeway merge
+- A learned controller with privileged inputs beats searched rules; a timed rule does not: a gate on a freeway merge
+
+## Introduction
+
+- The problem: a new learned controller is expensive to build and test, and most added elements in our earlier work were null (ten recipe variants). A test of the room before building saves that cost, if the test is fixed before the data and can fail.
+- The idea: two probes. A privileged teacher (PPO with the new timing, action and inputs, plus state no car has) bounds what learning can reach on the actuator, as far as PPO finds it. A rule with the same timing tells whether timing alone explains any gain.
+- The bar: every opponent at equal delay, rules searched on the same plant included; one pooled statistic; a calibrated null and power.
+- Contributions: the gate (design, calibration, reading by independent readers) and its result on one actuator.
+- Related work [VERIFY]: privileged teachers and distillation in robot learning and driving; tuned and searched baselines in traffic DRL; evaluation practice.
+
+## Plant, actuator and cells
+
+- r2m3 summarised, cited to paper 1. Changes in c4: return rate of the gap command 0.05 s/s; roads with 295-m and 445-m acceleration lanes; demand split between the two ramps (cells 05-20 to 20-20, and 15-15); ramped demand and slowdowns as in the benchmark.
+- Stage 0 checks (V869): stored rows reproduce, lane lengths, rate read equals cell rate, ramp level 20 % passes.
+- Room scan (V870, V876): 10 of 22 cells with room; the eight R295 cells at rate 0.05 are G1's cells; R445-20-10 and the rate-0.2 cell are report-only.
+- Limit to state: the main-entry queue saturates in the low cells (C6b, V869); one of G1's eight cells is 10-10.
+
+## Opponents
+
+- O1: the 29 stored rule arms, FG included (V874-V877).
+- O1-L: a look-ahead family on a grid, its pick by the gate's lines (V891).
+- O2: a search (CMA-ES over the zone rule's parameters, 51,840 runs) that did not beat the stored ZR2; its label "converged within 37.2 loss points" is weak and is stated as such (V891).
+- Equal delay (G1h, V879): an opponent decides only if not clearly slower than FG on T; 19 decide, 10 are slower and printed only.
+- The clock: all 19 deciding opponents keep the 10-s clock.
+
+## The two probes
+
+- P-T: PPO with M5's reward, hyperparameters and budget; five learners; event clock; bounded move (shorter, hold, longer); 34 on-board and 18 privileged inputs; episodes drawn from the eight cells. Its validity rules (§4.3): logs, training, not clearly worse than LP-R.
+- P-R: the approach rule on the event clock, 16 settings on T, picked by the gate's lines (`PR_l0_b3_c3`).
+
+## Deciding rule and calibration (fixed before the data)
+
+- Equations: the pooled statistic for counts and for delay; the three lines (delay lower end > -1 %, `ttc3` effect >= 5 % and lower end > 0, `b451` lower end > -5 %); 97.5 % two-level percentile bootstrap.
+- Calibration on T before G (`v5b6_g1.md` §4.4): null pass 0.000, void 0.010, power 0.888 (P-R control) and 0.851 (P-T control) at 320 scenarios; 160 scenarios failed the power bar, so G was set at 320 before it ran (V907).
+
+## Result
+
+- Table 1: each probe against the 19 deciding opponents: delay, `ttc3`, `b451` effects with lower ends; failed lines. Source: `~/work/phd/v5b1_runs/g1_read/reading_g1.json`.
+- P-T beats all 19 (tightest: delay lower end -0.39 %, `ttc3` +14.3 % with lower end +9.3 %, `b451` lower end +9.0 %). P-R beats 3 of 19 and fails `ttc3` against 16.
+- Validity: rule 1 holds; rule 2 at its minimum (3 of 5); rule 3 holds.
+- Figure: P-T's effect per cell against the 19 (point effects; per-cell intervals not computed yet).
+
+## Checks of the reading
+
+- Two readers written apart agree (7.1e-15); a third reading from the protocol alone agrees (1.8e-15); another resampling seed changes no line.
+- Data: 131,200 runs, 0 lost; scenario inputs equal across arms; non-fatal health flags spread evenly; effects hold without the flagged scenarios and in each seed block (`v5b6_g1.md` §11; `g1_read/check/`).
+
+## After the data: the existing learned policy
+
+- Labelled throughout. LP-R, trained on the earlier plant and not retrained, beats the same 19 on the same lines and on the same clock as they (tightest LA: `ttc3` +11.4 %, lower end +8.2 %).
+- P-T against LP-R: delay +0.06 % [-0.23, 0.38], `ttc3` +3.0 % [-1.0, 7.0], `b451` +5.4 % [0.5, 9.2].
+- What it means, within the limits: on this actuator the room exists and the existing recipe already reaches most of it, as far as PPO with M5's recipe finds it; this is why N was not built.
+
+## Discussion
+
+- What the gate can and cannot say; the cost it saved; when to use it.
+
+## Limits
+
+- P-T is a soft upper bound: M5's reward and budget, three of five learners trained well.
+- The 10-s clock of the opponents against P-T's event clock (G1 §3).
+- The pooled line weighs cells by their counts: 05-20, 10-20 and 20-20 carry about 70 % of `ttc3` (§10).
+- Opponents outside the searched families are not answered.
+- `main_queue` set for the opponents only: read-only by the code, identity shown once (stage 2's B1).
+- Surrogate measures, one simulator, no field data of commanded automated cars.
+
+## Data and code availability
+
+- Branch `v5b6`, commit `ac75dce`; run outputs and readings under `~/work/phd/v5b1_runs/` (`g1_a_remote`, `g1_t_remote`, `g1_calib`, `g1_g0_remote`, `g1_g1_remote`, `g1_read`).
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

@@ -1,0 +1,13 @@
+project:
+  type: manuscript
+  output-dir: ../html
+
+manuscript:
+  article: index.qmd
+
+format:
+  html:
+    toc: true
+    number-sections: true
+
+bibliography: references.bib

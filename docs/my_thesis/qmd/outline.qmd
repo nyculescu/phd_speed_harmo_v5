@@ -1,0 +1,142 @@
+# Outline v2 and claim {.unnumbered}
+
+::: {.callout-important}
+## Status: outline v2, its open decisions settled by the author on 2026-11-20 (V701, V704)
+
+Outline v2 updates outline v1 (approved V459, 2026-11-07, `docs/local/thesis/outline_v1.md`) after the author's picks of V684 and V686. The story, RQ1-RQ5 and the chapter order of v1 stay. New: RQ4 and RQ5 filled from baseline v6, a chapter on evidence without field data, the claim refitted to T1116, two conference papers. Nothing here is approved until the author says so; §3 needs a claim review before any sentence is used.
+:::
+
+Title (fixed): "Adaptive driving algorithms for intelligent road traffic systems". Submission about September 2027. Evidence base: baseline v6 (tag `baseline-v6`, `docs/local/research/baseline_v6/BASELINE.md`) and the earlier baselines v0-v5.
+
+## The story in one picture
+
+```{mermaid}
+flowchart LR
+  Q["When does adaptation pay in road traffic,<br/>and how do we measure it honestly? (V96)"]
+  M["Ch 3 Method<br/>protocols fixed before data"]
+  F["Ch 4 Evidence without field data<br/>(new)"]
+  P["Ch 5 Plant<br/>r2m3, V&V for a stated use"]
+  R["Ch 6 Per-CAV DRL against tuned rules<br/>operating map and benchmark"]
+  N["Ch 7 Learning or adaptation?<br/>rule selector, schedulers, lookup"]
+  D["Ch 8 Disturbed plants<br/>stress tests"]
+  E["Ch 9 Earlier lines<br/>where adaptation did not pay"]
+  S["Ch 10 Synthesis"]
+  Q --> M --> F --> P --> R --> N --> D --> S
+  M --> E --> S
+  P1["Paper 1 = result paper<br/>(ch 3, 6, 8)"]
+  P2["Paper 2 = room for learning:<br/>gate G1 on plant c4 (V919)"]
+  R -.-> P1
+  P -.-> P2
+```
+
+## Research questions and contributions
+
+| RQ | Question | Contribution | Evidence now | Status |
+|---|---|---|---|---|
+| RQ1 | What must a microsimulation plant satisfy before it can support conclusions about per-CAV control, and does r2m3 satisfy it? | C1: a V&V record for r2m3 against its stated use: requirements, method and evidence per requirement, traceability, numbered limits | `plant_vv_record_v0.md` (draft, 2026-11-16); merge V&V (V532-V537) with limit M1 | record is a draft; open requirements to re-check (PR-15, PR-24, PR-26, PR-27, PR-28) |
+| RQ2 | How should learning and tuned rule controllers be compared so that a claim survives fresh seeds, stronger opponents and step-resolution measures? | C2: an evaluation protocol, with the thesis's own ledger showing where each element changed a conclusion | v1's cases (V244, V256, V367, V401, V405, V452) plus: trace changed a run (V386), opponents picked by a rule (V662), independent review of a reading (V680) | material exists |
+| RQ3 | Where, on which measures and by how much does per-CAV DRL beat, tie or lose against tuned rules and no control? | C3: the operating map: round 2's two decision cells, the E30 confirmation, and the T1116 benchmark over the whole demand and automation range | round 2 (X1 W, exploratory, in a cell closed by [A3], V714; X2 N; V466, claim review); E30 (V530-V537); T1108; T1116 (baseline v6) | data complete; claim to refit (§3) |
+| RQ4 | Does a controller that adapts by selecting or looking up rules, without a learned policy, match the learned policies on the same plant? | C4: learning versus adaptation on the same plant | predictive rule selector in Plan B (baseline v5) and MPC-F2 (T1116): no win against any rule; per-condition lookup (T1113): no gain reaches its bar | data exists; Plan B's readings to consolidate |
+| RQ5 | Does the answer change when the plant is disturbed? | C5: disturbance study, each disturbance fixed before control results | six driver conditions (T1113); twelve stress conditions (T1116); 600-m acceleration lanes (T1112); the gap command's return rate (T1115) | data exists |
+| RQ6 | What can a simulation study claim about a traffic system for which no field data exists, and what makes such a claim trustworthy? | C6: an evidence argument: conditional claims, severe tests, adequacy for a stated use, robustness in place of realism, each mapped to a practice of this thesis | the decision ledger; the account of data used, tried and not used (chapter 4) | new; needs the author's approval as a research question |
+
+No "first" or "novel" in any of these. Literature is marked [VERIFY] until read in full.
+
+## The claim
+
+### What stays from outline v1
+
+- The claim is conditional on the plant, its stated use and its numbered limits.
+- The bar against no control of V459: delay at least 10 % lower with the interval excluding 0, **and** close-following not shown to be harmed.
+- Round 2's two cells are history (V704). X2 keeps its approved outcome, N. X1's W is exploratory: confirmatory 3's [A3] had closed X1, every X1 reading after V395 is exploratory and never counted as a confirmed win, and X1 stays closed (V714, which settles the claim review's D1). D2-D6 have no entry of their own in the log; V704 item 4 fixes how both outcomes are reported.
+- The wording rules of V462 and V537 bind every sentence (see "Wording rules" below).
+
+### Proposed claim sentence v2 (not approved)
+
+> On a synthetic freeway plant documented in a V&V record for comparing controllers that set ALKS time headways (r2m3), in this plant with 295-m acceleration lanes ending without a taper, within its limits, with 25-50 % automated cars and under protocols fixed before data: these per-CAV PPO policies (two trainings, five learners each) had 10-13 % less close-following and 8-27 % less braking over the limit than each of three tuned rule controllers and a predictive rule selector, at delay within 1 %, on 500 scenarios not used before. [Verdict sentence: open, see point 5 below.] Against no control, every controller had about 18 % less delay and more braking over the limit. The edge is absent at demand 5,500-6,000, at 10-20 % automated cars, under overload and under a hard slowdown, and it did not hold with 600-m acceleration lanes.
+
+### Open points on the claim
+
+1. **Headline (settled, V704):** the final benchmark; the earlier round's two cells are history.
+2. **Bar against no control (settled, V704):** the thesis-level bar of V459 with the earlier round's harm rule. Every controller passes it, so it does not separate them; the benchmark's stricter conditions are reported beside it and no controller meets them against no control.
+3. **Limit M1.** It was set for the E30 edge ("the plant's standing at acceleration-lane ends is not validated; the E30 edge sits mostly where it occurs"). Read after the data in the audit (`analysis/audit1/results/metrics2_roads.json`), in this plant, with 295-m acceleration lanes ending without a taper: T1116's edge is clearest on 4a (+6.7 to +8.8 %, every interval above 0); rest, which holds 3a, ramp 1, roads 1, 2, 4 and 5 and the junction-internal edges, shows no clear edge (+4.4 to +6.8 %); the stored split cannot show an edge away from the lane ends.
+4. **A claim review** of the final sentence, as V459 required for v1.
+5. **The verdict sentence.** The texts do not discuss the simulator's collision count (author, V693): a trace found no contact among the counted events. The deciding rule fixed before data has a collisions line, so how the verdict by that rule is worded is open.
+
+## Chapters
+
+| Ch | Working title | Content | Sources | Status |
+|---|---|---|---|---|
+| 1 | Introduction | question, scope, RQ1-RQ6, contributions, what is and is not claimed, ARC-IT framing [VERIFY codes] | this outline | to write |
+| 2 | Literature Review and Theoretical Background (V484) | freeway control, DRL in traffic, reported gains, evaluation practice; open implementations and the replication programme | ported draft (`sec:open-impl`), `docs/local/research` | partly drafted |
+| 3 | Method: comparing learning and rules honestly | protocols before data, paired seeds, medians of paired differences, bootstrap intervals, multiplicity, harm and non-inferiority, early KILL, fresh seeds, the bug rule, metric traps | protocols, decision ledger | material, to write |
+| 4 | Evidence without field data | see the plan below | ledger, V&V record, literature [VERIFY] | new, to write |
+| 5 | The plant and its V&V record | system context, requirements, architecture (zones, actuators, sensors), drivers, the gap command; verification, validation for the stated use, limits | `docs/local/architecture`, `docs/local/testing`, merge V&V | record is a draft |
+| 6 | Per-CAV DRL against tuned rules | the controllers in detail (rules, DRL: observations, actions, reward, training); phases 1-3, confirmatory 2 and 3, rounds 1-2, E30, T1108, T1116 benchmark, time per decision | baselines v0-v6 | data complete |
+| 7 | Learning or adaptation? | predictive rule selector, schedulers, per-condition lookup; algorithms and results | baseline v5, T1113, T1116 | data exists |
+| 8 | Disturbed plants | driver conditions, twelve stress conditions, lane length, return rate | T1112, T1113, T1115, T1116 | data exists |
+| 9 | Earlier lines: where adaptation did not pay | safety margin on real trajectories, valid but no win (V85); mainline metering, KILL (V149); mobility results withdrawn as a plant artefact (V256) | archive branches | done, to write |
+| 10 | Synthesis and conclusion | when adaptation paid on this evidence; what would refute it; future work | all | to write |
+
+Chapters 6 to 9 each end their results with a box "What this does not show".
+
+## Plan of chapter 4: evidence without field data
+
+1. **The question.** The controlled system (25-50 % automated cars taking gap commands) does not exist on any road, so no field data of it exists.
+2. **The record of data, as it is:**
+
+| What | Record |
+|---|---|
+| Real trajectories used (TGSIM) | safety-margin line: valid, no win (V85) |
+| Field comparison of merging (NGSIM) | tried; not informative: one site's merges mostly too short to read, low power (V542) |
+| Lane flows against MnDOT detectors | proposed; a gap in the V&V record (PR-27) |
+| A plant calibrated to a field capacity drop | not done, by decision: synthetic plants preferred (V245) |
+| Field data of commanded automated cars | does not exist |
+
+3. **Conditional claims.** Every result reads "if traffic behaves as modelled, then"; a model is judged adequate for a stated use, not true.
+4. **Severe tests.** A claim earns trust by surviving tests that would probably have caught it if false. Map of principle to practice to ledger case (kill criteria before data, fresh seeds, tuned opponents picked by a rule, independent review, tracing what a count measures).
+5. **Credibility for a stated use.** The V&V record as the engineering form of the argument.
+6. **Robustness in place of realism.** The stress conditions and the lane-length study as tests across plausible worlds; where the result breaks.
+7. **What would refute us.** The field measurements that would decide each conditional claim.
+8. **What is not claimed.**
+
+Sources to read and verify before citing, all [VERIFY]: Popper on falsification; Mayo on severe testing; Oreskes, Shrader-Frechette and Belitz (1994) on verification and validation of numerical models; Box on wrong but useful models; Winsberg on simulation; Parker on adequacy for purpose; Sargent on validation of simulation models; NASA-STD-7009 and ASME V&V 40 on model credibility.
+
+## The systems-engineering view
+
+| Element | Where in the thesis |
+|---|---|
+| Need and stated use | ch 1, ch 5 |
+| Requirements and their status | ch 5 (V&V record) |
+| Architecture and interfaces | ch 5 |
+| Design: algorithms and logic of rules, the rule selector and DRL | ch 6, ch 7 |
+| Verification: tool checks, tests, determinism | ch 5 |
+| Validation for the stated use, and its limits | ch 4, ch 5 |
+| Evaluation: benchmark, stress, operating map | ch 6, ch 7, ch 8 |
+| Traceability: claim to evidence to run to commit | appendix, from the baselines |
+| Decision record and failure analysis | ch 9, appendix from the ledger |
+
+## Papers (two, for conferences)
+
+- **Paper 1, the result paper** (`docs/my_papers/paper_1`): a protocol fixed before data, the T1116 benchmark and stress tests; the plant's V&V record cited briefly. Drafted sections 3 and 4 of the earlier article are ported as source text.
+- **Paper 2, the G1 paper** (`docs/my_papers/paper_2`, V919, replacing the E30 paper of V544): before a new learned controller is built, is there room for one over searched rules on this actuator? Plant c4, the opponents of stage 2, the two probes of G1 and their reading; LP-R's comparison labelled as computed after the data. The E30 edge, lane length, return rate and the 600-m check stay in the thesis only. [TODO: chapter for plant c4 and gate G1, open (a new chapter or sections of chapters 5-7), V919]
+- Unknown since V129: whether the university needs the papers submitted, accepted or published before the thesis. Venues and deadlines are not chosen.
+
+## Wording rules
+
+- No "proven", "safe", "safety benefit", "first", "novel".
+- "Verified and validated" only after the record is reviewed and its open requirements are closed (V462).
+- Close-following (TTC below 3 s) is a surrogate measure and is named as one.
+- Every sentence about the edge carries the scope "in this plant, with 295-m acceleration lanes ending without a taper" (V537).
+- The simulator's collision count is not discussed (V693): a trace found that none of the counted events was a contact.
+- "Adaptive" means feedback on local traffic; no claim of adaptive control in the formal sense, and none of better adaptation than the rules.
+- No control is never alone in a table; tuned controllers are always beside it.
+- Every number names its stored source.
+
+## Order of work
+
+1. Author's approval of this outline and of RQ6.
+2. The claim: settle the open points, then a claim review.
+3. Chapter 4 (new) and chapter 3, which need no new result.
+4. Chapter 5 from the V&V record; chapter 6 to 8 tables generated from baseline v6.
+5. Paper 1 and paper 2 skeletons filled from the same tables.

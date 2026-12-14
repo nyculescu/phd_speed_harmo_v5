@@ -1,0 +1,149 @@
+## Protocol {#sec-protocol}
+
+### Scenarios
+
+Each of 500 scenarios draws a share of automated cars in 25-50 % and a total demand that ramps between two levels in 4,500-6,000 veh/h. With probability two thirds (342 of the 500 scenarios) it also has a temporary speed-limit drop, drawn as in training: one of the three road sections after the upstream merge is limited to 25-60 km/h for 60-180 s. All 15 arms (no control, three rules, the predictive rule selector, and five learners of each training) run every scenario with the same vehicles and departure times: 7,500 runs. Of the scenarios, 250 also run under each of twelve stress conditions (@tbl-stress), each a single change of the plant: 45,000 further runs. No run failed. The simulation runner's own checks, among them that every vehicle is accounted for, were computed in each run but not stored with the rows; the stored console output of the machines that ran the benchmark holds no error line.
+
+### Measures
+
+Close-following, braking, squared acceleration and jerk are sampled once per second over all vehicles, human-driven and automated; events between samples are not counted. For braking beyond the service limit this matters: under control the samples catch only 57 to 68 % of the seconds in which automated cars brake that hard, counted at every 0.1-s step, against 97 % under no control (computed after the data). A run holds about 560,000 vehicle-seconds under the controllers and about 590,000 under no control. Close-following and braking are counts per run, not rates: a vehicle still waiting to enter produces no sample, and a run under no control holds about 5 % more sampled vehicle-seconds than a run under a controller, so against no control the counts are not at equal exposure. Among the controllers the difference is about 0.5 %. Dividing each count by its run's exposure, a report-only step taken after the data, alters none of the reported lines on close-following and on braking beyond the service limit: in this plant, with 295-m acceleration lanes ending without a taper, the close-following effect against the four controllers is 10.4 to 13.5 % per vehicle-kilometre and 10.6 to 13.9 % per vehicle-hour (9.9 to 13.1 % as counts). Counts outside those lines can turn on the exposure, most plainly against no control, again in this plant, with 295-m acceleration lanes ending without a taper: braking at the service limit or harder is 2.7 to 3.9 % lower than no control's for the two trainings and the predictive rule selector as counts, yet per vehicle-hour it is 2.0 and 2.2 % higher for the trainings and not clearly different for the selector, since a run without control keeps vehicles on the road longer.
+
+- **Delay:** total delay of all vehicles, including those waiting to enter, against travel at 100 km/h for every vehicle, in vehicle-seconds. It is the number of vehicles present or waiting, counted each second, less the distance travelled, summed at every 0.1-s step and divided by 100 km/h. Trucks and slow drivers therefore accrue delay in free flow.
+- **Close-following:** follower-seconds in which a vehicle closes on the leader in its own lane, within 200 m, with a time-to-collision below 3 s. It is a surrogate for risk, not a count of crashes, and it is longitudinal and same-lane only.
+- **Braking beyond the service limit:** vehicle-seconds with braking harder than 4.5 m/s² (read as below −4.51 m/s²), the service deceleration $b$ of the automated cars in @eq-gap.
+- **Side measures:** vehicles served (those passing the second merge within the window); squared acceleration and jerk, as means per vehicle-second, jerk being the absolute change of acceleration over 1 s.
+
+The braking threshold lies on two values of the model. Human-driven and automated cars brake at no more than 4.5 m/s² in normal service, and therefore many samples lie at −4.5 m/s² exactly, and floating-point rounding would decide which of them a count at 4.5 m/s² or harder holds; for that reason the measure reads below −4.51 m/s². That value is not free of the simulator's own values either. A vehicle that must slow for a lower speed limit ahead is braked at no more than the service deceleration plus a numerical margin, 4.51 m/s², and at exactly that value whenever the limit would call for harder braking; whether such a step counts is again decided by rounding. This is service braking. Its cause, a lower limit ahead, is present only in the 342 scenarios with a speed-limit drop. The following counts were made after the data on 499 of the 500 scenarios (report-only), in this plant, with 295-m acceleration lanes ending without a taper. A braking event is one vehicle's uninterrupted braking at 3 m/s² or harder, classed by its hardest 0.1-s step. No braking event peaked at −4.51 m/s² in the 158 scenarios without a drop. Steps at −4.51 m/s², read to 0.001 m/s², made up 9.3 % of the automated cars' 0.1-s steps counted beyond 4.51 m/s² under no control, 4.7 to 5.4 % under the four controllers, and 5.9 and 6.0 % under LP-F and LP-R. In the scenarios with a drop, the shares were 12.9 %, 6.7 to 7.7 % and 8.4 and 8.5 %, in the same order.  In this plant, with 295-m acceleration lanes ending without a taper, the learned trainings had 8.3 to 26.9 % less braking beyond the limit than the four controllers in the 158 scenarios without a drop, with one interval reaching zero (LP-R against LA); like every subset, this is descriptive. [TODO: these are one-second samples; the same subset at step resolution for automated cars is in no stored reading.]
+
+### Estimated quantity
+
+For a measure $y$ where lower is better, a scenario $s$, a learner $l$ and an opponent $o$, the paired difference and the effect are
+
+$$
+d_{s,l} = y^{(o)}_{s} - y^{(l)}_{s}, \qquad E = 100 \cdot \frac{\operatorname{median}_{s,l}\, d_{s,l}}{\operatorname{median}_{s}\, y^{(o)}_{s}} ,
+$$ {#eq-effect}
+
+so that a positive $E$ favours the learned training; for vehicles served the sign is reversed, so that this holds for every measure. $E$ is a median paired difference in % of the opponent's median, not a ratio of levels. Percentile intervals come from 10,000 bootstrap resamples [@Efron1993] [VERIFY] of scenarios and learners together, with the denominator not resampled, at the 99 % level (95 % corrected for five opponents: the four controllers and no control). A count measure (close-following, braking) whose opponent median is below 20 per run is read on totals instead: the difference of the sums over scenarios, averaged over learners, in % of the opponent's sum. The counts are whole numbers, so an interval end moves in steps. Five other forms of $E$ were computed after the data on the same resamples, in this plant, with 295-m acceleration lanes ending without a taper. For close-following against the four controllers they give 10.3 to 13.4 % (each learner's median, then their mean), 5.0 to 9.1 % (median paired difference of the learners' mean in each scenario; one interval reaching below zero), 16.1 to 19.5 % (difference of means) and, as differences of medians, 9.2 to 24.7 % (all learner runs pooled; two intervals above zero) and −9.5 to +9.2 % (learners' mean; none above zero). In the two differences of medians the delay condition holds against 1 and 0 of the 8 pairs. @eq-effect is the form fixed before the data.
+
+### Conditions reported, fixed before the data
+
+The conditions reported here, with $[\underline{E}, \overline{E}]$ the interval of $E$, are
+
+$$
+\underline{E}_{\text{delay}} > -1\ \%, \qquad E_{\text{close}} \ge 5\ \% \ \text{and}\ \underline{E}_{\text{close}} > 0 ,
+$$ {#eq-main}
+
+$$
+\underline{E}_{\text{served}} > -1\ \%, \qquad \underline{E}_{\text{braking}} > -5\ \%, \qquad \underline{E}_{\text{sq. acc.}},\ \underline{E}_{\text{jerk}} > -2\ \% .
+$$ {#eq-side}
+
+@eq-main holds the two main conditions: delay not worse by more than 1 %, and close-following lower by at least 5 % with the interval above zero. @eq-side holds the side conditions reported here. No condition asked for less braking. The paper reports effects and whether each of these conditions was met. The protocol fixed in advance contained one further line, which this paper does not read, and a verdict per opponent; no verdict by that protocol is claimed here.
+
+What was fixed when is as follows. *Before the benchmark's runs, and after an earlier study's results on the same policies and rules were known:* the arms, the scenarios, the measures, the statistic of @eq-effect, the interval level, the margins of @eq-main and @eq-side, the nine subsets and the twelve stress conditions. The evidence for this is the analysis code, committed before any run; nothing was registered with a third party. *After the data:* the summary counts of @sec-support; the check with repeated resamplings; the effects of the three rules against no control and the quartiles in @tbl-nc; the descriptive figures of size (vehicle-seconds per run, braking samples per run, the median paired difference in follower-seconds); and the delay gain at 10-20 % automated cars in % of that condition's own no-control median in @sec-support.
+
+## Results
+
+### Nominal plant {#sec-nominal}
+
+@fig-effects and @tbl-effects give the paired effects of the two trainings against the four controllers. In this plant, with 295-m acceleration lanes ending without a taper, both trainings, one trained at a fixed share of automated cars and one over the whole range, met both main conditions of @eq-main against each of the four controllers: every delay interval lay above −1 % (effects of +0.3 to +1.0 %; above zero against LA and ZR1), and close-following was lower by 9.9 to 13.1 % of the controller's median, with every interval above zero. The side conditions of @eq-side were met in all eight pairs; the largest difference was 0.8 % more squared acceleration than ZR1.
+
+![Paired effects (@eq-effect) of the two learned trainings against the four controllers on the nominal plant; a positive value favours the learned training. Dashed lines mark the thresholds of @eq-main: in (a) the mark must reach +5 % and the interval must lie above 0; in (b) the interval's lower end must lie above −1 %.](figures/fig_effects.svg){#fig-effects}
+
+| Opponent | Training | Delay | Close-following | Braking beyond the service limit |
+|---|---|---|---|---|
+| LA | LP-F | +0.9 [+0.4, +1.6] | +10.4 [+4.8, +16.6] | +7.7 [+3.8, +11.5] |
+| LA | LP-R | +0.9 [+0.3, +1.5] | +10.4 [+4.7, +17.9] | +7.7 [+3.8, +15.4] |
+| ZR1 | LP-F | +1.0 [+0.4, +1.5] | +9.9 [+4.9, +17.7] | +26.5 [+20.6, +32.4] |
+| ZR1 | LP-R | +0.9 [+0.3, +1.6] | +11.4 [+6.3, +18.8] | +26.5 [+20.6, +32.4] |
+| ZR2 | LP-F | +0.4 [−0.2, +1.0] | +13.0 [+7.6, +20.8] | +25.0 [+21.9, +31.2] |
+| ZR2 | LP-R | +0.4 [−0.3, +1.0] | +11.8 [+6.1, +18.7] | +25.0 [+21.9, +31.2] |
+| PRS | LP-F | +0.4 [−0.1, +1.1] | +12.5 [+6.4, +19.5] | +20.7 [+13.8, +24.1] |
+| PRS | LP-R | +0.3 [−0.3, +0.9] | +13.1 [+5.3, +20.9] | +20.7 [+13.8, +27.6] |
+
+: Effects of the two learned trainings against the four controllers on the nominal plant, 500 scenarios, in % of the opponent's median, with 99 % intervals; positive favours the learned training. {#tbl-effects}
+
+The effects are medians of widely spread paired differences (@fig-pairs). The following counts were made after the data (†). In each of the eight pairs of a training and a controller, a learned policy had less close-following than the controller in 60 to 63 % of the 2,500 pairs of a scenario and a learner, and more in 37 to 40 %. The middle half of the differences ran from between −19 and −14 % to between +78 and +93 % of the controller's median. The result is a shift of a wide distribution, not an advantage in every scenario.
+
+![Cumulative distribution of the paired differences in close-following ($d_{s,l}$ of @eq-effect, in % of the controller's median) over the 500 scenarios and five learners, for each controller; computed after the data (†). The mark on each curve is its median, which is the effect in @tbl-effects. The axis is cut at −200 and +300 %; 3 to 5 % of the pairs lie beyond each end.](figures/fig_pairs.svg){#fig-pairs}
+
+Braking beyond the service limit entered only as a side condition, and lower braking was not a condition stated in advance; it is reported as observed. Automated cars, on average 37 % of the vehicles, produced 87 to 91 % of the one-second samples of such braking under every arm, no control included (†). In this plant, with 295-m acceleration lanes ending without a taper, the learned trainings had 2 to 9 fewer such vehicle-seconds per run than the controllers, of a median of 26 to 34, and every interval lay above zero. The percentages in @tbl-effects are steps of whole samples. Counted at every 0.1-s step for automated cars, which the one-second samples partly miss, the difference is smaller but remains: LP-F's braking beyond the service limit was 5.1 to 18.6 % lower than the four controllers' and LP-R's 6.6 to 19.3 %, every interval above zero (computed after the data). Counted at every step for all vehicles on 499 of the 500 scenarios (report-only), in this plant, with 295-m acceleration lanes ending without a taper, the learned trainings had 3.8 to 12.8 % fewer braking events beyond 4.55 m/s² than the four controllers, with the interval reaching zero for LP-F against LA. Beyond 4.51 m/s², a class that includes the events peaking at the simulator's −4.51 m/s² step, they had 0.0 to 9.8 % fewer events, with the interval including zero for both trainings against LA. They also had 6.6 to 16.7 % fewer seconds of braking harder than 5.0 m/s², with every interval above zero. These are 99 % intervals, 24 of the 120 computed after the data, not corrected for multiplicity.  The observation also depends on the threshold: counted at the service limit or harder, the medians per run are 1,196 for both trainings and 1,166 to 1,208 for the four controllers. Paired at that threshold, the learned trainings braked as often as the four controllers or slightly more, by 0.5 to 2.4 %, with the interval below zero against ZR1 and ZR2, in once-per-second samples; at every step for automated cars, from 0.1 % less to 3.1 % more, with the interval below zero against ZR1 and ZR2 and, for LP-R, against the predictive rule selector (both computed after the data), so the difference lies beyond the limit only.
+
+@tbl-nc sets the arms beside no control. Every controller reduced delay by 16 to 18 %, and every controller had more braking beyond the service limit than no control; counted at every step for automated cars, about twice as many seconds (medians 36.5 to 44.7 s per run against 17.5 s under no control, from the stored reading; the paired effects at this resolution were computed after the data). None had clearly less close-following. By the paired statistic the three rules and the predictive rule selector had more close-following than no control, by 3.9 to 5.5 % with intervals below zero, while in this plant, with 295-m acceleration lanes ending without a taper, the learned trainings had about the same as no control (+2.2 and +2.3 %, intervals including zero). Against no control, the fifth opponent, the close-following condition of @eq-main and the braking condition of @eq-side were therefore not met by the learned trainings. The statement on braking depends on the threshold, here too: counted at the service limit or harder, the medians per run stand in the opposite order, with no control at 1,244, the four controllers at 1,166 to 1,208 and the learned trainings at 1,196. Paired at that threshold, computed after the data, in this plant, with 295-m acceleration lanes ending without a taper, LP-F and LP-R had 2.8 and 2.7 % less such braking than no control and the predictive rule selector 3.9 % less, every interval above zero, in once-per-second samples, and at every step for automated cars 4.8, 4.8 and 5.5 % less, every interval above zero; the three rules were not paired at it.
+
+| Arm | Delay, vehicle-seconds | Close-following, follower-seconds (quartiles †) | Braking beyond the service limit, vehicle-seconds | Delay against NC, % | Close-following against NC, % | Braking against NC, % (totals) |
+|---|---|---|---|---|---|---|
+| No control (NC) | 148,600 | 110 / 648 / 1,289 | 19 | reference | reference | reference |
+| LA | 119,000 | 116 / 386 / 1,284 | 26 | +16.5 [+14.4, +18.9] † | −4.8 [−9.0, −1.6] † | −37.0 [−42.4, −31.6] † |
+| ZR1 | 120,600 | 114 / 411 / 1,264 | 34 | +16.9 [+14.9, +19.6] † | −3.9 [−7.6, −0.9] † | −87.1 [−97.6, −76.6] † |
+| ZR2 | 118,300 | 128 / 423 / 1,270 | 32 | +17.2 [+15.3, +20.2] † | −5.5 [−10.0, −1.7] † | −82.4 [−92.6, −72.7] † |
+| PRS | 119,300 | 123 / 360 / 1,240 | 29 | +18.2 [+15.9, +20.8] | −5.3 [−8.6, −1.9] | −70.7 [−80.4, −61.0] |
+| LP-F | 118,400 | 108 / 327 / 1,029 | 24 | +18.1 [+16.1, +20.8] | +2.2 [−1.9, +8.0] | −24.7 [−30.0, −19.6] |
+| LP-R | 118,300 | 110 / 319 / 1,050 | 24 | +18.3 [+16.1, +21.1] | +2.3 [−1.1, +7.4] | −24.1 [−28.9, −19.5] |
+
+: The arms on the nominal plant, 500 scenarios. Left: medians per run (for close-following the three quartiles). Right: paired effect of each controller against no control (@eq-effect; positive favours the controller; braking on totals), with 99 % intervals. † Computed after the data: the first and third quartiles, and the rules' effects, the latter with the same statistic and another resampling seed. {#tbl-nc}
+
+For close-following a difference of medians in @tbl-nc is not the paired effect. The per-run counts are widely spread (see the quartiles), so the median of one arm can lie far from that of another while the scenarios differ little: for LP-F the median paired difference to no control, computed after the data, is 14 follower-seconds, against about 320 between the two medians.
+
+The predictive rule selector did not differ clearly in close-following from any of the three rules it selects among.
+
+### Subsets and stress conditions {#sec-support}
+
+This part is descriptive. It uses the same 99 % intervals, with no correction for nine subsets or twelve conditions. The summary in @tbl-stress and in the subset counts, the number of the four controllers against which both main conditions held, was chosen after the data. No controller was re-tuned or retrained.
+
+In this plant, with 295-m acceleration lanes ending without a taper, both main conditions held against all four controllers in five of nine subsets of the nominal scenarios for each training, and in 28 (LP-F) and 26 (LP-R) of the 36 subset-controller pairs; the point effects on close-following were positive in every pair. The conditions failed mainly at a mean demand of 5,500-6,000 veh/h (delay, against three of the four controllers) and, for LP-R, at 4,500-5,000 veh/h (close-following intervals including zero against all four). The full subset table is in the supplementary material.
+
+| Condition | Change | LP-F | LP-R | Side conditions not met |
+|---|---|---|---|---|
+| Surge | +700 veh/h for 300 s, then −700 veh/h for 300 s | 4 | 4 | none |
+| Oscillation | ±500 veh/h, four cycles of 360 s | 4 | 4 | none |
+| Bursts | ramp departures grouped every 120 s | 4 | 4 | none |
+| Slow trucks | ten trucks capped at 40 km/h | 4 | 4 | none |
+| Phantom braking | every 120 s a human-driven car about 500 m beyond the end of the second acceleration lane brakes to 30 km/h for 5 s | 4 | 4 | none |
+| Link outage | the link between automated cars is lost for 120 s | 4 | 4 | none |
+| Bold drivers | lane-change assertiveness of human-driven cars 2.0 instead of 1.4 | 3 | 4 ‡ | none |
+| Close drivers | gaps of human-driven cars about 12 % shorter (gap scale 0.7 instead of the plant's 0.8); trucks unchanged | 3 | 4 | none |
+| Rain | human gaps × 1.23 and desired speeds × 0.93 | 4 | 4 | squared acceleration and jerk against LA |
+| Hard slowdown | 15 km/h for 300 s, in place of the nominal speed-limit drop | 4 | 4 | braking and squared acceleration against LA |
+| Overload | demand 6,000-6,500 veh/h | 3 | 4 ‡ | braking, squared acceleration and jerk against LA; squared acceleration against ZR1 and PRS |
+| Few automated cars | share 10-20 % | 1 | 1 | none |
+
+: Stress conditions, each a single change of the nominal plant, on 250 scenarios each. Columns LP-F and LP-R: number of the four controllers against which both main conditions held. ‡ Depends on the resampling seed (see text). {#tbl-stress}
+
+In this plant, with 295-m acceleration lanes ending without a taper, both main conditions held against all four controllers in 8 (LP-F) and 11 (LP-R) of the twelve stress conditions; with the side conditions of @eq-side included, in 6 and 8 (@tbl-stress). Under rain, a hard slowdown and overload the learned trainings rode less smoothly than LA (squared acceleration 1.4 to 2.8 % higher). Under a hard slowdown and overload the braking condition was not met because its interval reached below −5 %; the intervals include zero. With 10-20 % automated cars the close-following condition failed against three of the four controllers, and every controller's delay gain over no control shrank to 2.3-3.2 % of no control's median delay in that condition (computed after the data; the reading fixed in advance printed these gains in % of the nominal no-control median, 1.4 to 2.0 %).
+
+Two cells marked ‡ in @tbl-stress depend on the resampling seed: in a check made after the data with 40 repeated resamplings they changed in 17 and 22 of the repeats. Pooled over those resamplings, in this plant, with 295-m acceleration lanes ending without a taper, LP-R met both main conditions against all four controllers in 10 of the twelve conditions, and in 7 with the side conditions. The list of seed-dependent cells is in the supplementary material.
+
+## Discussion and limits {#sec-limits}
+
+In this plant, with 295-m acceleration lanes ending without a taper, the result is less close-following, a surrogate measure, than three transferred rules and a controller built on them, at delay within the 1 % margin. It is not a statement about crashes, it claims no gain in travel time (the delay effect was about +1 % with the interval above zero against LA and ZR1, and the intervals include zero against ZR2 and the predictive rule selector), and it is not less close-following than under no control.
+
+::: {.callout-warning}
+## What this does not show
+
+- **Validity beyond this plant (A3, A6).** The driver models are not calibrated to a site, the no-passing rule is our own model, and the lane-change assertiveness is a value we set. The result was observed only in this plant, with 295-m acceleration lanes ending without a taper and with a gap that rises by at most 0.2 s per second; nothing here should be read as holding for other geometries or settings. In a separate check with 600-m acceleration lanes, where close-following nearly vanished, the two trainings showed no advantage on any measure over the best rule of that check; that check, and what the result rests on, are reported in a companion paper [@NiculescuCompanion].
+- **A result inside the plant's stated use.** The plant record is a draft written for 50 % automated cars in steady traffic or with two fixed slowdowns. The benchmark's 25-50 % with changing demand and random speed-limit drops goes beyond what the record has checked, and the stress conditions lie further outside. Several stress values were chosen, not derived.
+- **Superiority over re-tuned or other rules.** No rule was re-tuned for the benchmark. A zone rule re-tuned for 25-50 % automated cars existed in the earlier study, where it was clearly beaten only by LA and clearly beat ZR1; it was not among the three. The zone rules' searches stopped while still improving. A fixed 0.8-s gap was not an arm, although on the predictive rule selector's 30 check scenarios it cost less than LA. The rules and the learned trainings were picked on the earlier study's data; a comparison against all of that study's rules on unused scenarios has not been run.
+- **A fourth independent opponent.** The predictive rule selector selects among the same three rules and a fixed gap, and it did not differ clearly from them in close-following.
+- **Lower risk.** Close-following is longitudinal and same-lane, sampled once per second; conflicts during lane changes and merging are not measured. It is also a term of the learned policies' reward and of the predictive rule selector's cost, and the zone rules were searched on it under a delay limit, so the comparison is on a quantity the arms were built to reduce. No second threshold is reported.
+- **A registered protocol.** The margins were fixed before these scenarios were run but after the earlier study's results were known, in analysis code and not with a third party; the protocol text itself was not under version control.
+- **Another training.** The intervals resample five learners per training; they say little about another training of the same recipe. The policies are frozen after training, and nothing here shows that they adjust to traffic better than the rules.
+- **Robustness.** The part on subsets and stress conditions is descriptive, with no correction across subsets or conditions, a summary chosen after the data and cells that changed with the resampling seed.
+- **An improvement on no control.** No controller, learned or not, had clearly less close-following than no control, and none reduced delay without more braking beyond the service limit (by the strict threshold; see @sec-nominal).
+- **Real communication and drivers (A4, A5).** Communication is ideal, and human drivers do not adapt.
+- **Gaps that today's traffic rules allow.** The standard for adaptive cruise control admits gaps down to 0.8 s [@ISO15622]. UN Regulation No. 157 sets minimum gaps only up to 60 km/h and, above that speed, refers to the minimum following distances of the country of operation [@UNR157]. National rules can forbid the plant's gaps. France requires at least the distance covered in two seconds [@CodeRouteR41212], more than every level and the 1.6-s default. Germany fines gaps below 0.9 s above 80 km/h [@BKatV]. The result therefore holds for traffic rules that admit short gaps between communicating automated cars, not for those roads as their rules stand. LA, the predictive rule selector and both trainings commanded 0.8 s in about 80 % of the time a command applied (counted after the data), so without that level the comparison would have to be run again.
+:::
+
+**Reproducibility.** All runs, the policies and the fitted model are stored with checksums beside the code at one version tag. Every effect of the analysis fixed in advance was recomputed from the stored runs by an automated review with separately written code; the point effects agreed exactly. The effects marked † were computed afterwards and recomputed by a second, separately written script; the point effects agreed exactly and the interval ends to within 0.4 percentage points. Interval ends vary slightly with the resampling seed: no result on the nominal plant as a whole depends on it, and the stress cells that do are marked.
+
+## Conclusion
+
+In this plant, with 295-m acceleration lanes ending without a taper and 25-50 % automated cars, per-vehicle learned time-gap policies had less close-following, a surrogate measure, than three transferred rules and a predictive rule selector built on them (median paired difference 10 to 13 % of the controller's median), at delay within the 1 % margin, on 500 scenarios not used before; the two main conditions held against all four controllers in five of nine subsets of those scenarios (four with the side conditions) and in 8 (LP-F) and 11 (LP-R) of twelve stress conditions (6 and 8 with the side conditions; for LP-R 10 and 7 when the resampling is pooled), and did not hold, among others, at a mean demand of 5,500-6,000 veh/h, for one training at 4,500-5,000 veh/h, or at 10-20 % automated cars. No controller had clearly less close-following than no control. The result is on a surrogate measure and conditional on the plant; what it rests on is the subject of a companion paper [@NiculescuCompanion].
+
+## Acknowledgements {.unnumbered}
+
+The analysis code, the drafting of this text and an automated review that recomputed the reported effects from the stored runs were carried out with the assistance of an AI system. The author checked the results and the text and takes full responsibility for them.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

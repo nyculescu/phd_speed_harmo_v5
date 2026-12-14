@@ -1,0 +1,4 @@
+html/
+qmd/.quarto/
+qmd/index_files/
+**/*.quarto_ipynb

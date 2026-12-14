@@ -1,0 +1,541 @@
+# Earlier lines: where adaptation did not pay {#sec-earlier-lines}
+
+::: {.callout-note appearance="simple"}
+## In brief {.unnumbered}
+
+- Six lines of work ran before the main study. Five asked, in different settings, whether a controller that adjusts itself online beats a setting fixed once from earlier data; the other checked whether earlier gains rested on the test plant.
+- None produced a claim of the thesis. Each ended in a stop, a kill or a withdrawal, and these are reported as results.
+- Where the comparison could be made, a setting fixed once did as well as online adaptation. This is a record of these studies, not a law.
+- Four earlier results were withdrawn as claims because they rested on one feature of a test bottleneck: its queue always discharged at about 900 vehicles per hour.
+- The lines shaped the method of the thesis: screens before confirmation, the simplest strong rival always included, a null for every gate and a trace for every count.
+:::
+
+<!-- source: tbl-earlier-overview, sec-earlier-discussion and sec-earlier-summary of this chapter -->
+
+## Introduction {#sec-earlier-intro}
+
+The thesis asks when adaptation pays in road traffic and how to measure it honestly. Chapters [-@sec-drl-vs-rules] to [-@sec-disturbed] report where a learned controller showed an advantage and where it did not, and they scope the advantage each time: in this plant, with 295-m acceleration lanes ending without a taper, the plant being the synthetic freeway of @sec-plant. This chapter reports the lines of work that came before, in which adaptation did not pay or in which a gain that had been measured was later withdrawn.
+
+In this chapter "adaptation" means that an algorithm changes its setting online from what it measures. Its rival is always a setting fixed once from earlier data: a table per site or per regime, a constant rate, a plan stored per incident type.
+
+Six lines are reported, each with its question, its method, its outcome and the reason it was closed. A stop, a kill and a withdrawal are results here. The lines also changed the method of @sec-method; @sec-earlier-lessons says where.
+
+| Line | Question | Evidence | Outcome | Why it was closed |
+|---|---|---|---|---|
+| 1. Safety margin for car-following (@sec-earlier-margin) | Does a margin that recalibrates itself online give shorter required gaps than a margin fitted elsewhere, at the same miss rate? | two screens and one confirmatory study on recorded trajectories | valid in every gated regime; no win | it needed longer gaps than "calibrate briefly, then freeze"; the unread data of that kind was used up |
+| 2. Other adaptive margins (@sec-earlier-margins) | Is there headroom for an online margin at signals or in freeway control? | one screen on a signal archive; a desk sweep of 18 candidates | stop; no candidate passed all gates | at signals a fixed margin left under one point of headroom; the sweep, which is reasoning more than measurement, found no candidate worth a build |
+| 3. Detector faults and incidents (@sec-earlier-faults) | Can a meter that adapts to a fault or to one incident beat simple fallbacks? | two screens on a simulated bottleneck | stop; stop, then continue in one cell after a bug was fixed | the fault screen had no headroom by construction; the incident screen led to line 4 |
+| 4. Mainline metering with incident information (@sec-earlier-metering) | How much incident information does metering need? | two rounds, a confirmation, an audit, a strengthened study | type information passed its rule in two of four cells; then the metering claim was killed | on the plant with lane changes, neither a constant nor a feedback meter beat no control by the 10 % bar |
+| 5. Withdrawal of the mobility results (@sec-earlier-withdrawal) | Did the earlier gains rest on the plant's discharge? | a test fixed in advance and a re-read of the archived runs | the benchmark bottleneck was untestable; four results withdrawn as claims | a standing discharge of about 900 veh/h, a drop of about 42 % |
+| 6. Corridor line: day patterns (@sec-earlier-daypattern) | Can a learning helper on a corridor with daily demand patterns beat tuned controllers? | a macroscopic model fitted three times; one authority screen | three stops and a kill | no plant passed its checks; ramp metering had no lever |
+
+: The six earlier lines. {#tbl-earlier-overview}
+
+<!-- source: docs/local/baseline/BASELINE_2026-10-20.md; docs/local/decisions.md V77-V160, V243-V256; git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md -->
+
+The lines are told by topic.
+
+
+## Related work {#sec-earlier-related}
+
+Only the works that the lines themselves leaned on are named here; @sec-literature gives the wider review.
+
+The prior-art check of the metering line, made mostly from abstracts, lists merging control with a feedback law at toll plazas and work zones [@Papageorgiou2008; @Spiliopoulou2010; @Tympakianaki2014] \[VERIFY\] as the closest work, a simulation study of signals on a mainline and its ramps [@Ghiasi2018; @Hale2020] \[VERIFY\], and incident-responsive ramp metering as known [@Sheu2007; @Dabiri2014; @Wu2014] \[VERIFY\]. The feedback laws used as opponents are the integral law of ramp metering [@Papageorgiou1991] \[VERIFY\] and a proportional-integral form of it, for which the same check names [@Wang2014] \[VERIFY\]. The check found the mechanism of the metering line to be prior art, and the line's protocol claimed no new mechanism.
+
+<!-- source: docs/local/research/prior_art_P1_P2.md; docs/local/research/protocols/p1_incident_information.md (Prior art; §6 "No novelty claims"); docs/local/decisions.md V97 -->
+
+Three statistical points are known and were used. A hindsight choice scored on the sample it was chosen from is inflated; the same check lists the optimiser's curse [@Smith2006] \[VERIFY\], the bias of a best-of-portfolio score [@Cameron2016] \[VERIFY\] and the choose-on-one-sample, score-on-another estimator [@vanHasselt2010] \[VERIFY\]. Intervals are bootstrap intervals [@Efron1993] \[VERIFY\]: percentile intervals over seeds in the simulation lines, and intervals from a bootstrap over two-minute blocks in the margin line. Fixing the questions and the analysis before the outcomes are seen separates a prediction from an explanation made afterwards [@Nosek2018] \[VERIFY\].
+
+<!-- source: docs/local/research/prior_art_P1_P2.md; docs/local/writing/literature_notes.md; docs/local/research/protocols/p1_incident_information.md §5; docs/local/research/protocols/confirmatory_1.md (constants table, Intervals) -->
+
+Two statements about plants matter for line 5. A tutorial states that a model used to evaluate control measures needs to reproduce capacity drop to give reliable results, and names a weakness of commercial microscopic tools in creating it at ramp merges [@Wang2023Capacity] \[VERIFY\]. A recent paper summarises earlier field studies as reporting reductions of queue discharge flow of 3 % to 18 % at active bottlenecks [@Han2026] \[VERIFY\]; that is a secondary statement of those studies, not a measurement of its own.
+
+<!-- source: docs/local/writing/literature_notes.md (rows Wang2023Capacity, Han2026) -->
+
+The simulator of lines 3 to 5 is SUMO [@Lopez2018] \[VERIFY\], with the Krauss [@Krauss1998] \[VERIFY\] and intelligent-driver [@Treiber2000] \[VERIFY\] car-following models.
+
+[TODO: add references for the NGSIM and TGSIM trajectory data, the Hamburg signal archive, the Minnesota detector data, the METANET model and the origin of the benchmark bottleneck (the audit names the Flow benchmark of Vinitsky et al. 2018); none is in references.bib]
+
+## Method common to the lines {#sec-earlier-method}
+
+Five rules recur across the lines. Not every line used every one: the day-pattern line predates the two-tier rule, and the effect statistic below belongs to the simulation lines. @sec-method states the rules in full; this section gives the forms used below.
+
+**Two tiers.** A screen is one page of rules fixed before data. It runs once on data that is then thrown away, supports no claim and ends in "continue" or "stop". A confirmatory protocol follows only a passed screen, on data not read before.
+
+<!-- source: docs/local/decisions.md V80 -->
+
+**The effect of a treatment.** For a treatment $t$ and a reference $r$ run on the same seeds $i$, with delay $D$ per vehicle,
+
+$$
+\mathrm{rel}(t,r)=\frac{\operatorname{median}_i\,(D_{r,i}-D_{t,i})}{\operatorname{median}_i\,D_{r,i}} .
+$$ {#eq-earlier-rel}
+
+A positive value means the treatment is better. The interval is the percentile bootstrap interval of the median paired difference. Delay is door to door and includes the queue at the origin and at the meter.
+
+<!-- source: docs/local/research/protocols/p1_incident_information.md §5 -->
+
+**Headroom before method.** Before an adaptive method is built, an informed arm that a method of that kind cannot beat is compared with the best simple rival $f$. The headroom is $\mathrm{rel}(\text{informed arm}, f)$. If it is below the bar, the line stops.
+
+<!-- source: docs/local/research/protocols/screen_D1_detector_faults.md Rule 5; docs/local/research/protocols/screen_D2_incidents.md Rule 5 -->
+
+**Tool checks with criteria fixed before they run.** The actuator must bind, control must matter, and equal seeds must give equal runs.
+
+**The bug rule.** A bug found after results is fixed, everything affected is run again on the same seeds, and both outcomes are logged.
+
+<!-- source: docs/local/research/protocols/screen_D2_incidents.md Rule 1; docs/local/research/protocols/screen_1.md Rule 5; docs/local/decisions.md V100 -->
+
+The bar changed across the lines. The day-pattern line ended with a conditional bar: the best learned controller must be 10 % better than no control, better than the best tuned controller in at least one regime fixed in advance, and not significantly worse by more than 5 % in any. The margin line replaced it by "valid and not wasteful", with no learned controller. From then on the bar was set per study and fixed in its protocol.
+
+<!-- source: git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D5.8; docs/local/decisions.md V83, V95 -->
+
+## Experimental set-up {#sec-earlier-setup}
+
+| Line | Data or plant | Size as used |
+|---|---|---|
+| 1, screen | NGSIM trajectories, I-80 and US-101, used once and thrown away | 9,369,320 rows of the two sites, of which 704,000 exact duplicates were removed |
+| 1, second screen | TGSIM trajectories, the I-90/I-94 "Stationary" set (Chicago, 6 runs) and I-395 (Washington DC, 1 run) | 4,023,022 and 4,323,461 rows |
+| 1, confirmatory | TGSIM trajectories not read before: I-294 (two sets) and the I-90/I-94 "Moving" set | 1,024,281, 137,928 and 1,784,748 rows |
+| 2 | signal-state archive of Hamburg, 13 to 24 September 2023 | 100,084,561 rows kept; 40 signal groups drawn from 2,838 eligible |
+| 3, 4 | a simulated benchmark bottleneck: lanes 4, 4, 4, 2, 1 along five edges, one signal across the four lanes, no on-ramp, lane changing off | demand 1,600 and 2,000 veh/h; 900 s of control |
+| 4, strengthened | the same geometry with lane changing on and all-human traffic; a three-to-two-lane work zone as fallback | near-capacity demand 2,100 veh/h |
+| 5 | a lengthened copy of the benchmark bottleneck under four merge and car-following mechanisms; a later synthetic plant with an on-ramp and a lane drop | 190 runs; afternoon slices on 20 seeds |
+| 6 | a macroscopic model of U.S. 169 southbound, Minneapolis, fitted to detector data; the learned meter of this line ran on the benchmark bottleneck of lines 3 and 4 | 22 calibration days; 97 held-out days never opened; 210 test seeds for the learned meter |
+
+: Data and plants of the earlier lines. {#tbl-earlier-setup}
+
+<!-- source: docs/local/research/results/screen_1_result.md; screen_1b_result.md; screen_2_result.md; docs/local/research/protocols/confirmatory_1.md §5; p1_incident_information.md §1; p1c_gate_t1.md §1; docs/local/decisions.md V139, V241, V254; git show claude/day-pattern-core:docs/lab/day_pattern/metanet_calibration.md; git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D5.5; git show claude/day-pattern-core:docs/lab/t1_meter_bn4_confirm.md (210 seeds) -->
+
+The record of data must be read as it is. Real trajectories and a real signal archive were used in lines 1 and 2, and real detector days in line 6. Lines 3 to 5 are simulation only, on synthetic networks, and so is the learned meter of line 6.
+
+## Results {#sec-earlier-results}
+
+### The self-calibrating safety margin for car-following {#sec-earlier-margin}
+
+**Question.** A car follows a recorded leader. Its required gap assumes that the leader brakes at most $\hat b$ (m/s²). A fixed margin takes $\hat b$ per traffic regime from another road. An online margin updates $\hat b$ after every outcome. Does the online margin give shorter required gaps at the same miss rate, or keep its miss rate where the fixed one does not?
+
+**Method.** The study is an open-loop replay: no vehicle motion is simulated. Each leader track is cut into 8-s windows. The score of window $k$ is the strongest braking the leader showed,
+
+$$
+s_k=\max_{t\in W_k,\;h\in\{1,2\}\,\mathrm{s}}\frac{v_L(t)-v_L(t+h)}{h},\qquad s_k\in[0,10]\ \mathrm{m/s^2},
+$$ {#eq-earlier-score}
+
+where $W_k$ is the window, $v_L$ is the leader's speed as a centred 1-s mean and the value is clipped to the stated range. An arm misses the window if $s_k>\hat b_k$, the limit it assumed for that window. A miss means the leader braked harder than assumed; it says nothing about contact between vehicles. The required gap is the largest closing distance when the follower reacts for 0.5 s, accelerating at 2 m/s², and then brakes at 4 m/s² while the leader brakes at $\hat b$, plus 2 m. The online margin's limit, written $q$, is updated once per second from the outcomes $j$ that became known in that second,
+
+$$
+q\leftarrow\max\Bigl(1,\;q+\frac{\eta}{c}\sum_j\bigl(\mathbb{1}\{s_j>q_j\}-\alpha\bigr)\Bigr),\qquad \eta=0.5,
+$$ {#eq-earlier-update}
+
+with $q_j$ the limit in force when window $j$ started, $\mathbb{1}\{\cdot\}$ equal to 1 for a miss and 0 otherwise, a floor of 1 m/s², target miss share $\alpha$ (5 % in the screens, 4 % in the confirmatory study) and a batch constant $c$ counted on the fitting data. The opening screen applied the full step $\eta$ to every outcome. Efficiency is $E(X,Y)=1-\bar d_X/\bar d_Y$ over mean required gaps $\bar d$; a negative value means that $X$ needs longer gaps. Two regimes are gated, stop-and-go (leader below 2 m/s in the 5 s before the window) and congested (mean below 10 m/s); all other traffic is reported only.
+
+<!-- source: docs/local/research/protocols/screen_1.md; screen_1b.md; confirmatory_1.md §3-§4 and constants table -->
+
+**The screens.** The opening screen, on the two NGSIM sites, continued on validity alone. Margins fitted on US-101 missed 7.8 % and 9.8 % of windows on I-80, against a target of 5 % and a limit of 7.5 %, while the online margin held 4.7 % to 4.9 % in every cell. The online margin needed longer gaps in all four cells, by 9.5 % to 116.1 %. The cause was a design flaw of the screen: one tracker shared by all cars received outcomes in batches, each moving it by a full step.
+
+<!-- source: docs/local/research/results/screen_1_result.md -->
+
+The second screen, on fresh TGSIM data with the step divided by the batch size, continued in three cells. Moved from Washington to Chicago, the fixed margin missed 30.7 % and 54.7 % of windows; the online margin missed 3.5 % and 4.9 %. In the one cell with an efficiency win, +14.8 % [14.3, 15.1], the online margin sat at its floor of 1 m/s² and a placebo that fed the same rule the windows in shuffled order gained the same 15.0 %. The gain came from recalibrating to the new site's level, not from following change over time. That named the rival for the confirmatory study: a margin calibrated briefly on the new site and then frozen.
+
+<!-- source: docs/local/research/results/screen_1b_result.md -->
+
+**The confirmatory study.** The protocol was fixed and approved before any row of the three confirmatory sets was read, except a disclosed probe of 20,000 rows. Its claim rule had two parts: the online margin is valid in every gated cell (the upper bound of its miss share is at most 7.5 %, with a target of 4 %); and it wins in at least one gated cell and is clearly worse in none. A win needed each rival, the transferred margin and the freeze rival, to be either clearly invalid or beaten by at least 3 % with a Bonferroni interval above zero. A cell was gated only with at least 1,000 comparison windows in at least 10 two-minute blocks.
+
+<!-- source: docs/local/research/protocols/confirmatory_1.md §1, §4-§7; docs/local/decisions.md V83, V84 -->
+
+Two cells met the gate, both on the I-90/I-94 "Moving" set, the same freeway as one fitting recording on another day.
+
+| Cell (windows, blocks) | Arm | Miss share, % | Upper bound, % | Mean required gap, m |
+|---|---|---|---|---|
+| Stop-and-go (5,673, 14) | transferred margin | 2.80 | 3.73 | 2.83 |
+| | freeze rival | 3.65 | 4.80 | 2.78 |
+| | online margin | 2.75 | 3.72 | 2.98 |
+| | best constant in hindsight | 3.97 | 5.28 | 2.76 |
+| Congested (9,424, 15) | transferred margin | 7.21 | 8.45 | 3.05 |
+| | freeze rival | 6.73 | 7.93 | 3.08 |
+| | online margin | 4.05 | 4.96 | 3.83 |
+| | best constant in hindsight | 3.99 | 5.05 | 3.37 |
+
+: Confirmatory study of the self-calibrating margin, gated cells. An arm is valid if its upper bound is at most 7.5 %. {#tbl-earlier-margin}
+
+<!-- source: docs/local/research/results/confirm_1_result.md §2; docs/local/research/results/confirm_1_result.json -->
+
+The online margin was valid in both cells and won in neither. Against the transferred margin its efficiency was $E=-5.3$ % [−11.7, 1.1] in stop-and-go and −25.6 % [−39.4, −11.8] in congested traffic; against the freeze rival it was −7.4 % [−14.1, −0.7] and −24.5 % [−38.2, −10.8]. Negative means longer gaps; the brackets are Bonferroni intervals over the two cells. The outcome fixed by the protocol is "valid in every gated regime; no win was shown", with harm not excluded in the stop-and-go cell. In the congested cell the harm rule could not be applied, because neither rival was valid there. In both cells the online margin had the longest mean gap of the five arms, the shuffled placebo included.
+
+<!-- source: docs/local/research/results/confirm_1_result.md §2, §3, §5 -->
+
+Three readings limit even the validity half.
+
+- The validity of the online margin is weak evidence. At these cell sizes its update rule bounds its miss share at about 4.6 % and 4.5 %, so the check mostly tested the width of the bounds. This was computed after the run.
+- The screens' observation that fixed margins do not transfer was not confirmed. In the congested cell the transferred margin and the freeze rival missed 7.21 % and 6.73 %, below the limit; they failed only through their bounds.
+- The "new road" question was never reachable. No I-294 cell met the gate: the two candidate cells had 515 windows in 3 blocks and 1,795 windows in 5 blocks, because one run of the ten held all 900 stop-and-go windows and 2,043 of the 2,140 congested ones. How congestion was spread across runs had not been checked before the gate was fixed.
+
+<!-- source: docs/local/research/results/confirm_1_result.md §4, §5 -->
+
+**Checks.** Every flag was derived again from the stored numbers with no mismatch. Separate code recomputed both gated cells from the raw files; it reused the run's leader matching, so that part was not checked independently. The gated evidence is one day, one direction, four runs and 1,507 s of one freeway.
+
+<!-- source: docs/local/research/results/confirm_1_result.md §1, §5 -->
+
+[TODO: the result note leaves two items open, marked for checking: whether the "Moving" set covers the same segment as the fitting recording, and which set was recorded from fixed views and which from a following helicopter]
+
+**Why no claim followed.** The protocol allowed a paper only for a pass and forbade adding cells afterwards, and the unread trajectory sets of that source were spent. The line was set aside two days later on two grounds recorded by the author: the field is crowded with patents, and the line's own evidence showed no payoff, the freeze rival being as good. An observation from a report-only cell, which is not a finding, points the same way: in the one well-filled new-road cell the freeze rival repaired a badly wrong transferred margin with half the online margin's gap.
+
+<!-- source: docs/local/research/results/confirm_1_result.md §6, §7; docs/local/decisions.md V85, V86 -->
+
+### Adaptive margins in signal and freeway control {#sec-earlier-margins}
+
+**A commit margin at traffic signals.** A car approaching a signal receives a forecast of the next green and commits to arrive inside it, shrunk by a margin at both ends; a commitment is lost if the light is not green on arrival. The screen asked whether a margin updated online beats a margin fixed per signal group from four earlier days. The bar was two percentage points more approaches passed without a stop, with the loss rate within 7.5 %.
+
+| Cell (approaches) | Loss rate, fixed / online, % | Passes, fixed / online, % | Online minus fixed, points | Hindsight minus fixed, points |
+|---|---|---|---|---|
+| Weekdays (192,000) | 4.5 / 4.1 | 21.0 / 19.0 | −1.96 [−2.73, −1.26] | +0.68 |
+| Weekend (76,800) | 4.9 / 4.7 | 24.1 / 18.3 | −5.76 [−7.92, −3.94] | +0.39 |
+
+: Screen of the commit margin at signals. {#tbl-earlier-signal}
+
+<!-- source: docs/local/research/protocols/screen_2.md; docs/local/research/results/screen_2_result.md -->
+
+The outcome was a stop for lack of headroom. Even the fixed margin fitted in hindsight on the evaluation days gained under one point, so no online margin could reach two. Margins fitted on the earlier days transferred to the next week, weekend included, and the online margin paid for its own variability. The limit is that the hindsight arm was a constant per group; a time-varying hindsight margin was not measured.
+
+<!-- source: docs/local/research/results/screen_2_result.md -->
+
+**The desk sweep.** After the margin line closed, eighteen candidate margins in road traffic were put through five gates before any build: the margin binds, there is headroom over the best fixed margin, the field is not crowded, unread public data exists, and one person can do it under the thesis title. None passed all five and none was recommended. Three were judged possible; the rest were killed, one on a measurement: for a bus-priority arrival window, a time-varying hindsight window was only 1.9 % narrower than a constant.
+
+<!-- source: docs/local/research/direction_sweep_v2_margins.md; docs/local/decisions.md V86 -->
+
+The sweep is weak evidence. Its numbers came from data already spent and from scripts that were not reviewed, and for no surviving candidate was headroom measured on real data. Its reasoning, which is not a measured fact, is that a margin is a quantile of an error distribution, so online calibration pays only where a site drifts in a way that observable regimes do not explain. The theme of self-calibrated margins was dropped on that basis.
+
+<!-- source: docs/local/research/direction_sweep_v2_margins.md; docs/local/decisions.md V87 -->
+
+A second desk search, from search snippets and abstracts only, proposed that recurring variety can be tabulated and events that do not recur cannot. It led to the next two screens.
+
+<!-- source: docs/local/research/direction_sweep_v3_events.md -->
+
+### Detector faults and incidents {#sec-earlier-faults}
+
+Both screens ran on the benchmark bottleneck of @tbl-earlier-setup. Its meter is a signal across all four mainline lanes, so the results concern mainline metering, not ramp metering; earlier notes that said otherwise were corrected.
+
+<!-- source: docs/local/decisions.md V99 -->
+
+**Detector faults.** The question was how much better a healthy feedback meter is than the best simple fallback when the meter's detector fails. The informed arm was the healthy meter itself. The fallbacks were a constant rate tuned per demand, a reading filled in from an upstream detector, and holding the last rate. The screen continued only if the healthy meter beat every fallback by 10 % with the interval above zero in at least one cell, over 50 seeds.
+
+The outcome was a stop: the healthy meter was worse than the constant rate and than holding the last rate (@tbl-earlier-faults). The reading recorded with the result names a weakness of the screen's design. Demand was constant and nothing else was disturbed, so the best meter needed no detector and a fault could not matter by construction. Feedback metering under varying demand was not tested.
+
+<!-- source: docs/local/research/protocols/screen_D1_detector_faults.md; docs/local/research/results/screen_D1_summary.md; docs/local/decisions.md V90 -->
+
+**The bug and the second outcome.** A code review for the next study found that the meter's signal phase was recomputed on every change of rate. Greens were skipped and reds lasted up to 322 s. By the bug rule both screens were run again with a corrected signal on the same seeds.
+
+| Demand, veh/h | Run | Healthy meter against constant rate, % | Against hold-last, % | Median delay, s: healthy / constant / hold-last / no control |
+|---|---|---|---|---|
+| 1,600 | as run | −49.0 [−76.5, 2.9] | −64.0 [−93.7, −1.1] | 106.1 / 54.7 / 53.0 / 224.7 |
+| 1,600 | signal corrected | −10.1 [−54.4, 8.6] | −21.3 [−47.3, 4.2] | 72.4 / 46.3 / 50.5 / 224.7 |
+| 2,000 | as run | −49.5 [−118.8, −18.2] | −64.2 [−138.5, −22.2] | 377.0 / 143.0 / 132.1 / 494.0 |
+| 2,000 | signal corrected | −7.4 [−34.7, 6.6] | −10.3 [−62.2, 2.5] | 246.0 / 128.3 / 131.9 / 494.0 |
+
+: Detector-fault screen, both runs. Negative means the healthy meter is worse than the fallback. {#tbl-earlier-faults}
+
+<!-- source: docs/local/research/results/screen_D1_summary.md; docs/local/research/results/screen_D1_bugrerun_V100_summary.md; docs/local/decisions.md V100, V101 -->
+
+The stop stands in the second run, but "feedback is worse than a fixed rate" was partly the bug.
+
+**Incidents.** The second screen asked whether a response chosen for one particular incident, with its own start and duration, beats a plan stored per incident type. Two incidents were modelled: a slowdown to 5 m/s on the one-lane edge, and a "blocked" lane. Because lane changing is off on this plant and a true closure trapped vehicles, the blocked lane became a lane crawling at 1 m/s, and the results speak only about that crawl. Onset was uniform in the opening third of the control period and duration was 120 to 480 s.
+
+The informed arm picked, per seed, the best of 70 actions in hindsight. A design review before the run found that this arm, scored on the run it was chosen from, is inflated by run-to-run noise about as large as the bar. A cross-fitted arm was therefore added: the action is chosen on a replicate run with another simulator seed and scored on the main run. A cell passed only with both arms.
+
+<!-- source: docs/local/research/protocols/screen_D2_incidents.md, addenda A1, A2, A12 -->
+
+| Cell | Run | In-sample hindsight arm against the type plan, % | Cross-fitted arm against the type plan, % | Cell passes |
+|---|---|---|---|---|
+| Slowdown, 1,600 | as run | 39.9 [25.8, 50.5] | 1.2 [0.0, 10.6] | no |
+| Slowdown, 2,000 | as run | 5.0 [4.0, 7.4] | −5.1 [−36.8, 0.0] | no |
+| Crawling lane, 1,600 | as run | 12.1 [7.7, 17.6] | 0.0 [−0.6, 2.1] | no |
+| Crawling lane, 2,000 | as run | 15.6 [12.1, 19.6] | 1.0 [−0.1, 8.3] | no |
+| Slowdown, 1,600 | signal corrected | 30.8 [26.0, 38.1] | −4.7 [−19.8, 11.4] | no |
+| Slowdown, 2,000 | signal corrected | 10.4 [9.3, 28.9] | 3.8 [1.2, 8.5] | no |
+| Crawling lane, 1,600 | signal corrected | 32.6 [27.2, 36.8] | 23.8 [15.3, 31.4] | yes |
+| Crawling lane, 2,000 | signal corrected | 10.5 [7.9, 13.8] | 6.1 [1.9, 9.4] | no |
+
+: Incident screen: headroom of a per-incident response over the plan per type, 50 seeds per cell. {#tbl-earlier-incidents}
+
+<!-- source: docs/local/research/results/screen_D2_summary.md; docs/local/research/results/screen_D2_bugrerun_V100_summary.md -->
+
+As run, the screen stopped. The in-sample arm alone would have passed three cells; the cross-fitted arm prevented a false "continue". The same controller on a main and a replicate run differed by a median of 9.2 % to 37.6 %. The cross-fitted arm is itself biased low, so the headroom lies between the two columns and was not shown to reach 10 %.
+
+With the corrected signal the screen continued in one cell, the crawling lane at 1,600 veh/h, where the cross-fitted arm beat the constant rate by 23.6 % [14.6, 30.4], the feedback meter by 17.4 % [11.4, 28.3] and the type plan by 23.8 % [15.3, 31.4]. A reading written after the original run, that fixed tables always win, was withdrawn for incidents.
+
+<!-- source: docs/local/research/results/screen_D2_summary.md; screen_D2_bugrerun_V100_summary.md; docs/local/research/prior_art_P1_P2.md; docs/local/decisions.md V94, V97, V101 -->
+
+### Mainline metering with incident information {#sec-earlier-metering}
+
+**Question and design.** The study asked how much of the delay reduction from metering during incidents needs incident information, and which. It ordered controllers on a ladder: always-on control with no information (a constant rate, a feedback meter, a proportional-integral law, a feedback meter with an adaptive set point); presence and timing of an incident; presence plus type, with a plan stored per type; and per-incident information, bracketed between a cross-fitted lower bound and an in-sample upper bound.
+
+Two statements were fixed before each round's data. "Presence pays": the presence plan beats every always-on arm by at least 10 % with the interval above zero in one cell, and is nowhere worse than −5 %. "The type pays": the type plan beats the presence plan by the same rule. All statements were conditional on an incident occurring.
+
+<!-- source: docs/local/research/protocols/p1_incident_information.md §2, §6 -->
+
+**Initial results.** Round one ran once, with 100 evaluation seeds and 210,061 evaluation runs; it was resumed once after an interruption, with the finished runs reused. Round two added a 3-s amber phase, plans with the proportional-integral law and a share of drivers who run the red, with fresh seeds and 255,182 evaluation runs. The verdicts were the same in both.
+
+| Statement | Round one | Round two |
+|---|---|---|
+| Presence pays | fails: no cell met the bar against the feedback meter or the proportional-integral law | fails; against the always-on proportional-integral law the presence plan was never better (−0.7 % to −17.9 %) |
+| The type pays, slowdown at 2,000 | passes: +17.2 % [11.4, 26.0] | passes: +11.8 % [5.8, 16.7] |
+| The type pays, crawling lane at 1,600 | passes: +18.4 % [10.0, 29.7] | passes: +22.0 % [8.8, 31.4] |
+| Per-incident information beyond the type plan, bracket per cell in the order of @tbl-earlier-ladder | [−7.1, 39.7], [−9.1, 13.3], [3.4, 26.6], [−1.8, 19.8] % | [−0.4, 47.9], [−2.4, 19.3], [0.4, 25.4], [3.5, 22.4] % |
+| Placebo: best of the type plan's own replicate runs | 12–22 % | 13.6–37.7 % |
+
+: Pre-registered statements of the metering study, two rounds. The passes of "the type pays" were withdrawn as claims, because the plant's queue discharged at a fixed 900 veh/h (@sec-earlier-withdrawal). {#tbl-earlier-ladder-verdicts}
+
+<!-- source: docs/local/research/results/p1_result.md §1-§4; docs/local/research/results/p1b_result.md §1, §2, §6 -->
+
+| Cell | No control | Strongest always-on arm | Presence plan | Type plan | Cross-fitted bound | In-sample bound |
+|---|---|---|---|---|---|---|
+| Slowdown, 1,600 | 308.8 | 174.8 | 202.9 | 175.2 | 159.6 | 118.2 |
+| Slowdown, 2,000 | 520.5 | 359.0 | 375.7 | 353.2 | 343.7 | 297.0 |
+| Crawling lane, 1,600 | 312.9 | 247.9 | 257.9 | 210.8 | 200.9 | 160.8 |
+| Crawling lane, 2,000 | 540.6 | 373.4 | 375.5 | 375.5 | 368.6 | 310.4 |
+
+: The information ladder in round two: median delay over 100 seeds, s per vehicle. Medians are shown for orientation; the statements use the paired statistic of @eq-earlier-rel. The gains over no control were withdrawn as claims, because they rest mostly or fully on the plant's standing discharge of about 900 veh/h (@tbl-earlier-withdrawn). {#tbl-earlier-ladder}
+
+<!-- source: docs/local/research/results/p1b_result.md §3, Table 2 -->
+
+A report-only row of round two showed the type plan ahead of the always-on proportional-integral law by 18.0 % [8.9, 31.6] in the crawling-lane cell at 1,600 veh/h. One statement was fixed for that cell and tested once on 100 fresh seeds: the type plan beat that law by 16.2 % [7.3, 23.7], 41.4 s per vehicle [16.6, 65.7]. The statement was met; the interval includes values below 10 %. The cell and the opponent had been chosen after seeing round two, which the confirmation page disclosed. This result was later withdrawn as a claim (@tbl-earlier-withdrawn).
+
+<!-- source: docs/local/research/protocols/p1b_confirm_c1.md; docs/local/research/results/p1b_c1_summary.md; docs/local/decisions.md V116 -->
+
+**The forensic audit of the paper draft.** A paper was drafted from these results. Before it was trusted, the draft was audited claim by claim, read-only, by 93 automated review agents in three rounds. They recomputed every number with code that did not import the project's package, and each major finding was attacked by separate agents told to reproduce it, to defend the paper and to judge its impact. The audit was not done by a second person.
+
+The arithmetic held: every number of the main table, the confirmation sentence and the figures reproduced from 345,952 raw runs, and the verdicts were computed as the protocols say. The text and the meaning of the numbers did not. Of 86 claims, 35 were verified, 44 partially supported, 1 unverified and 6 contradicted; of 101 groups of findings, 1 was critical and 26 major.
+
+<!-- source: docs/local/audits/paper1_2026-10-21/REPORT_paper1_forensic_audit.md §0, §1; docs/local/decisions.md V130 -->
+
+| Finding | Severity |
+|---|---|
+| "All statements were fixed before any data" was false as worded: this was the fourth round on the same plant and cells, each designed after seeing the one before and fixed only before its own data | critical |
+| The size of "the type pays" depends on how the presence plan was tuned; other reasonable type-blind rules give 0.0–2.8 % in the crawling-lane cell | major |
+| After control ends at 940 s the meter is all green with no demand; this uncontrolled drain carries 55–106 % of every headline gain | major |
+| The co-measures of the protocol were missing; on total time in the fixed window no cell of "the type pays" reaches 10 % (the confirmed cell holds at 11.7 %) | major |
+| The confirmation's opponent was dominated by other settings, sat on two grid edges and was not the strongest always-on arm; the gain arises because the crawling lane, with no lane changes, fills that opponent's detector, so that it holds all four lanes at a floor of 200 veh/h with reds of 135 s | major |
+| The gain reverses for incidents shorter than about 230 s (found after the data) | major |
+| Round one was omitted from the draft, and the promised outputs that were not reported were the unfavourable ones | major |
+| On days with no incident the plant without control serves about 960–1,010 veh/h against about 1,450–1,610 under the best metered arms, a loss of about 40 %; a demand of 2,000 veh/h is oversaturated even with no incident | major |
+
+: Main findings of the audit of the paper draft. {#tbl-earlier-audit}
+
+<!-- source: docs/local/audits/paper1_2026-10-21/REPORT_paper1_forensic_audit.md §1.1, §6.C -->
+
+Two decisions followed. After revision of the text, no claim may remain contradicted or unverified. And the study itself was to be strengthened, since text can disclose a design weakness and cannot remove it.
+
+<!-- source: docs/local/decisions.md V130, V132; docs/local/research/strengthening_plan_v0.md §1 -->
+
+[TODO: the use of automated review agents is declared in the front matter of the thesis; the university's rules on declarations are still to be checked.]
+
+**The strengthened study.** The plant was rebuilt with lane changing on, all-human traffic, the same vehicles for every arm of a seed, a 5-s amber, a rate floor at 0.4 of the measured discharge, control kept on while the network drains, and delay measured against nominal free flow. The capacity drop is
+
+$$
+\hat\Delta = 1-\frac{Q_{\mathrm{dis}}}{Q_{\mathrm{pre}}},
+$$ {#eq-earlier-drop}
+
+with $Q_{\mathrm{pre}}$ the largest 5-min exit flow before breakdown and $Q_{\mathrm{dis}}$ the mean exit flow of the queue. A gate was approved before any run: realism criteria, whose ranges came from a desk review with sources still marked for checking, an actuator check, and "control matters": the best constant rate must beat no control by at least 10 % under an incident, or the line is killed.
+
+Calibration on throw-away seeds tried 54 settings; 6 passed. The chosen one, a zipper merge with the Krauss model at simulator defaults, gave a median drop of 7.0 % and a discharge of 1,953 veh/h. With the zipper merge, the benchmark's own car-following setting gave 50 % to 54 % by the same statistic, with a discharge of 900 veh/h.
+
+<!-- source: docs/local/research/protocols/p1c_gate_t1.md; docs/local/research/results/p1c_calibration_stage1.json; docs/local/decisions.md V138, V139 -->
+
+| Check, with the criterion fixed before data | Gate run, 255 runs | Second test, slowdown only, 175 runs |
+|---|---|---|
+| Drop: median in [3, 20] % and at least 75 % of seeds in range | 7.9 %, 85 % of seeds: pass | 5.5 %, 60 % of seeds: fail |
+| Discharge: median in [1,770, 2,330] veh/h | 1,957: pass | 1,954: pass |
+| Actuator: released flow within ±10 % of the commanded rate | 1.45 times the command (1.17 to 1.48): fail | 0.996 (0.985 to 1.03): pass |
+| A lane closure lowers the exit flow, interval excluding zero | 394 veh/h [0, 1,292]: fail | dropped: this geometry cannot host it |
+| Forced stops at a red in under 1 % of red onsets | 0 of 19,448: pass, but see the corrections below | 0 of 10,856: pass, but see the corrections below |
+| Control matters: best constant rate against no control, at least +10 % | closure −16.5 %; slowdown −8.4 %: fail | −6.1 %, interval of the difference [−18.3, +3.0] s per vehicle: fail |
+| Equal seeds give equal runs | 5 of 5: pass | 5 of 5: pass |
+
+: The gate of the strengthened study. Negative means the meter is worse than no control. {#tbl-earlier-gate}
+
+<!-- source: docs/local/research/protocols/p1c_gate_t1.md §3; docs/local/research/results/p1c_t1_result.json; docs/local/research/results/p1c_bn4_slow_result.json; docs/local/decisions.md V140, V146, V147 -->
+
+The gate run failed on the actuator, so its kill was not accepted as measured. The fallback plant, a three-to-two-lane work zone, was calibrated three times, with 540, 540 and 2,160 runs, and no setting passed. The earliest of the three could not be read: the code detected breakdown from two detector locations where the gate named one, a deviation that also applied to the calibration above and was disclosed, and on the work zone the extra location lay inside the merging zone. With the detector moved, the exit flow rose once the queue formed under two of the car-following models, and under the third the discharge per lane was too low or too few seeds broke down.
+
+<!-- source: docs/local/decisions.md V141-V145; docs/local/research/results/p1c_wz_calibration_stage1.json; p1c_wz_calibration_stage1_rerun.json; p1c_wz_calibration_stage2.json -->
+
+The second test returned to the bottleneck with lane changes, the slowdown incident only and a corrected actuator. The best tuned constant rate, 1,950 veh/h, was 6.1 % worse than no control and better on 3 of 10 seeds. By the gate's rule the metering claim was killed for constant rates.
+
+**The feedback test and the kill.** Constant rates were all the gate had tested, so one more test was fixed before data. Thirty settings of the integral law and sixty of the proportional-integral law, on occupancy, were tuned on 10 seeds, with one extension of the grid, and the best was tested on 10 fresh seeds against no control. The bar was the same 10 %. The best law had $\mathrm{rel}=-0.3\ \%$, with the interval of the median paired difference at [−1.7, +4.6] s per vehicle; it was better on 5 of 10 seeds, and total time in the window changed by −0.1 %. The test failed and the metering claim was killed on this plant. The paper was replanned as a cautionary methods paper.
+
+<!-- source: docs/local/research/protocols/p1c_feedback_t1g.md; docs/local/research/results/p1c_t1g_result.json; docs/local/decisions.md V148, V149 -->
+
+**Corrections after the kill.** Three corrections, logged a week later, narrow what the kill says, and they are part of the result.
+
+- A design review of a proposed further test found its verdict close to predetermined: during the slowdown the incident is the binding bottleneck, and after it clears the queue discharges at the same flow for any constant rate at or above the discharge. The kill for constant rates stands on the measured point and on that mechanism. A fluid estimate in the same review puts the ceiling of any mainline meter in this cell at about 6–10 %; it was not verified.
+- The plant had failed its own drop check in the second test (60 % of seeds in range against 75 % required), so calling it realistic was not established.
+- A counter did not count. The text pattern that was to match the simulator's warnings of forced stops at a red matched none of about 21 million stored warning lines, so the "no forced stops" of the gate came from a counter that could not fire.
+
+<!-- source: docs/local/decisions.md V154, V155; docs/local/research/reviews/p1c_h1_design_review.md -->
+
+### Withdrawal of the earlier mobility results {#sec-earlier-withdrawal}
+
+**A screen that could not be read.** Between the kill and the withdrawal, a headroom screen of ramp metering and speed control on a later synthetic plant with an on-ramp and a lane drop ended "unclear", which is neither a null nor a ceiling; @sec-method uses it as a worked example.
+
+<!-- source: docs/local/research/protocols/e1_lite.md (Direction rule); docs/local/decisions.md V190 (plant), V241-V243 (outcome UNCLEAR, "not as a ceiling"); brief, V704 item 24 (worked example in chapter 3, one-line pointer here) -->
+
+The plant check behind that screen then failed in a way that matters for the method. The plant's gate had required a capacity drop above 2 %, measured by a statistic built on the largest 5-min flow before breakdown. That statistic had read 9.4 % in the plant's check, and it read 10.2 % [8.5, 12.4] on all 20 days. Applied to a random window inside the queue it reads 13.0 % to 14.2 %; under a null with no drop at all its median is 10.8 % to 12.65 %. The gate could not fail. With sustained means on both sides the difference was −2.5 % to −6.4 %: no capacity drop was shown on that plant, and a drop of up to about 3 % at 5-min resolution could not be excluded.
+
+<!-- source: docs/local/decisions.md V244 -->
+
+The author then decided against building a plant calibrated to a field capacity drop, and for synthetic plants whose controllability properties are fixed before any control result.
+
+<!-- source: docs/local/decisions.md V245, V246 -->
+
+**A test of the benchmark bottleneck, fixed in advance.** The remaining question was whether the benchmark bottleneck of lines 3 and 4 could carry a drop at all. A test was fixed before data on a lengthened copy: four mechanisms of merge type and car-following model, one of them at two accelerations, each at simulation steps of 0.5 s and 0.25 s, 10 seeds per row, with no controller in the loop, and a null plant in which the merge is replaced by a fixed-rate signal. The drop was estimated like for like, from 10-min means before and after the queue forms. A row had to be non-degenerate (discharge varying across seeds by at least 0.5 %), stable across the two steps, with a sustained queue and no stuck vehicles, and show a drop above the null plant's.
+
+| Merge and model | Discharge, veh/h, at 0.5 / 0.25 s | Seed-to-seed variation, % | Median drop, % | Fails |
+|---|---|---|---|---|
+| Zipper, intelligent-driver model as in the benchmark | 900 / 912 | 0.0 / 0.46 | +42.3 / +42.5 | non-degeneracy |
+| Zipper, Krauss | 1,956 / 1,344 | 6.6 / 0.37 | −7.7 / +27.3 | non-degeneracy, step stability, queue |
+| Lane end, intelligent-driver model, two accelerations | 1,332 / 1,239 and 1,476 / 1,518 | 29.3 / 19.4 and 13.4 / 9.2 | −4.4 / −3.6 and −4.0 / −7.2 | step stability, queue |
+| Lane end, Krauss | 2,295 / 2,241 | 2.9 / 9.0 | −3.9 / −4.8 | queue |
+| Null plant, three rates | fixed by the signal | – | −0.7, +2.0, −1.5 | – |
+
+: The test of the benchmark bottleneck: 190 runs, none with a controller. {#tbl-earlier-stage0}
+
+<!-- source: docs/local/research/protocols/drafts/bind_A_core_v3.md (section Stage 0); docs/local/research/results/a_stage0_v0.json; docs/local/decisions.md V251, V253, V254 -->
+
+No row met all criteria, and the outcome named in advance for that case was that the question is untestable on this benchmark. The only large drops were on zipper rows. With the benchmark's own car-following setting the zipper discharges about 900 veh/h on every seed, one vehicle every 4 s, at both steps. With the Krauss model the zipper's discharge depends on the step: 1,956 veh/h at 0.5 s and 1,344 at 0.25 s.
+
+An automated audit of this test reproduced the report and corrected two readings. The 900 veh/h discharge is stable across steps, so it comes from the junction's cadence and not from the step. And "no real drop" is supported only for the lane-end row with the Krauss model; one lane-end row was never loaded past its discharge.
+
+<!-- source: docs/local/decisions.md V249, V254, V255 -->
+
+**What this did to the strengthened study.** Its "5–8 % drop" was a statistic based on a maximum, on the zipper with the Krauss model at 0.5 s, whose discharge is the simulator's zipper cap at that step. The kill of line 4 stands. Its premise, that the plant had a realistic drop, does not, and the plant is no longer called realistic.
+
+<!-- source: docs/local/decisions.md V255 (4), V256 (1) -->
+
+**The re-read of the archives.** The earlier results had all run on the zipper with the benchmark's car-following setting: the archived learned meter and learned scheduler of line 6, and both rounds and the confirmation of line 4, whose network and plant code were identical across the three. A fit to the drains without control gave one vehicle every 4.0 to 4.3 s in all 15 cells. Two readings follow. The learned meter's gain against no control rested on avoiding the standing state at 900 veh/h; a tuned constant rate tied it where nothing was perturbed. In the confirmation of line 4, about half of the gap between the type plan and its opponent was drain at 900 veh/h; inside the control window the type plan led by 11.7 % [6.5, 14.4], against an opponent that was itself 5.7 % worse than no control on total time in the window.
+
+<!-- source: docs/local/decisions.md V255 (2), (3) -->
+
+| Result | What it had stated | Why it was withdrawn: finding of the re-read |
+|---|---|---|
+| Learned meter under the conditional bar (line 6) | 49.3 % less delay than no control; 18.8 % to 32.6 % less than each other arm, all regimes together; wins against the best tuned arm in the slowdown and blockage regimes | gain against no control rests fully on the standing discharge; whether the regime wins do cannot be told, because the raw runs are deleted |
+| Learned scheduler on a tuned meter (line 6) | beat an event scheduler by 4.3 % and a fitted-model predictive arm by 2.5 % | same plant; beaten by a tuned constant rate |
+| Metering rounds one and two: gains against no control | the strongest always-on arm and both plans ahead of no control, by medians (@tbl-earlier-ladder) | mostly to fully the standing discharge |
+| "The type pays" | 11.8 % and 22.0 % in two cells | slowdown cells mostly drain; crawling-lane cells partly |
+| Confirmation of the type plan | 16.2 % [7.3, 23.7] | about half drain; the opponent is worse than no control on total time in the window |
+
+: Results withdrawn as claims, printed with their numbers. Each stays in the record with a label saying that it was measured on a single, unrealistically large (about 42 %), near-deterministic drop, with a standing discharge of about 900 veh/h. The record counts the metering rounds and their type statement as one result. {#tbl-earlier-withdrawn}
+
+<!-- source: docs/local/decisions.md V256; git show claude/day-pattern-core:docs/lab/t1_meter_bn4_confirm.md; git show claude/day-pattern-core:docs/lab/t1_meter_r6.md; docs/local/research/results/p1b_result.md; docs/local/research/results/p1b_c1_summary.md -->
+
+These results may appear only as cautionary material, which is how this chapter uses them. A planned study of control along a ladder of drop sizes was closed for this simulator by decision. One correction from the audit is kept: bistability and hysteresis are features of a real drop, so the defect is not that the plant had a drop but that it had one fixed, near-deterministic drop of unrealistic size. At the time of the withdrawal no controller in this project had been tested on a plant with a verified drop, because the project had no such plant.
+
+<!-- source: docs/local/decisions.md V243, V255 (5), V256 -->
+
+[TODO: two records give the tie of the tuned constant rate with the learned meter where nothing was perturbed: the archive result note "−0.8 [−3.5, +4.7] s" (Bonferroni interval) and the decisions log "−0.79 s [−3.19, 2.86]"; say which interval the thesis prints; row 2 of @tbl-method-cases prints the log's value]
+
+<!-- source: git show claude/day-pattern-core:docs/lab/t1_meter_bn4_confirm.md; docs/local/decisions.md V255 (2) -->
+
+[TODO: the scripts behind the audit of the test and behind the check of the drop statistic were kept in a session scratch folder; their numbers are stored only in the decisions log]
+
+<!-- source: docs/local/decisions.md V244, V255 -->
+
+### The corridor line: day patterns and a macroscopic model {#sec-earlier-daypattern}
+
+**Question.** Demand over a day has a shape, and detectors at a bottleneck cannot count more than the road carries, so on heavy days they hide the true peak. The line asked whether a controller that learns these patterns can control a real corridor, over whole days, better than tuned controllers. The plant was to be a macroscopic model of U.S. 169 southbound fitted to detector days, with a microscopic confirmation later.
+
+<!-- source: git show claude/day-pattern-core:docs/day_pattern/README.md -->
+
+The corridor has two bottlenecks in series: on the 22 calibration days the upstream one jammed on all 22 and the downstream one on 9. It did not meet the line's own criterion on capacity drop: the real median drop was about 1.6 %, against a required 3 %. The author waived the criterion as a disclosed deviation.
+
+<!-- source: git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D3.1, D3.2, D3.4; git show claude/day-pattern-core:docs/lab/day_pattern/demand_check.md (22 and 9 jam days) -->
+
+**Three attempts at the plant.** Each attempt had a protocol with checks at the freeze of the calibration, before any held-out day could be simulated.
+
+| Attempt | What was fitted | Check that stopped it |
+|---|---|---|
+| 1 | speeds and flows per time bin, 5-s step | halving the step changed the fit by 0.23 % (limit 5 %) but changed the set of days with a jam at the downstream bottleneck; steps of 2.5, 1.25 and 0.625 s agreed with one another, so the 5-s model was not converged inside that queue |
+| 2 | the same kind of objective, 0.75-s step | the step check passed, but 21 of 22 days with a real jam could not be reproduced; all restarts fitted capacities of 2,700–3,400 veh/h per lane against a real discharge of about 1,800, so the model never jammed |
+| 3 | jam statistics (occurrence, onset, duration, discharge, extent), within a time box | the in-sample screen: rows of the downstream bottleneck passed, rows of the upstream one failed (a jam on 16 of 22 days, discharge 5.6 % low) |
+
+: The three calibrations of the macroscopic model. The 97 held-out days were never opened. {#tbl-earlier-macro}
+
+<!-- source: git show claude/day-pattern-core:docs/lab/day_pattern/metanet_calibration.md; git show claude/day-pattern-core:docs/lab/day_pattern/metanet_v4_calibration.md; git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D4.1, D4.11, D4.13, D5.5 -->
+
+Each stop was accepted as fixed in advance. After attempt 1 a kill-only screen on a fast, optimistic plant was designed and abandoned unrun, because its design review found 15 blocking defects. Attempt 2 reopened a route that attempt 1's protocol had stopped, which was disclosed as a deviation decided after results.
+
+A check between attempts 2 and 3, registered before it ran, corrected a diagnosis. The suspicion had been that counts at capped merges hide demand above capacity. Even plain served counts exceeded the real discharge on every heavy day (median peak 1.09 and 1.06 times at the two bottlenecks), so hidden demand was not the reason the model never jammed. Lowering one capacity towards the real discharge made the model jam on 21 days, but the fit error rose from 0.178 to 0.455 because the jams came at the wrong times and places. The inference, which was not tested, is that an error per time bin punishes a mistimed jam twice and so favours a model that never jams.
+
+<!-- source: git show claude/day-pattern-core:docs/lab/day_pattern/demand_check.md; git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D4.8, D4.9, D4.12 -->
+
+**The testbed and the kill.** After the third stop the frozen model was kept as a declared synthetic testbed, with every claim scoped to a model that had been calibrated and had not passed its checks. A kill-only screen came before anything else: can ramp metering move the inflow to a bottleneck at all? With all meters of a bottleneck head at their minimum rate of 240 veh/h, the criterion was met on 1 of 12 days at the upstream bottleneck and on 2 of 12 at the downstream one, with 3 needed. The testbed was killed. The reading recorded with it is that, with 10 to 23 vehicles of storage on the ramps and a wait limit of 240 s, the queue protection released held vehicles almost at once.
+
+<!-- source: git show claude/day-pattern-core:docs/lab/day_pattern/testbed_screen.md; git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D5.6, D5.11-D5.14 -->
+
+**The bar and the learned meter.** A reading of a published simulation comparison of controllers for ramp metering and variable speed limits [@Frejo2021b] \[VERIFY\] led the author to judge that beating the strongest published controllers was out of reach in the time left; the figures of that reading are in the archive's decision log and are not repeated here until the paper is read again. The bar was changed twice. The last change was made after a finding seen in the data, that a plain learned meter beat the learned scheduler, and was then tested once on fresh seeds; under it the learned meter on the benchmark bottleneck passed (@tbl-earlier-withdrawn). That pass was chapter-level from the start, because the author had already judged that the benchmark fails realism, and it was withdrawn in line 5.
+
+<!-- source: git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D5.1, D5.3, D5.8-D5.10; docs/local/decisions.md V256 -->
+
+The line closed with its stops and kill kept as negative evidence.
+
+<!-- source: git show claude/day-pattern-core:docs/plans/day_pattern_decisions_v0.md D6.0; git show claude/day-pattern-core:docs/handoff/v5_closeout_2026-10-13.md -->
+
+## Discussion {#sec-earlier-discussion}
+
+Across the six lines one pattern repeats, and one caution about it is needed. Where the comparison could be made, a setting fixed once did as well as online adaptation: a margin frozen after a short calibration (with shorter gaps, though its miss bound exceeded the limit in one of the two cells), a commit margin per signal group, a constant metering rate, a plan per incident type in three of four cells. The caution is that the pattern was itself withdrawn once. After the incident screen it was written down as "fixed tables always win", and the corrected run showed a cell where a per-incident response did pay, on a plant whose behaviour was later found to rest on its discharge. The pattern is a record of what these studies found, not a law.
+
+<!-- source: docs/local/decisions.md V94, V101, V256; docs/local/research/direction_sweep_v2_margins.md -->
+
+The second thing the lines show is how often the plant decided the result. Two gains that had passed their rules, 49 % against no control for a learned meter and 16 % for a type plan against a tuned law, both since withdrawn as claims (@tbl-earlier-withdrawn), were measured on one benchmark bottleneck whose queue discharged at a fixed 900 veh/h. A controller that kept the bottleneck out of that state gained much, whatever else it did. When the drop was smaller, by a statistic that was itself later questioned, neither a constant nor a feedback meter beat no control: the best constant rate was 6.1 % worse and the best feedback law 0.3 % worse.
+
+<!-- source: git show claude/day-pattern-core:docs/lab/t1_meter_bn4_confirm.md; docs/local/research/results/p1b_c1_summary.md; docs/local/research/results/p1c_bn4_slow_result.json; docs/local/research/results/p1c_t1g_result.json; docs/local/decisions.md V255 -->
+
+### What these lines taught the method {#sec-earlier-lessons}
+
+| Rule of the method | Case that produced it |
+|---|---|
+| A screen's "continue" is not a finding; a confirmatory study on unread data decides | fixed margins "do not transfer" in two screens (up to 55 % misses) and failed only by their bounds in the confirmatory study (7.21 %) |
+| Before a gate is fixed, check that the data can fill its cells | the new-road cell was unreachable: one run held nearly all congested windows |
+| The simplest strong rival is always an arm | "calibrate briefly, then freeze"; a constant rate; a plan per type |
+| A screen must show that control matters in the condition it tests | the fault screen had no headroom by construction; the incident screen added a check that the incident changes the best controller |
+| A hindsight arm is cross-fitted and bracketed, with a placebo | the in-sample arm would have passed three cells that the cross-fitted arm stopped; a placebo alone gained 12–38 % |
+| The paired statistic is the effect; a difference of medians is not | 16–41 % by medians was 10–35 % paired |
+| A bug after results: fix, run again on the same seeds, log both | the signal-phase bug turned one stop into a narrower stop and another into "continue" |
+| "Fixed before data" names which data | the audit's critical finding: four rounds on one plant, each fixed only before its own data |
+| Co-measures and end-of-run conventions are part of the protocol and are reported | an uncontrolled drain carried 55–106 % of the gains; on total time in the window the type statement had no cell at 10 % |
+| Opponents are picked by a rule and their strength is shown | the confirmation's opponent was dominated and worse than no control on total time in the window |
+| A gate statistic needs its no-effect distribution before it is used | a drop check with a 2 % line read 11–13 % with no drop |
+| Trace what a count measures before it gates anything | a forced-stop counter that matched none of 21 million lines |
+| The plant property that carries an effect is measured and varied before control results are read | the 900 veh/h standing discharge; a zipper discharge that changes with the step |
+| Kill early and cheaply: test the lever before the controller | ramp metering moved the bottleneck inflow on 1 and 2 of 12 days |
+
+: What the earlier lines added to the method. {#tbl-earlier-lessons}
+
+<!-- source: docs/local/research/results/screen_1b_result.md; confirm_1_result.md; screen_D2_summary.md; p1_result.md; p1b_result.md; docs/local/audits/paper1_2026-10-21/REPORT_paper1_forensic_audit.md §1.1; docs/local/decisions.md V90, V99, V100, V101, V155, V244, V249, V255; git show claude/day-pattern-core:docs/lab/day_pattern/testbed_screen.md -->
+
+These rules are not new to the literature of empirical method. If little has been done to rule out flaws in inferring a claim, the claim has not passed a severe test [@Mayo2018] \[VERIFY\], and an open collection of traffic controllers reports that many published studies still rely on single runs and that replicated runs show a substantial effect of chance on performance measures [@Riehl2026] \[VERIFY\]. What the lines add is a worked record: for each rule, a case where it changed a conclusion here.
+
+<!-- source: docs/local/writing/literature_notes.md (rows Mayo2018, Riehl2026) -->
+
+The lines also set the direction of the rest of the thesis. After the withdrawal the author chose plants that are synthetic by declaration, with the property that carries an effect fixed before any control result, and a primary outcome that is a surrogate measure of close-following, with delay as a guard. Chapters [-@sec-evidence] and [-@sec-plant] argue and document that choice.
+
+<!-- source: docs/local/decisions.md V245, V246, V250, V256 -->
+
+::: {.callout-warning}
+## What this does not show
+
+- **That adaptation cannot pay.** Each stop is tied to its data, its plant and its rivals. The margin result is an open-loop replay on two gated cells of one freeway on one day, with speeds smoothed by the data provider. The signal screen measured headroom for a constant margin per group only. The desk sweeps are reasoning and abstracts, not measurements.
+- **That fixed margins transfer, or that they do not.** The screens saw gross failures of transfer; the confirmatory study did not confirm them. Neither is a thesis claim.
+- **That metering is useless.** The kill concerns mainline metering by one signal across all lanes, on one synthetic bottleneck, under one slowdown incident, with constant rates and two feedback laws, on 10 test seeds. It says nothing about ramp metering. Its plant failed its own drop check in the deciding test, and the ceiling estimate for that cell was not verified.
+- **That the withdrawn controllers fail on a road-like plant.** The withdrawal shows that the gains rest on one plant feature. No controller in these lines was tested on a plant with a verified capacity drop, because the project had none at the time.
+- **Anything about control on the real corridor.** The macroscopic model stopped three times at its calibration checks and its held-out days were never opened. The lever screen holds for the ramp storage and the wait limit it assumed.
+- **Field behaviour.** Real trajectories, real signal states and real detector days entered lines 1, 2 and 6. No line had field data of a controlled system, and a miss in line 1 is a statement about a leader's braking, not about contact between vehicles.
+- **Review by a second person.** The audit, the design reviews and the recomputations were done by automated agents and by separate scripts. They can err, and where two of them disagreed both verdicts were kept. Their statements on realism compare with cited sources and general knowledge, not with field data.
+:::
+
+<!-- source: docs/local/audits/paper1_2026-10-21/REPORT_paper1_forensic_audit.md §9; docs/local/research/results/confirm_1_result.md §5; docs/local/decisions.md V149, V155, V242, V255 -->
+
+## Chapter summary {#sec-earlier-summary}
+
+Six lines of work preceded the main study. A self-calibrating safety margin for car-following was valid on recorded trajectories and won nowhere; its simple rival, calibrated briefly and then frozen, needed shorter gaps, though its miss bound exceeded the limit in one of the two cells. A commit margin at signals had under one point of headroom against a bar of two. A fault screen and an incident screen on a simulated bottleneck stopped, and one of them reversed in one cell when a signal bug was fixed. A study of how much incident information mainline metering needs passed its rule for type information and a confirmation on fresh seeds; an audit of its paper draft found the arithmetic right and the meaning narrower than the text; a strengthened study with lane changes killed the metering claim. A test fixed in advance then showed that the benchmark bottleneck behind those gains discharges at about 900 veh/h on every seed, and four results were withdrawn as claims. A macroscopic model of a real corridor stopped three times at its own checks, and ramp metering on it had no lever.
+
+None of these lines produced a claim of the thesis. Together they produced much of its method: screens before confirmation, rivals as simple as possible, cross-fitted hindsight, a null for every gate, a trace for every count, and a plant whose decisive property is measured before any controller is judged on it.
+
+<!-- source: this chapter's sections; docs/local/decisions.md V85, V149, V256 -->

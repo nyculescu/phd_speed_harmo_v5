@@ -1,0 +1,561 @@
+# Method: comparing learning and rules honestly {#sec-method}
+
+::: {.callout-note appearance="simple"}
+## In brief {.unnumbered}
+
+- A simulated comparison of a learned controller with rule controllers can show differences that are not there: training is random, rules are tuned by search, and traffic differs from one random seed to the next.
+- Every controller is run on the same traffic scenarios. A result is the typical difference within a scenario, given with an interval that also allows for another training run of the same recipe.
+- For each decisive study the scenarios, the measures and the thresholds were written down before any result existed, and for the final benchmark the analysis code was committed before the first run. What was decided afterwards is listed.
+- A separate automated review recomputed the final results with its own code. The project's log records eleven cases in which a check changed a conclusion, some against the learned controllers and some in their favour.
+- The method guards against errors of selection, chance and computation. It does not make the simulated road real.
+:::
+
+<!-- source: the sections of this chapter: sec-method-pairing, sec-method-interval, sec-method-protocols (tbl-method-before: reader committed 11:19:35, earliest batch 11:33:06, from /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md §3 and §5), sec-method-review, tbl-method-cases (eleven cases from docs/local/decisions.md; rows 2, 7, 9 against a learned controller, row 8 against a rule) -->
+
+## Introduction {#sec-method-intro}
+
+This chapter answers the second research question: how should a learned controller and tuned rule controllers be compared, so that a statement about them survives fresh scenarios, stronger opponents and measures read at the simulator's step? It describes the evaluation method used in Chapters [-@sec-drl-vs-rules] to [-@sec-earlier-lines] and gives the reason for each element. "Tuned" needs a scope from the start: the rules of the final benchmark are transfers, tuned in earlier studies for other conditions (@sec-method-opponents).
+
+The comparison is hard for three reasons. A learned policy is the outcome of a random training run. A rule controller is the outcome of a search over its parameters. Both are judged on a simulated road whose traffic differs from one random seed to the next. Each of the three can produce a difference that is not there. A fourth reason is specific to this work: the controlled system, a freeway on which a share of the cars are automated and take gap commands, exists on no road, so no field measurement can arbitrate (@sec-evidence). The method is what stands between a simulated difference and a statement about it.
+
+The method was not complete when the work began. Its core was fixed at the start: protocols before data, paired scenarios, medians of paired differences, bootstrap intervals, an early-stop rule and a rule for bugs. Other elements were added after a specific failure: a gate that could not fail, a count that measured something else, a reward that training never received. @sec-method-cases lists these failures from the project's decisions log. A method chapter that showed only the final method would hide how it was arrived at, and would hide the cases where it was not followed.
+
+Four terms are used throughout.
+
+- A **scenario** is one random seed together with everything it fixes: the demand profile, the share and the positions of automated cars, the drivers' parameter draws and any slowdown.
+- A **training** is one recipe for a learned policy. It is run several times with different training seeds, and each run gives a **learner** with a frozen policy. The trainings of the final benchmark have five learners each.
+- A **reader** is the analysis script that turns the stored rows of the runs into effects, intervals and outcomes.
+- **Close-following** is the time followers spend at a time-to-collision below 3 s, in follower-seconds per run. It is a surrogate measure.
+
+The protocol of the final benchmark described here is the one that paper 1 reports. The checks stated in advance for the earlier confirmation study belong to paper 2. The results of both are in Chapters [-@sec-drl-vs-rules] and [-@sec-disturbed]; this chapter uses only the numbers needed to show the method at work.
+
+## Related work {#sec-method-related}
+
+None of the elements of the method is new; the thesis contributes their combination for this comparison and the record of @tbl-method-cases. This section names where the elements come from, within what was read of each source.
+
+**Evaluation practice in traffic control.** The abstract of @Riehl2026 \[VERIFY\] states that many published traffic control studies still rely on single-run evaluations and on baseline implementations specific to one project, and concludes that variance-aware reporting and statistical hypothesis testing are necessary. The abstract of @Hollander2008 \[VERIFY\] lists the need for repeated model runs among the basic requirements of calibrating a traffic microsimulation. A survey of reinforcement learning for traffic control states in its abstract that only a few studies separated the training and the testing environments [@Han2023Survey] \[VERIFY\].
+
+**Evaluation practice in reinforcement learning.** @Jordan2024 \[VERIFY\] state that experimental practice in reinforcement learning continues to produce misleading or unsupported claims, and @Patterson2024 \[VERIFY\] present a guide to such experiments that covers hypothesis testing, baselines and experimenter bias. @Colas2018 \[VERIFY\] relate the number of random seeds to the probabilities of statistical errors, including for the bootstrap confidence interval test. @Eimer2023 \[VERIFY\] report that the hyperparameter landscape can depend strongly on the tuning seed and propose to separate tuning seeds from testing seeds. @Jayawardana2022 \[VERIFY\] show that evaluating on a few selected problem instances, in place of a family of them, often changes the ranking of methods, with traffic signal control as one example. \[TODO: @Henderson2018 \[VERIFY\] and @Agarwal2021 \[VERIFY\] are in the bibliography but have no checked summary in the literature notes; read them in full and relate them to @sec-method-interval. Nothing is said about their content here.\]
+
+**Protocols before data.** @Nosek2018 \[VERIFY\] define preregistration as fixing the research questions and the analysis plan before the outcomes are observed, and note that practical strategies exist for cases short of the ideal. @Hofman2023 \[VERIFY\] adapt the idea to predictive modelling and name data-dependent decisions and the unintended re-use of test data among the challenges that motivate it; @Ernst2023 \[VERIFY\] describe registered reports in software engineering. @Herrmann2024 \[VERIFY\] argue that most empirical machine-learning research is presented as confirmatory and should be considered exploratory. A requirement that such practices serve is stated by @Mayo2025 \[VERIFY\]: data are evidence for a claim only to the extent that the claim passed a test that would probably have found it false if it were false. @sec-evidence develops that argument.
+
+**Statistics and measures.** The intervals are percentile bootstrap intervals [@Efron1993] \[VERIFY\]. A review of surrogate measures names the relation between conflicts and crashes as a critical research need and notes that the choice of measure and threshold affects validity [@Arun2021] \[VERIFY\]; another calls it questionable whether conventional surrogate measures can be applied to simulation results for connected and automated vehicles [@Wang2021Surrogate] \[VERIFY\].
+
+## The method {#sec-method-elements}
+
+@fig-method-pipeline shows how the elements of this section follow one another in the final benchmark, from the protocol to the report. The subsections below take them one at a time, and @alg-method-reading gives the reading step by step.
+
+```{mermaid}
+%%| label: fig-method-pipeline
+%%| fig-cap: "Evaluation pipeline of the final benchmark, from the protocol to the report. The recomputation was made by a separate automated review with its own script, not by a second person."
+flowchart TD
+  P["Protocol written and approved:<br/>arms, measures, statistic, margins"]
+  S["Seed blocks by role: training, tuning,<br/>fit, smoke, test, reserved"]
+  C["Reader committed<br/>before the earliest run"]
+  F["Frozen code at the run commit;<br/>policy and model files fixed by SHA-256"]
+  K["Smoke check on one seed"]
+  R["Runs: 15 arms on 500 scenarios;<br/>12 stress conditions on 250 of them"]
+  W["52,500 stored rows with SHA-256 sums;<br/>every run in the ledger"]
+  D["Reading by the committed reader"]
+  V["Independent recomputation<br/>from the protocol text"]
+  Q{"Same numbers?"}
+  T["Report: tables generated<br/>from the stored reading"]
+  P --> S
+  P --> C
+  S --> F
+  F --> K
+  K --> R
+  R --> W
+  W --> D
+  C --> D
+  W --> V
+  P --> V
+  D --> Q
+  V --> Q
+  Q -->|"yes; labels and caveats corrected"| T
+```
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (identity: protocol §1-§7 fixed before data, reader commit 92a3909, rows commit 946df14; 15 arms, 500 scenarios, 12 stress conditions on the first 250 seeds, 52,500 runs; eval_all.SHA256SUMS; policies pinned in analysis/t1116/study.py PINNED; model SHA-256); /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (§1 and §3: own script, all point effects reproduced, four corrections of labels and caveats; §5: reader committed 11:19:35, earliest batch 11:33:06); /home/catalin/work/phd/v5b1_runs/baseline_v6/smoke/ (smoke check); seed blocks: tbl-method-seeds below; the generated tables: docs/my_thesis/qmd/figures/ch06_tables.py reading reading.json -->
+
+### The unit of comparison: a paired scenario {#sec-method-pairing}
+
+Every controller of a study runs on every scenario, with the same seed. Within a scenario all controllers therefore meet the same demand per minute and the same draws. The effect of a controller is read from the differences inside scenarios, never from a difference between two groups of scenarios.
+
+The reason is the size of the spread between scenarios. In the final benchmark, close-following per run under no control has quartiles of 110, 648 and 1,289 follower-seconds, and under the look-ahead rule 116, 386 and 1,284. In an earlier study the standard deviation of the paired delay difference between a learned policy and a tuned rule was 7 to 11 %, while the delay margins of interest are 1 to 2 %. Pairing removes the spread between scenarios from the comparison; what remains is the spread of the differences, which is already several times the margins.
+
+<!-- source: docs/local/writing/paper1_review.json (finding reviewer-06, quartiles recomputed by the review from /home/catalin/work/phd/v5b1_runs/baseline_v6/eval_all); docs/local/decisions.md (V435); /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (check "all 15 arms of a scenario share draws and demand per minute") -->
+
+### Protocols before data, and what "before" meant {#sec-method-protocols}
+
+Each decisive study has a written protocol: the question, the controllers, the scenarios and their seeds, the measures, the statistic, the conditions for each outcome, the stop rules and a list of what the study cannot show. The author approves it, and the approval is a dated entry in the decisions log.
+
+A protocol protects against one thing: choosing the analysis after seeing which analysis favours the hoped-for answer. How far it protects depends on how "before" can be checked. @tbl-method-before lists the practices used and the limit of each.
+
+| Practice | What it establishes | Its limit |
+|---|---|---|
+| Protocol text approved and logged before any run | arms, scenarios, seeds, statistic, margins and stop rules have a dated record | the protocols of the earlier studies were committed to the repository; from the 300-scenario study on, the protocol files are not under version control; for the final benchmark the file was last changed after the reading, and the change is assumed, not shown, to be a later addendum; the approval of the later tuning-and-test round's protocol was read from a brief go-ahead |
+| Reader committed before the earliest run | margins, level, resample counts and rules are fixed in a commit: for the final benchmark at 11:19:35, with the earliest batch of runs started at 11:33:06 | the commit is local; nothing was registered with a third party |
+| Reader tested on planted rows | on rows with a known answer the reader returns that answer | planted noise was smaller than real run noise |
+| Runs from a frozen copy of the code at the run commit; policy and model files pinned by SHA-256 | the code and the controllers cannot change during a run | it does not show what happened inside a simulation |
+| Smoke check on one seed before any batch; every run in the ledger, failed and abandoned ones included | each configured change shows in the output row; no run is dropped silently | the ledger is kept by the project itself |
+
+: What "before data" rested on in practice {#tbl-method-before}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (§3 "reader frozen before data"; §5 file times 17:27:13 and 17:23:09); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (Known limits); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§5); docs/local/decisions.md (V547, protocols on disk only from branch v5b2 on; V626, planted rows); git log v5b1 -- docs/research/protocols/ (confirmatory_3.md, round_2.md, c1_confirm.md committed); docs/local/thesis/claim_review_round2.md (§5, last item) -->
+
+"Before data" is therefore a weaker statement than a registered report. It means: before any evaluation row of that study existed, as far as the dated log and the commit history can show.
+
+Some things were decided after data. Truth to the record requires listing them (@tbl-method-after), and every result chapter repeats the entries that touch its statements.
+
+| Study | Fixed before its evaluation rows | Decided after, and when |
+|---|---|---|
+| Final benchmark | arms, 500 scenarios, twelve stress conditions, statistic, level, margins, conditions; six amendments after the code review, before any row | the arms were picked on the rows of the 300-scenario study; the conditions and margins were set after that study's results were known; the stress rule names no unit for one quantity, and three stress cells depend on how it is read; summaries that count only the two main conditions were chosen after the data; the label corrections of the independent review; which of two bars against no control the thesis reads (@eq-method-bar) |
+| Later tuning-and-test round | questions, arms, selection on validation scenarios, the tuned reading, statistic, seeds | the thesis bar against no control was set after earlier studies were known and before this study's rows, and the script that computes it was added after the protocol's approval and run outside the frozen chain; the claim wording and a descriptive map rule were fixed after validation rows existed and before any test row; that one scenario closes by the tuned reading alone, and the interval level of the readings beside it, were decided after the test rows; validation rows came from two machines, against the protocol's one-platform rule, which the result check found and the log records |
+| Earlier confirmation study | readings, a null per test, outcome rules, the sentence a pass may carry, planted-row tests | the scenario, the measures, the size of a worthwhile edge and the rule for which opponents compete were chosen after an exploratory screen of the same scenario; the effects come from fresh seeds |
+| 300-scenario study before the benchmark | reading rules, including minimum effect sizes added after a planted-row test | the set of "best rules" was defined after its reading and is post hoc for its scenarios |
+
+: What was fixed before each study's data and what was decided after {#tbl-method-after}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (status line, §6, §7); /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (F1); docs/local/writing/brief.md ("Stress and subset results are descriptive"); docs/local/decisions.md (V459, V460, V462, V463, V465, V466, V467, V524, V531, V626, V627, V662, V704); docs/local/thesis/claim_review_round2.md (§4 "Exceptions"); docs/local/research/protocols/c1_confirm.md (status, §6); docs/local/research/protocols/best_rules_v1.md -->
+
+The "tuned reading" of the earlier studies is their deciding rule: at least 4 of 5 policies must clear every limit against every rule that counts (@sec-method-opponents).
+
+Two entries deserve a sentence each. In the later tuning-and-test round the interval level of the readings reported beside the deciding one was chosen after the test rows; the stricter of the two candidate levels was chosen, which removed a sentence favourable to a learned arm. In the same study a log entry had called a wording change "before data" when validation rows already existed; a check of commit times found it, and the log carries the correction. For that item "fixed before data" means "before any test row".
+
+<!-- source: docs/local/research/protocols/confirmatory_3.md (Claim rules, "Tuned reading"); docs/local/decisions.md (V463, V467) -->
+
+For the final benchmark the thesis reports the effects and the conditions listed in @sec-method-conditions.
+
+
+### Seed discipline {#sec-method-seeds}
+
+Seeds are the test data of a simulation study. Three rules govern them.
+
+1. **Separate blocks by role.** Calibration, plant and tool checks, training, tuning of rules, validation (selection among candidates) and test each have their own seed range. A controller is never judged on scenarios that shaped it.
+2. **Fresh seeds per round.** A new study, or a new round after any change of plant, controller or reading, uses seeds no earlier run has used.
+3. **Used once.** Test seeds are read once, by the committed reader. Calibration seeds are throw-away and are disclosed as such.
+
+Every range is approved by the author before use and checked against the stored rows and the code history. A failure of the check is on record: a block approved for one study turned out to be allocated to another and partly used by it, because the check had searched the decisions log only. It was replaced before any run of the new study, and the replacement was checked against the documents, code, tests and run folders as well. For the later tuning-and-test round the proposed ranges were checked against 1,708 stored row files and 31 git references of the repository.
+
+<!-- source: docs/local/decisions.md (V134, V135); docs/local/research/protocols/round_2.md (Seeds) -->
+
+@tbl-method-seeds shows the blocks of the final benchmark and of the 300-scenario study before it.
+
+| Role | Seeds | Note |
+|---|---|---|
+| Training of the learned policies | 7,510,000 to 7,517,799 | one stream shared by the trainings on purpose, so that a candidate differs from its control by its change only; training seeds enter no comparison |
+| Smoke and timing | 7,521,000 to 7,521,019 | |
+| Re-tuning of one zone rule | 7,522,000 to 7,522,039 | only the rule's parameters leave this stage |
+| Evaluation of the 300-scenario study | 7,523,000 to 7,523,099 and 7,523,200 to 7,523,399 | 300 scenarios |
+| Predictive rule selector (PRS), fit and build check | 7,525,000 to 7,525,039 and 7,525,040 to 7,525,069 | |
+| Final benchmark | 7,526,000 to 7,526,499 | 500 scenarios; the 250 lowest seeds are also run under each stress condition |
+| Reserved for a confirmatory study | 7,524,000 to 7,524,599 | not run |
+
+: Seed blocks of the 300-scenario study and the final benchmark {#tbl-method-seeds}
+
+<!-- source: docs/local/research/protocols/t1108.md (§7); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§2, §6); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_mpc.md -->
+
+Departures from "used once" exist, by design and stated in their protocols: a stressed run re-uses the seed of its nominal twin, which is what makes the two comparable; the timing of the controllers replays five benchmark scenarios; traces replay stored runs; and exploratory screens re-used evaluation scenarios of earlier studies, with no claim resting on a screen. The three rules of the final benchmark carry parameters from earlier studies and were tuned on those studies' tuning seeds, for example 7,440,740 to 7,440,779 for the two zone rules.
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§2, §8); docs/local/research/protocols/round_2.md (Seeds; 3E-X1 and 3E-X2 tuning seeds); docs/local/research/protocols/c1_confirm.md (§6: 3ex1 and 3ex2 are 3E-X1 and 3E-X2); docs/local/decisions.md (V406, V662) -->
+
+Fresh seeds protect against selection on scenarios. They do not protect against selection of the question. The two slowdown scenarios of the earlier studies were chosen where the learned policies had looked best, and they were tested again in later rounds, three and four times on one plant version, each time on fresh seeds and with no correction across rounds.
+
+<!-- source: docs/local/thesis/claim_review_round2.md (§4 "Also", §5); docs/local/research/protocols/round_2.md (Disclosures) -->
+
+\[TODO: appendix table with the seed blocks of every study; the ranges are spread over the protocols and the decisions log and are not collected in one stored file.\]
+
+### The estimated quantity {#sec-method-estimand}
+
+Let $\mathcal{S}$ be the $n$ scenarios of a study. For a measure $m$, let $y_A(s)$ be the value of one run of controller $A$ on scenario $s$, and let $\sigma = +1$ if a larger value is better (vehicles served) and $\sigma = -1$ otherwise (delay, close-following, braking, squared acceleration, jerk). For a training $P$ with learners $l = 1, \dots, L$ and an opponent $O$, the paired difference is
+
+$$
+d_{s,l} = y_{P_l}(s) - y_O(s), \qquad s \in \mathcal{S},\; l = 1, \dots, L .
+$$ {#eq-method-diff}
+
+The estimated quantity is the median paired difference in per cent of the opponent's median:
+
+$$
+E(P,O) = 100\,\sigma\,\frac{\operatorname{med}_{s,l}\, d_{s,l}}{\operatorname{med}_{s}\, y_O(s)} .
+$$ {#eq-method-effect}
+
+A positive $E$ means that the training is better. The median runs over all $nL$ scenario-learner pairs, so $E$ describes a typical learner on a typical scenario. When the controller in the place of $P$ has a single run per scenario, as when the PRS is read against a rule, $L = 1$.
+
+Three properties of @eq-method-effect matter for reading the results.
+
+**It is not a ratio of medians.** "10 % less close-following" means that the median paired difference is 10 % of the opponent's median. A table of medians per controller can suggest something else. In the final benchmark the median close-following per run is 648 follower-seconds under no control and 319 to 423 under the six controllers, which looks like a reduction by a third to a half. The paired effect of the two learned trainings against no control is +2.2 % and +2.3 %, with intervals that include zero, and that of the PRS is −5.3 % \[−8.6, −1.9\], which is more close-following. No control's close-following is widely spread across scenarios, so a comparison of medians overstates the difference. Paired effects of the three rules against no control are not in the stored reading.
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/reading/reading.md (tables "All scenarios" and "Medians per run"); docs/local/writing/brief.md ("Medians are not paired effects") -->
+
+**Rare events are read on totals.** A median of small counts moves in steps. For the two count measures (close-following and braking beyond the service limit), when the opponent's median is under 20 events per run the effect is the difference of sums:
+
+$$
+E^{\Sigma}(P,O) = 100\,\sigma\,\frac{\tfrac{1}{L}\sum_{l}\sum_{s} d_{s,l}}{\sum_{s} y_O(s)} .
+$$ {#eq-method-totals}
+
+The protocol's sentence did not say which measures the rule covers. The reader applied it to the two counts only. Applied to every measure, three subset outcomes would change and none on all scenarios.
+
+<!-- source: /home/catalin/work/phd/wt/t1116/analysis/t1116/read16.py (MIN_EVENTS, COUNTS, effect); /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (§4, row 2) -->
+
+**The statistic changed between studies.** @tbl-method-variants lists the forms. Each was fixed before its study's data, but anyone comparing chapters must know that the earlier studies read each policy alone and counted how many passed, and the later ones read the pool of learners. The change had a reason: comparing the mean of five learners with a single run of a rule reads the learned arm worse on right-skewed measures, by about 0.5 % on delay and about 5 % on braking at 4.5 m/s² or harder in the rows where it was found, a count on the cars' braking cap that rounding partly decides (@sec-method-measures). Those rows hold no count clear of the cap, so the example was re-read after the data on the final benchmark's rows (post hoc and report-only): in this plant, with 295-m acceleration lanes ending without a taper, the benchmark's form read the learned trainings better than the mean-of-five form by 0.3 to 0.6 points on delay, 3.3 to 6.4 points on close-following and 1.9 to 3.5 points on braking at 4.5 m/s² or harder, and on the two counts clear of the cap by 0.1 to 0.6 points at 4.49 m/s² or harder and by −1.5 to +3.2 points beyond 4.51 m/s², of either sign. <!-- source (post hoc, audit of 2026-11-26, report-only; placed by decision V731, draft E): analysis/audit1/results/metrics2_statements.json, statistic_change.t1116_nominal (gap = registered - mean_of_five over the 8 pairs of LP-F and LP-R against the four controllers: all_delay 0.34 to 0.58, ttc_net 3.3 to 6.4, b45_net 1.93 to 3.53, b449 0.15 to 0.62, b451 -1.54 to 3.24) and t1107_rows (no b449, b451 or event peaks) --> Recomputed after the data on the final benchmark's rows and resamples, in this plant, with 295-m acceleration lanes ending without a taper, the learned trainings' close-following advantage over the four controllers depends on the form: 9.9 to 13.1 % in the benchmark's own form; 10.3 to 13.4 % per learner and then averaged, the earlier confirmation study's form; 5.0 to 9.1 % on the per-scenario mean of the five learners, the form of the earlier disturbance study and of the later round's arm comparisons, where one 99 % interval reaches below zero (LP-R against LA); 16.1 to 19.5 % as a difference of means; and, as a difference of medians, 9.2 to 24.7 % over all learner runs, with 2 of 8 intervals above zero, and −9.5 to +9.2 % on the learner mean, with none. The last form sets the median of five-run averages against the median of single runs of a rule. In the two differences of medians the delay condition, a lower end above −1 %, holds in 1 and 0 of the 8 pairs; in the other forms it holds in all 8. <!-- source (post hoc, audit of 2026-11-26, report-only): analysis/audit1/results/infer2_c4.json, summary_against_the_four_controllers (TTC < 3 s, min_e to max_e per form: read16 9.87-13.07, learner_medians 10.26-13.36, mean_of_5 5.02-9.07 with min_lo -0.47, mean 16.08-19.46, dom_pooled 9.18-24.70 with n_lo_above_0 2, dom_mean_of_5 -9.46 to 9.22 with n_lo_above_0 0; delay n_lo_above_minus_1 8, 8, 8, 8, 1 and 0) and pairs "M5 vs lr400_16_1" (mean_of_5 lower end -0.47); 99 %, 10,000 resamples of scenarios and learners, seed 20261119; the earlier studies' forms: analysis/planb/read6.py:228-230 (arm: the learners' mean per seed), docs/local/research/protocols/c1_confirm.md §1; docs/local/audits/v5b2_2026-11-26/resolution/w2_infer2.md H31 -->
+
+| Study | What is read | Resampling | Level |
+|---|---|---|---|
+| Rule-family confirmatory study and later tuning-and-test round | each of five policies alone, median over seeds; an outcome needs at least 4 of 5; in the later tuning-and-test round, arm comparisons use the per-seed mean over the five | seeds, 20,000 resamples | 97.5 % for two scenarios in the former; 99.17 % for the deciding reading of the latter |
+| Earlier confirmation study | per learner the median over seeds, then the mean of the five | seeds, jointly for the learners, 20,000 | 97.5 % |
+| 300-scenario study | @eq-method-effect | scenarios, the five pairs of a scenario kept together, 20,000 | 95 %, no correction; also the sign on both seed halves and a minimum size |
+| Final benchmark | @eq-method-effect, or @eq-method-totals for rare counts | scenarios and learners together, 10,000 | 99 % |
+
+: Forms of the statistic across the studies {#tbl-method-variants}
+
+<!-- source: docs/local/research/protocols/confirmatory_3.md (Statistic, Claim rules); docs/local/research/protocols/round_2.md (Statistic, Test); docs/local/research/protocols/c1_confirm.md (§1); docs/local/research/protocols/t1108.md (§0 U-D6, §8); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§4.1, §7); docs/local/decisions.md (V612) -->
+
+The false rate of the seed bootstrap as registered was computed after the data (report-only), by applying its one fixed resampling matrix to each study's stored comparisons with random signs. At a nominal 1.25 % per tail, the false rate under a true null, as the mean of both tails, is 1.55 % on the rule-family confirmatory study's 20 seeds, which read at that level. It is 1.34 % on the later tuning-and-test round's 40 seeds, whose deciding reading used 0.4167 % per tail instead (@tbl-method-variants). <!-- source (post hoc, report-only; decision V791): analysis/audit1/results/calib_null.json, n.20.levels."1.25".both.rate 0.0155 (conf3, 260 comparisons) and n.40.levels."1.25".both.rate 0.0134 (round 2 test, 300 comparisons); readings.1_against_nominal; conditional_on; no_reading (0.625 and 0.4167 % are round 2's levels); conf3 read at 97.5 %: docs/local/research/protocols/confirmatory_3.md:98 -->
+
+### The interval {#sec-method-interval}
+
+The interval of the final benchmark is a percentile bootstrap over two levels. For $b = 1, \dots, B$, draw $n$ scenarios with replacement, $\mathcal{S}_b$, and independently $L$ learners with replacement, $\Lambda_b$, and compute
+
+$$
+E^{*}_{b} = 100\,\sigma\,\frac{\operatorname{med}_{s \in \mathcal{S}_b,\; l \in \Lambda_b}\, d_{s,l}}{\operatorname{med}_{s \in \mathcal{S}}\, y_O(s)} .
+$$ {#eq-method-boot}
+
+The denominator stays that of the full sample. With $q_p$ the $p$-quantile of $E^{*}_1, \dots, E^{*}_B$, the interval at level $1 - \alpha$ is
+
+$$
+\bigl[E^{\mathrm{lo}},\, E^{\mathrm{hi}}\bigr] = \bigl[q_{\alpha/2},\; q_{1-\alpha/2}\bigr], \qquad B = 10{,}000 .
+$$ {#eq-method-interval}
+
+Scenarios are resampled because another draw of traffic would give other differences. Learners are resampled because another run of the same recipe would give another policy. An interval over scenarios alone, with the five learners held fixed, speaks about those five policies; the 300-scenario study used that form and its protocol says that it "says nothing about another training of the recipe". The two-level interval is meant to speak about the recipe. Its limit is plain: five learners sample the training randomness thinly.
+
+<!-- source: /home/catalin/work/phd/wt/t1116/analysis/t1116/read16.py (draw, effect, B, LEVEL); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§4.1); docs/local/research/protocols/t1108.md (§8, last item); docs/local/research/protocols/round_2.md (Disclosures, "Training seeds") -->
+
+A bootstrap is itself a random procedure, and its resampling seed was fixed in the reader before the data. The independent review repeated the bootstrap 40 times for every pair whose interval end lay near a threshold. On all scenarios no outcome changed: the nearest interval end lies 11 between-seed standard deviations from its threshold. In the subsets and stress conditions seven of the review's outcome labels changed with the resampling seed, because count measures move the interval's end in steps and a condition of the form "above 0" then rests on a step. Those cells, and further ones in which only the list of conditions not met changes, are marked where @sec-ch6-map and @sec-disturbed-stress report them.
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (F2) -->
+
+### Multiplicity {#sec-method-multiplicity}
+
+A study that reads many comparisons will find some intervals clear of zero by chance. Three devices are used.
+
+**Bonferroni within a study.** With $k$ comparisons deciding, each interval is taken at level $1 - 0.05/k$. The rule-family confirmatory study used 97.5 % for its two scenarios. The later tuning-and-test round read its deciding rule at 99.17 %, for three arms on two scenarios. The final benchmark uses 99 %, for five opponents.
+
+**Intersection.** Where an outcome requires every opponent to be beaten, or every condition of a list to hold, more comparisons make the outcome harder, and no correction is needed for them. The earlier confirmation study required every one of 234 tests to pass.
+
+**Report-only labels.** Everything outside the corrected family is labelled descriptive. That covers the 300-scenario study as a whole (its protocol requires the absence of a correction to be stated beside every table), the subsets of the final benchmark and its twelve stress conditions.
+
+The corrections have gaps, and they are stated. The final benchmark's level corrects for five opponents, not for its two trainings. In the later tuning-and-test round harm is read at 95 % without correction, on purpose, because a corrected interval would hide harm. And no correction spans studies: a scenario tested in three successive studies has been tested three times.
+
+<!-- source: docs/local/research/protocols/confirmatory_3.md (Statistic); docs/local/research/protocols/round_2.md (Test, Multiplicity; "Harm at test"); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§4.1, §6); docs/local/research/protocols/c1_confirm.md (§1 "Error rates"); docs/local/research/results/cf/verification.md (234 tests); docs/local/research/protocols/t1108.md (§8); docs/local/writing/paper1_review.json (finding reviewer-22) -->
+
+### Margins: "not worse" and "better" {#sec-method-conditions}
+
+A difference that excludes zero can be too small to matter, and a difference that includes zero can hide a loss. Each condition therefore names a margin and says which end of the interval must clear it.
+
+In the final benchmark a training $P$ is compared with each of five opponents $O$: the look-ahead rule, the two zone rules, the PRS and no control. With $E_m$ and $[E_m^{\mathrm{lo}}, E_m^{\mathrm{hi}}]$ from @eq-method-effect and @eq-method-interval at 99 %, the two main conditions are
+
+$$
+\text{not worse on delay:}\quad E_{\text{delay}}^{\mathrm{lo}} > -1, \qquad
+\text{better on close-following:}\quad E_{\text{cf}} \ge 5 \;\text{ and }\; E_{\text{cf}}^{\mathrm{lo}} > 0 ,
+$$ {#eq-method-main}
+
+and the side conditions are
+
+$$
+E_{\text{served}}^{\mathrm{lo}} > -1, \qquad E_{\text{brake}}^{\mathrm{lo}} > -5, \qquad E_{a^2}^{\mathrm{lo}} > -2, \qquad E_{\text{jerk}}^{\mathrm{lo}} > -2 ,
+$$ {#eq-method-side}
+
+all in per cent. The protocol fixed in advance contained one further line, which this text does not read, and a verdict per opponent; no verdict by that protocol is claimed here. Here "brake" is braking beyond the service limit, harder than 4.5 m/s², sampled once per second for every vehicle (its limit is stated in @sec-method-measures). A clear disadvantage is named when
+
+$$
+E_{\text{delay}}^{\mathrm{hi}} < -1 \quad\text{or}\quad E_{\text{cf}}^{\mathrm{hi}} < 0 .
+$$ {#eq-method-loss}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§4.1); /home/catalin/work/phd/wt/t1116/analysis/t1116/read16.py (RULE, decide); docs/local/writing/brief.md ("Braking beyond the service limit") -->
+
+"Not worse" is thus a non-inferiority condition on the interval's lower end, and "better" needs both a minimum size and an interval clear of zero. Both forms were learned.
+
+@alg-method-reading puts @eq-method-diff to @eq-method-loss together as the reader of the final benchmark applies them. It is written from the reader's code.
+
+::: {#alg-method-reading}
+```text
+Inputs: the stored rows of the final benchmark, one per arm and scenario (kept in
+    a read-only copy with SHA-256 sums); for each measure its value in a row and
+    its sign (+1 for vehicles served, where more is better; -1 otherwise); the
+    margins of the conditions; level 99 %; B = 10,000 resamples; a resampling
+    seed fixed in the reader before the data
+State: one random-number generator, seeded once and drawn from in a fixed order
+Clock: once, after every run exists; a scenario with a missing run that is not
+    recorded as dropped stops the reading
+Steps:
+ 1. keep the scenarios on which all 15 arms have a row
+ 2. draw B resamples: n scenario indices with replacement and, independently,
+        L = 5 learner indices with replacement; the same draws serve every
+        measure and every opponent of this set of scenarios
+ 3. for each training P (LP-F, LP-R), opponent O (LA, ZR1, ZR2, PRS, NC) and
+        measure (delay, close-following, served, braking beyond the service
+        limit, squared acceleration, jerk):
+ 4.     d(s, l) <- the value of learner l of P on scenario s minus that of O on s
+ 5.     if the measure is a count and the median of O over scenarios is below 20:
+            E <- 100 x sign x (mean over learners of the sum over scenarios of d)
+                / (sum over scenarios of O); each resample in the same way
+ 6.     else: E <- 100 x sign x (median of all n x L values of d) / (median of O
+            over scenarios); each resample: the median over its scenarios and
+            learners, divided by the same full-sample median of O
+ 7.     interval <- the 0.5 % and 99.5 % quantiles of the B resampled values
+ 8.     conditions: delay, lower end > -1; close-following, E >= 5 and lower end
+            > 0; served, braking beyond the service limit, squared acceleration
+            and jerk, lower ends > -1, -5, -2 and -2; a clear disadvantage if
+            the delay upper end < -1 or the close-following upper end < 0
+ 9. read the PRS against each rule and against no control in the same way,
+        with L = 1 (reported, deciding nothing)
+10. print the median per run of every stored measure for every arm
+11. beside the effects, print the earlier study's classification of each pair
+        (95 % intervals over scenarios, the sign on both halves of the seeds,
+        minimum sizes); it decides nothing
+12. repeat steps 2-9 and 11 on each subset of the operating map with at least
+        30 scenarios, continuing the same random stream (descriptive)
+13. for each stress condition, repeat steps 2-9 and 11 on its scenarios and compute
+        each arm's H_c with a 95 % interval over the same kind of resamples
+        (descriptive)
+Output: per set of scenarios, pair and measure: the effect, its interval and the
+    conditions met or not met, written as a report and as a data file
+```
+The reading of one result of the final benchmark: paired differences, the effect in per cent of the opponent's median (@eq-method-effect, or @eq-method-totals for rare counts), the bootstrap interval over scenarios and learners (@eq-method-boot, @eq-method-interval), and the conditions (@eq-method-main, @eq-method-side, @eq-method-loss); stress conditions by @eq-method-hold.
+:::
+
+<!-- source: /home/catalin/work/phd/wt/t1116/analysis/t1116/read16.py:12-19 (opponents, 99 %, B 10,000, resampling seed 20261119, totals under 20, the counts, margins), :20-23 (subsets), :40-47 (complete: a missing run that is not dropped stops the reading), :50-57 (scenarios x learners per training), :60-61 (draw), :64-81 (effect, totals, fixed denominator, percentiles), :84-95 (conditions and the clear disadvantage; decide() also returns the protocol's verdict, which the listing leaves out by the brief's V701 rule), :98-104 (versus), :107-117 (hold, 95 %), :126-145 (block: one draw per set, PRS with one column), :159-219 (reading: one generator, nominal, medians, subsets of at least 30 at :183, stress); /home/catalin/work/phd/wt/t1116/analysis/t1108/read8.py:18-32 (measures and signs), :54-69 (the earlier classification: intervals over scenarios with learners fixed, halves, minimum sizes); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (eval_all.SHA256SUMS, read-only copy) -->
+
+
+**Why the lower end.** The earlier studies limited delay by a point rule: at most 2 % worse. A power calculation on stored rows showed what that rule does at 40 seeds: it passes a true tie 86 % of the time, and a policy truly 2 % worse 52 % of the time. A point rule does not bound harm. A bound on the interval does, at the price of more scenarios: about 60 seeds for 80 % power at a true tie with a 5 % margin.
+
+<!-- source: docs/local/decisions.md (V435); docs/local/research/protocols/round_2.md (Disclosures, "Noise floor") -->
+
+**Why a minimum size.** Before the 300-scenario study's evaluation, its reader was run on planted rows. Without a minimum size (the rule then asked for an interval excluding zero and the same sign on both halves of the seeds), a planted advantage on one measure produced 4 to 8 false trade-offs among 27 opponents, and trainings with no planted difference produced 3 to 7 false advantages and as many false disadvantages. With minimum sizes of 1 % for delay-like measures and 5 % for the counts, every outcome matched the planted truth on three data sets. The minimum sizes went into the protocol before any evaluation row existed.
+
+<!-- source: docs/local/decisions.md (V626, V627); docs/local/research/protocols/t1108.md (§8) -->
+
+**Harm.** In the later tuning-and-test round an arm is harmed on close-following when its point effect is worse than −10 % and the upper end of its 95 % interval is below 0; for delay the point limit is −2 %. "Not harmed" by this rule means only that harm was not shown, and the text writes "not shown to be harmed", as the claim review of that round recommended.
+
+<!-- source: docs/local/research/protocols/round_2.md (Validation, "Harm"; Test, "Harm at test"); docs/local/thesis/claim_review_round2.md (§2, §3 D7) -->
+
+**Stress conditions.** For a stress condition $c$, let $G_c$ be the median paired delay gain of an arm over no control under $c$, and $G_0$ the same on the nominal twins of the same seeds. With $y^{0}_{\mathrm{NC}}$ no control's delay on the nominal twins,
+
+$$
+H_c = 100\,\frac{G_c - \tfrac{1}{2}\,G_0}{\operatorname{med}_{s}\, y^{0}_{\mathrm{NC}}(s)} ,
+$$ {#eq-method-hold}
+
+and the arm keeps at least half of its delay gain when $H_c^{\mathrm{lo}} > 0$ at 95 %. The protocol's sentence named no unit. The reader divided both gains by the nominal median, as in @eq-method-hold, so the test is on vehicle-seconds. Read in per cent of each condition's own no-control median, the review found the protocol's label changed in 3 of the 72 cells; @sec-disturbed-stress shows that under the hard slowdown the delay reading probably changes for three further arms. The stress part describes; it decides nothing.
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§4.3, §7); /home/catalin/work/phd/wt/t1116/analysis/t1116/read16.py (hold); /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (F1) -->
+
+**Against no control.** The thesis reads one bar against no control. With $E$ the effect of a controller against no control, the controller passes it when
+
+$$
+E_{\text{delay}} \ge 10 \;\text{ and }\; E_{\text{delay}}^{\mathrm{lo}} > 0, \qquad \text{and not}\;\; \bigl(E_{\text{cf}} < -10 \;\text{ and }\; E_{\text{cf}}^{\mathrm{hi}} < 0\bigr) ,
+$$ {#eq-method-bar}
+
+delay at least 10 % lower with the interval excluding zero, and close-following not harmed by the rule above. The bar was set for the thesis after the earlier studies were known and before the data of the later tuning-and-test round, which read it on the per-scenario mean of five policies, with the harm half at 95 %. A second bar against no control also existed before the final benchmark's data: the benchmark's own conditions, @eq-method-main and @eq-method-side, with no control as a fifth opponent. It is stricter, since it asks for less close-following than no control and bounds braking. The thesis reads @eq-method-bar and reports the benchmark's conditions beside it; the choice between the two bars was made after the benchmark's data. On the final benchmark @eq-method-bar is read with @eq-method-effect (@sec-ch6-vs-nc).
+
+<!-- source: docs/local/decisions.md (V459, the bar; V460, read on the arm in round 2; V704, the choice); docs/local/research/protocols/round_2.md (Validation, "Harm"; "Harm at test", 95 %); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§4.1, no control among the five opponents); docs/local/writing/brief.md (V704 item 3) -->
+
+The margins themselves (1, 5, 2 and 10 %) are choices, approved by the author and fixed before each study's data. They are not derived from a cost model. Anyone who prefers other margins can apply them to the effects and intervals, which the result chapters give in full.
+
+### The early-stop rule {#sec-method-kill}
+
+Control cannot be shown to help by a clever controller on a plant where control cannot help. In a protocol that trains policies, the tuned rule controllers $R$ are run against no control before the training, and the line continues only if
+
+$$
+\exists\, R:\quad E_{\text{delay}}(R, \mathrm{NC}) \ge 10 \;\text{ and }\; E_{\text{delay}}^{\mathrm{lo}}(R, \mathrm{NC}) > 0 .
+$$ {#eq-method-kill}
+
+Otherwise the claim on that plant is stopped and the null result is reported. The rule is placed early so that it is cheap: it needs rules and no training.
+
+The rule has stopped a line. On the mainline-metering plant of an earlier line, the best tuned feedback law had 0.3 % more delay than no control, with a 95 % interval of the median paired difference from −1.7 to +4.6 s per vehicle, and neither a constant nor a feedback meter reached the bar; the metering claim was stopped. The stop stands; the description of that plant as realistic was later withdrawn (@sec-earlier-withdrawal). In the earlier confirmation study every rule passed @eq-method-kill, the smallest lower end being +13.5 %.
+
+<!-- source: CLAUDE.md (Method, "Early KILL"); docs/local/research/protocols/confirmatory_3.md (Stop rules); docs/local/decisions.md (V149, V256, V530) -->
+
+A second kind of stop closes a scenario. The rule-family confirmatory study fixed that a scenario not won closes for further training, tuning, plant changes and seed rounds. This rule was passed over: one scenario closed by it was tested again in the next round, and the decision that chose the scenarios did not address the closure. The protocol of the round after that, the later tuning-and-test round, disclosed this before its data, searched a zone rule, ZR1, for the scenario and tested the scenario a third time. A disclosure does not lift a closing rule, so the scenario stays closed and every reading in it after its closure is exploratory: its outcome in the later round, met against the rules that counted, is reported with this history in the same paragraph (@sec-ch6-chain) and is not counted as a confirmed result; <!-- source: docs/local/decisions.md V714 (audit finding D1, author option A: the ZR1 search, validation and test in the scenario are exploratory; the scenario stays closed) --> the headline evidence of the thesis is the final benchmark, on scenarios no earlier study had used.
+
+<!-- source: docs/local/research/protocols/confirmatory_3.md ("Closing the line"); docs/local/research/protocols/round_2.md (Disclosures); docs/local/thesis/claim_review_round2.md (§3 D1); docs/local/writing/brief.md (V704 items 1 and 4) -->
+
+### A screen, worked through {#sec-method-screen}
+
+Several questions of the project were first put to a screen: one page of rules fixed before data, run once, supporting no claim and ending in "continue" or "stop" (@sec-earlier-method). One screen of an earlier line shows how such a page reads. It is told here as an example of the method; none of its numbers is a result of the thesis.
+
+The question was whether ramp metering by an integral feedback law, or mainstream speed control, could cut delay on a synthetic corridor plant with an on-ramp and a lane drop. Nine settings ran against no control on afternoon slices of 10 seeds. The page fixed the measure, door-to-door delay with origin and ramp queues; the statistic, the median paired difference in per cent of no control's median with a 95 % bootstrap interval; and a rule for the best of the nine settings:
+
+- *go*, if its effect is at least 10 % with the interval's lower end above zero; a go is confirmed on fresh seeds before anything is built on it;
+- *stop*, if its effect is below 5 % with the interval's upper end below 10 %;
+- *unclear* otherwise, with one extension by 10 seeds and the rule applied once more to all 20.
+
+The page named its weaknesses before the data. The best setting is chosen on the same seeds, so the best of nine looks positive even when no setting has an effect, and the pooled look is a second look at the same settings. Before the pooled look was read, its behaviour was estimated (about 72 % "unclear" with no effect, about 48 % with a true 10 % gain), and an "unclear" at 20 seeds was fixed to mean that nothing is built on the plant.
+
+Both looks read "unclear". The best setting, ramp metering at its highest set point, reached +8.3 % [−0.5, +15.1]; the six speed-control settings had more delay than no control. A check made after the data found that, if ramp metering had no effect, the best setting would still reach +8.3 % with a probability of 0.21 to 0.23. The screen is therefore neither a null nor a ceiling. It shows that the question was not answered at this size, and by its own rule nothing was built on it.
+
+<!-- source: docs/local/research/protocols/e1_lite.md (Design: 9 arms, PM slices, seeds; Metric; Direction rule; Known limits; Addendum: P(UNCLEAR) 0.72 and 0.48, UNCLEAR at n = 20 means no GO, GO confirmed on fresh seeds); docs/local/decisions.md (V240, rules fixed before the pooled look; V241, n = 20 result UNCLEAR, best arm +0.083 [-0.005, 0.151], MTFC arms -0.217 to -0.361; V242, P 0.21-0.23 under no effect, computed after the data; V243, "E1 may appear as a worked pre-registered screen in methods material, described as UNCLEAR and not as a ceiling; no E1 number becomes a claim"); docs/my_thesis/qmd/chapters/ch09_earlier_lines.qmd (sec-earlier-withdrawal, "A screen that could not be read"); docs/local/writing/brief.md (V704 item 24) -->
+
+### Bugs found after results {#sec-method-bugs}
+
+The rule is a standing rule of the project and a line in the protocols of the earlier studies: a bug found after results means fix it, re-run everything it affects, and log both outcomes. Three practices follow from it.
+
+- A withdrawn result stays in the ledger with a label saying why. It is not deleted.
+- An explanation built on a withdrawn result is withdrawn with it, by name.
+- Whether a defect is a bug in the sense of the rule is decided and logged. One numerical defect with an effect of at most 1.5 × 10⁻⁸ m on mean gaps was ruled not to need a re-run.
+
+<!-- source: CLAUDE.md (Method, Statistics); docs/local/research/protocols/confirmatory_3.md (Stop rules); docs/local/research/protocols/round_2.md (Stop rules); docs/local/decisions.md (V85, V256, V294) -->
+
+### Opponents: how they were tuned and picked {#sec-method-opponents}
+
+A learned policy looks good against a weak opponent. The method has four elements for the opponents, and each has a limit that the result chapters carry.
+
+**Tuning on separate seeds, counting on evaluation seeds.** In the earlier studies a rule form was tuned on tuning seeds, and on the evaluation seeds an opponent counted only if its delay stayed within 2 % of the fixed short gap's. The filter is a point rule and can flip near its threshold: in the later tuning-and-test round one searched rule counted by 0.19 percentage points, and the closing of that scenario hinged on it.
+
+<!-- source: docs/local/research/protocols/confirmatory_3.md ("Choosing the opponents"); docs/local/thesis/claim_review_round2.md (§4 "The closing hinges on") -->
+
+**Search.** The two zone rules were tuned by an evolutionary search (CMA-ES [@Hansen2001] \[VERIFY\]). Their searches stopped at 40 generations while still improving, so each is a lower bound on what its rule family can reach.
+
+<!-- source: docs/local/research/protocols/c1_confirm.md (§6); docs/local/writing/brief.md ("The rules are transfers") -->
+
+**A rule for the opponent set.** Which non-learning controllers decide an outcome is defined by a rule on data, not by hand: a controller belongs to the set unless it is clearly worse on delay than the controller with the lowest median delay. One re-tuned rule is kept in the set by name. When the rule replaced a hand pick of six, it gave 21, all six among them.
+
+<!-- source: docs/local/research/protocols/best_rules_v1.md; docs/local/decisions.md (V662) -->
+
+**A build check for the PRS.** It had to cost no more, on separate seeds, than the best single member action picked on its fit seeds. It passed. The same rows show that three of its four member actions cost less than it did on those seeds, so "passed its build check" does not mean "at least as good as its member rules".
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_mpc.md; /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (R2) -->
+
+The limits are these.
+
+- **The rules are transfers.** The three rules of the final benchmark were tuned at 50 % automated cars, 5,300 veh/h and fixed slowdowns, not for the benchmark's shares, demand ramps and random slowdowns. A zone rule re-tuned for 25 to 50 % existed in the 300-scenario study and was not among the three picked.
+- **The benchmark runs picked arms.** Three of the 21 rules were picked by the author after the 300-scenario study, each for its own stated reason. A statement against all 21 needs the confirmatory study on the reserved seeds, which was not run.
+- **The learned trainings were picked too:** two of eight trainings of the 300-scenario study, six of which that study could not tell apart.
+- **The PRS selects among the rules.** A small fitted network predicts a 300-s cost, and the PRS switches among the three rules and a fixed 0.8-s gap (@sec-ch7-notmpc). It is not an independent fourth opponent.
+- **Control timing favours the rules by an unmeasured amount.** Controllers are called every 5 s. A rule or the PRS requests a level for every automated car at each call; a learned policy requests one for a car every 10 s.
+
+<!-- source: docs/local/writing/brief.md ("Facts established by the review of paper 1"); docs/local/writing/paper1_review.json (findings method-06, method-09, claims-11, claims-12); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§1, §6); docs/local/decisions.md (V666, V668) -->
+
+\[TODO: the compute spent on tuning the rules against that spent on training the policies, in runs; not found in one stored file, so "equal budget" is not claimed.\]
+
+### Independent recomputation of a reading {#sec-method-review}
+
+A reader is code, and code has bugs. Before a deciding reading is used in a claim, a separate automated review recomputes it. The review writes its own script from the protocol text before it opens the study's reader or report, loads the stored rows itself, and compares number by number. It also checks the rows against the protocol (which runs exist, with which configuration), lists the clauses of the protocol that can be read in more than one way, and says what it could not check. It is a review by a separate automated session with separately written code. It is not a second person. The use of automated assistants is declared in the front matter of the thesis. \[TODO: check the university's rules on such declarations.\]
+
+For the final benchmark the review reproduced the point effects in 84 of 84 comparisons on all scenarios, 756 of 756 in the subsets and 1,008 of 1,008 under stress, and all 308 outcome labels with the reader's resampling stream. It found four things to correct, all labels and caveats, among them the unit of @eq-method-hold and the seven seed-dependent outcome labels of @sec-method-interval. It listed what it could not check: that the protocol text was unchanged since before the data, what happened inside the simulations, and differences between processor models.
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md (§1, §3, §5); docs/local/decisions.md (V680, V681) -->
+
+A similar pattern, with several automated reviewers and adversarial checks of their findings, was applied to the reading of the rule-family confirmatory study, to the report of the earlier tuning-and-test round, to the claim sentences after the later tuning-and-test round and to the pass of the earlier confirmation study. In each the stored outcome was reproduced, and the wording or the report was corrected or narrowed (@sec-method-cases).
+
+<!-- source: docs/local/decisions.md (V396, V452, V531); docs/local/thesis/claim_review_round2.md (Status, §7) -->
+
+### Measures: tracing a count, and the step against the second {#sec-method-measures}
+
+Two rules concern what a number means.
+
+**Trace before use.** Before a count becomes a measure in a claim, a term in a reward or a gate in a protocol, a sample of the events it counts is traced: which vehicles, where, at what speed. A threshold that equals a model parameter, or a suspiciously sharp cliff in a curve, is a warning sign. A trace must not change the run: a traced run is used only if it equals the untraced row on every stored key.
+
+**Step resolution beside one-second measures.** The simulator advances in steps of 0.1 s; most measures are sampled once per second. A controller that acts on the whole second can cause events that end before the next sample. Any measure sampled on the clock of an actuator is therefore checked against a count at every step. The rule-family confirmatory study added a pre-run gate that compares one-second with step-resolution braking, and time-to-collision sampled on the whole and on the half second, each within 5 %; the later tuning-and-test round reported the braking comparison beside its readings. In the final benchmark the braking measure in the conditions is the one-second sample for every vehicle; a step-resolution count exists for automated cars only and is a different number.
+
+The one-second sample has a limit for braking beyond the service limit, found after the data. Under the four controllers and the learned trainings the samples catch only 57 to 68 % of the seconds in which automated cars brake that hard at step resolution; under no control they catch 97 %. The one-second figure therefore understates every controller's braking more than no control's, and the learned trainings' slightly more than that of the other controllers. Wherever the thesis reports braking beyond the service limit for the final benchmark, the step-resolution seconds of automated cars stand beside the one-second figure. Their medians are in the stored reading; their paired effects, like the shares above, were computed after the data.
+
+**A threshold on a model value.** The braking threshold is the case the rule of tracing warns of, twice over. Human-driven and automated cars brake at no more than 4.5 m/s² in normal service, and therefore many samples lie at −4.5 m/s² exactly, and floating-point rounding decides which of them a count at 4.5 m/s² or harder holds; the earlier studies used that count. This was found before the final benchmark, which reads below −4.51 m/s² and, beside it, at −4.49 m/s² or below. After its data an automated audit found that 4.51 m/s² is itself a value of the simulator: a vehicle that must slow for a lower speed limit ahead is braked at no more than that deceleration, and at exactly that value whenever the limit would call for harder braking, so rounding decides whether such a step counts (@sec-ch6-measures).
+
+<!-- source: /home/catalin/work/phd/wt/t1116/v5b2/freeway/evaluate.py:26-28 at tag baseline-v6, read with git show baseline-v6:PATH because the worktree's file was changed after the tag by the port of decision V723 ("a car at its service-braking limit (decel 4.5) reads -4.5 up to rounding"; limits 4.49 and 4.51; decision V622, in the study before the benchmark); toolchain sumo-src/src/microsim/MSVehicle.cpp:3077-3078 and src/config.h.cmake:236 (braking for a lower limit ahead at most the service deceleration plus 0.001 m/s per 0.1-s step); docs/local/audits/v5b2_2026-11-26/resolution/audit1_metrics.md B1.1-B1.2 (audit of 2026-11-26) -->
+
+<!-- source: /home/catalin/work/phd/wt/t1116/v5b2/freeway/environments.py (step 0.1) and controllers.py (STEP = 0.1); docs/local/research/protocols/confirmatory_3.md ("Order and checks before the run", item 5); docs/local/research/protocols/round_2.md (Checks, item 5; Validation, traced re-runs; "Reported beside"); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§4.2, §8 "Check"); docs/local/writing/brief.md ("Braking beyond the service limit"; V705) -->
+<!-- source (computed after the data): docs/local/research/t1116_extra/brake16.md (script brake16.py; 500 nominal scenarios; one-second samples of automated cars over their step-resolution seconds beyond 4.51 m/s², sums: NC 0.965, LA 0.594, ZR1 0.684, ZR2 0.681, PRS 0.659, LP-F 0.571, LP-R 0.576); step medians also in /home/catalin/work/phd/v5b1_runs/baseline_v6/reading/reading.md, "Medians per run", column "automated seconds over the limit"; found by the independent review of the plant record, docs/local/writing/plant_record_review.md F3 -->
+
+## Experimental set-up: where the method was applied {#sec-method-setup}
+
+@tbl-method-studies lists the studies that the later chapters report, with the status each has under the method. All ran on the synthetic two-ramp freeway plant of @sec-plant, except the earlier lines of @sec-earlier-lines.
+
+| Study (chapter) | Compared | Scenarios | Status |
+|---|---|---|---|
+| Earlier lines (@sec-earlier-lines) | a self-calibrating margin on recorded trajectories; mainline metering against tuned meters and no control | per protocol | the former closed without a win, the latter stopped by @eq-method-kill |
+| Rule-family confirmatory study and its replication (@sec-ch6-conf) | five learned policies against rule forms tuned on separate seeds and no control; two slowdown scenarios at 5,300 veh/h, 50 % automated cars | 20 paired seeds per scenario; replication of one scenario on 20 fresh seeds | confirmatory |
+| Later tuning-and-test round (@sec-ch6-rounds) | the same two scenarios, with searched zone rules among the opponents | 40 validation and 40 test seeds | confirmatory, with the exceptions of @tbl-method-after |
+| Earlier confirmation study (@sec-ch6-confirm) | the earlier learned policy against 26 non-learning arms, one slowdown scenario | 480 fresh seeds, 14,880 runs | confirmation of a scenario chosen after a screen |
+| 300-scenario study (@sec-ch6-screen) | eight trainings against 27 non-learning arms, no control among them; 25 to 50 % automated cars, demand ramps, random slowdowns | 300 | report-only |
+| Final benchmark (@sec-drl-vs-rules, @sec-learning-or-adaptation, @sec-disturbed) | two learned trainings of five learners, three rules, the PRS, no control | 500 nominal, 7,500 runs; twelve stress conditions on 250 of them, 45,000 runs | benchmark of picked arms; stress part descriptive |
+
+: Studies and their status {#tbl-method-studies}
+
+<!-- source: docs/local/research/protocols/confirmatory_3.md; docs/local/research/protocols/confirmatory_3b.md and docs/local/decisions.md (V401, V685); docs/local/research/protocols/round_2.md; docs/local/research/protocols/c1_confirm.md (§3); docs/local/research/protocols/t1108.md (§6); /home/catalin/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md (§1, §2); docs/local/decisions.md (V85, V149) -->
+
+The source for @sec-method-cases is the decisions log: a dated table of the decisions, results, corrections and withdrawals of the project. A correction is a new entry that names the entry it corrects. The readers are the scripts stored with each study, and the rows of the final benchmark are kept in a read-only copy with checksums.
+
+## Results: where each element changed a conclusion {#sec-method-cases}
+
+The test of a method is whether it ever changed what was believed. @tbl-method-cases gives eleven cases from the decisions log. Where a row mentions an advantage of the learned policies, it was measured in this plant, with 295-m acceleration lanes ending without a taper, and is claimed for no other.
+
+| Element | Believed before | What the check showed | What changed |
+|---|---|---|---|
+| 1. A null for every gate statistic | A plant of an earlier line had passed its capacity-drop check: 9.4 % against a stop line of 2 %. | With no drop at all, the same statistic (the maximum 5-min flow before breakdown against the queue discharge flow) has a median of 10.8 to 12.65 %. The gate could not fail. With sustained means on both sides the value is −2.5 to −6.4 %. | The pass carries no evidence of a drop and the figure is not quoted as one. The rule since: a gate statistic gets a null on no-effect or planted rows before use. It was missed once more: a later gate failed 44 to 48 % of the time on no-effect rows and stopped a study. It was redesigned from no-effect rows, under a blind that the log records as imperfect, and both outcomes are reported. |
+| 2. Audit of the plant behind a gain | On an earlier plant, learned and feedback meters had large gains; one learned controller had a recorded gain of 49.3 % over no control. | The plant's merge discharged at a near-fixed rate of about 900 veh/h, a drop of about 42 %. Without a disturbance, a constant meter at 1,800 veh/h tied the learned controller (−0.79 s \[−3.19, 2.86\]). | Four sets of results were withdrawn as claims and stay in the ledger with a label (@sec-earlier-withdrawal). |
+| 3. Trace what a count measures | Bumper gaps under 2.5 m were read as risky following; controllers seemed to trade flow for such gaps; a training was charged for them. | In six traced runs every counted follower was at 1 m/s or slower, standing at 2.30 to 2.50 m: the simulator's minimum gap is 2.5 m. Seven stored rows re-run with the count split: 17 to 1,628 counted, none moving. | The gap readings of five log entries were withdrawn; the training charged for them is not read; the count was split into moving and standing. |
+| 4. Smoke check in training mode | Five training runs were thought to use the per-car part of the reward; their behaviour had been explained from it. | Two runs that should differ gave identical rows. In training mode the spread of the reward across cars was 0.0, against 0.20 in the mode of every check. Training had received only the shared part, the cost per level change and the penalty for each vehicle that the simulator flagged as closer to its leader than a set gap (2.5 m for human-driven cars, a tenth of it for automated cars). | The explanations built on that reward were withdrawn by name; the evaluation rows stay as results of a shared-reward policy. The smoke check now runs in training mode and requires the reward to differ across cars. |
+| 5. Step resolution | A plant change was recorded as having removed hard braking of automated cars: the one-second counter read 0 at 7 m/s² or harder. | At 0.1 s, two seeds had 1,749 and 972 automated vehicle-seconds at 7 m/s² or harder, against 3 and 3 before the change. Sampled half a second later, the one-second count on one seed is 3,494. | The plant statements were withdrawn and the plant was corrected in a later version (@sec-plant-history). The pre-run gate of @sec-method-measures was added. |
+| 6. A trace must equal the untraced run | A trace script was taken to be read-only. | It called a helper that writes a state the observation reads; flow on one seed was 2,131 with the trace and 2,164 without. | The trace's numbers were replaced. Every traced run is compared with its stored row on every key. |
+| 7. Fresh seeds, for the policies | In the rule-family confirmatory study one slowdown scenario was won by the tuned reading, at 4 of 5 policies; with a fifth grid rule counted, which the delay filter had left out, 3 of 5 cleared it (a reading made after the data). | On 20 fresh seeds 1 of 5 passed. In this plant, with 295-m acceleration lanes ending without a taper, all five still had 14.0 to 25.5 % less close-following than the strongest counting rule, but four exceeded the 2 % delay limit. | The claim in that scenario is reported as not confirmed, with both outcomes on record. |
+| 8. Fresh seeds, for a rule | In an exploratory check, a fixed rule found by tracing the policies matched them on the seeds where it was found: 1 of 3 policies clearly ahead. | On fresh seeds 7 of 7 newly trained policies were clearly ahead of it (the three earlier policies were not run on these seeds), in this plant, with 295-m acceleration lanes ending without a taper, on the plant version of row 5; the rule's delay effect against the fixed short gap went from −0.8 % \[−7.3, +4.1\] to −9.5 % \[−11.6, −5.1\], negative meaning more delay. | "A rule matches" was withdrawn. The rule had been picked on those seeds; picking on evaluation seeds flatters an opponent as it flatters a policy. |
+| 9. Claim review | A statement that the learned policies clearly beat the simple baselines; "fixed before data"; "not harmed"; a pass reported as the aim met. | Each baseline was beaten on one measure only, which is a trade-off. Parts of the wording had been fixed after validation rows existed. "Not harmed" meant that harm was not shown. The pass was correct, but, in this plant, with 295-m acceleration lanes ending without a taper, the advantage over the closest rule lay at the two merges and after the slowdown; away from the merges the learned policy had more close-following (−8.6 % \[−14.7, −1.4\], post hoc and uncorrected). | The sentences were withdrawn or narrowed; the exceptions to "before data" are listed with every claim. One report check alone confirmed 42 of 45 findings. |
+| 10. Independent recomputation | The reading of the final benchmark as published by its reader. | All point effects reproduced. 3 of 72 stress labels depend on an unnamed unit; 7 subset and stress labels depend on the resampling seed. | Labels and caveats corrected, cells marked; no number changed. |
+| 11. Opponents by a rule; paired effects | Six hand-picked "best rules"; a medians table suggesting much less close-following than no control for every controller. | The rule gives 21 best rules. The paired effect against no control is +2.2 % and +2.3 % for the learned trainings, intervals including zero, and −5.3 % \[−8.6, −1.9\] for the PRS. | The opponent set is defined by the rule. Tables of medians are not read as effects. |
+
+: Cases from the decisions log in which a check changed a conclusion {#tbl-method-cases}
+
+<!-- source (row 7, the fifth grid rule): analysis/conf3/verification_rev4.md:33 (line 26 at 07cb891: "Had it counted, only 3 of 5 policies would clear"); analysis/audit1/results/infer_conf3.json, sensitivity.variants "D4 none" and "D4 tune" (X2: 3 of 5; post hoc, audit of 2026-11-26) -->
+
+<!-- source, by row:
+1: docs/local/decisions.md (V220, V244, V484, V485, V486, V487)
+2: docs/local/decisions.md (V255, V256)
+3: docs/local/decisions.md (V283)
+4: docs/local/decisions.md (V294); /home/catalin/.claude/projects/-srv-shared-Workspace-phd-phd-speed-harmo-v5/memory/smoke-check-training-mode.md
+5: docs/local/decisions.md (V367); docs/local/research/p0_trace/t2_p0_640_5300.json, t2_p0_641_5300.json, t2_old_640_5300.json, t2_old_641_5300.json (counts alks_7.0, in steps of 0.1 s)
+6: docs/local/decisions.md (V386)
+7: docs/local/decisions.md (V395, V401); docs/local/research/conf3/replicate_x2_output.txt
+8: docs/local/decisions.md (V361, V368); docs/local/research/phase3/shot_table.csv, rulecheck_table.csv
+9: docs/local/decisions.md (V405, V452, V463, V530, V531); docs/local/thesis/claim_review_round2.md; docs/local/research/results/cf/verification.md
+10: /home/catalin/work/phd/v5b1_runs/baseline_v6/review_reading/report.md; docs/local/decisions.md (V680, V681)
+11: docs/local/research/protocols/best_rules_v1.md; docs/local/decisions.md (V662); /home/catalin/work/phd/v5b1_runs/baseline_v6/reading/reading.md
+-->
+
+Three observations follow from the table.
+
+The checks cut in both directions. Rows 2, 7 and 9 removed or narrowed something that favoured a learned controller. Row 8 removed an apparent match that favoured a rule. Row 3 removed a cost wrongly charged to short gaps. Rows 1 and 5 removed statements about a plant. A method that only ever weakened one side would itself be suspect.
+
+Several of the errors were found by an anomaly, not by a scheduled check: a cutoff that was too sharp (row 3), two runs that were identical when they should have differed (row 4), a second script that disagreed with the earlier one (row 6). The scheduled checks that exist now, the null for a gate, the training-mode smoke check, the trace comparison and the step-resolution gate, were each written after such a find. This is the weakest point of the record: an error that produced no anomaly had no check waiting for it at the time.
+
+The reviews changed wording more often than numbers. In rows 9 and 10 the stored readings were reproduced, and what changed was mostly what a number was said to mean: where an advantage lies, against which opponent it is smallest, what "not harmed" and "before data" assert. The recurring overstatement was reading a pass of a pre-stated rule as the statement one had hoped to make.
+
+\[TODO: the number of decisions-log entries that are corrections or withdrawals, of all entries; this needs a count by a script and is in no stored file.\]
+
+## Discussion {#sec-method-discussion}
+
+**What the definitions commit to.** @eq-method-effect makes the result a statement about a typical learner on a typical scenario, in units of the opponent's median. It is not a statement about totals, about the worst scenarios or about the best learner. For close-following of the learned policy with fixed-share training, the review of paper 1 computed, from the same rows, 16 to 19 % less by totals where @eq-method-effect gives 10 to 13 % against the three rules, which are transfers (@sec-method-opponents), and the PRS, in this plant, with 295-m acceleration lanes ending without a taper. Both are correct; they answer different questions, and the protocol fixed the second.
+
+<!-- source: docs/local/writing/paper1_review.json (finding statistics-11, totals recomputed by the review); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md -->
+
+**A single author with automated help.** Protocols were drafted, code written and reviews run with automated assistants; the decisions that bind a study (protocol, seeds, claim wording) are the author's and are logged as such. It is declared in the front matter of the thesis. Independence in @sec-method-review means separately written code and a separate session. It does not mean a separate mind with separate assumptions about traffic.
+
+::: {.callout-warning}
+## What this does not show
+
+- **Nothing about the road.** The method controls errors of selection, sampling and computation. It does not make the plant right. Every result remains conditional on the model (Chapters [-@sec-evidence] and [-@sec-plant]).
+- **Not a registered study.** "Before data" rests on a dated log, on commit times and, for the final benchmark, on a protocol file that is not under version control. Nothing was registered with a third party.
+- **Not an independent replication.** The recomputation shares the rows, the simulator and the plant with the reading it checks. It can find an error in a reader; it cannot find one inside the simulations.
+- **Not a comparison with the best possible rule.** The rules are transfers and picks, the zone rules' searches were stopped while still improving, and the timing grid favours them by an amount that was not measured. The PRS is a selector among those rules.
+- **Not a statement about a training recipe in general.** Five learners per training enter the interval. Trainings and scenarios were picked after earlier results, and no correction spans the studies.
+- **Not a crash measure.** Close-following is a surrogate measure, and it is a term of the policies' reward.
+- **Not a complete list of errors.** @tbl-method-cases holds the errors that were found. The author's own note at the final baseline says that not everything was checked for bugs or inconsistent behaviour.
+- **Nothing about adaptation.** The policies are frozen after training; the method does not test whether they adapt better than rules.
+:::
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (Known limits); docs/local/research/results/cf/verification.md (Disclosures, item 2); docs/local/writing/brief.md -->
+
+## Chapter summary {#sec-method-summary}
+
+The thesis compares learned policies with tuned rule controllers on paired scenarios; in the final benchmark the rules are transfers, tuned in earlier studies for other conditions. The estimated quantity is the median paired difference in per cent of the opponent's median (@eq-method-effect), with a percentile bootstrap interval over scenarios and learners (@eq-method-interval). "Not worse" is a bound on the interval's lower end, "better" needs a minimum size and an interval clear of zero (@eq-method-main), and a line stops early when no tuned controller gains 10 % of delay over no control (@eq-method-kill); the thesis's bar against no control adds that close-following is not shown to be harmed (@eq-method-bar). A screen, worked through in @sec-method-screen, comes before a confirmatory study and supports no claim. Protocols are approved and readers committed before the evaluation rows exist; seeds are separated by role, fresh per round and read once; opponents are tuned on separate seeds and chosen by a rule; readings are recomputed by separately written code; counts are traced before use and checked at the simulator's step.
+
+The chapter also lists where this was not achieved: decisions taken after data, a stop rule passed over, opponents that are transfers and picks, and corrections that no check was waiting for. Eleven cases from the decisions log show each element changing a conclusion, in both directions. @sec-evidence argues why a claim tested this way deserves trust without field data, and Chapters [-@sec-drl-vs-rules] to [-@sec-earlier-lines] apply the method.

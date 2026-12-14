@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper 1 in five minutes</title>
+<style>
+  :root {
+    --surface: #fcfcfb; --panel: #f3f2ef; --line: #dddcd6;
+    --text: #0b0b0b; --text-2: #52514e;
+    --learned: #2a78d6; --conventional: #eb6834; --none: #8b8a84;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1a1a19; --panel: #262624; --line: #3b3b38;
+      --text: #f0efec; --text-2: #c3c2b7;
+      --learned: #3987e5; --conventional: #d95926; --none: #8f8e88;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px 64px; }
+  section { padding: 44px 0 36px; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  .step { color: var(--text-2); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 8px 0 12px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 6px 0 14px; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .lead { font-size: 21px; }
+  .note { color: var(--text-2); font-size: 15px; }
+  .draft { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 15px; color: var(--text-2); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+  .card { background: var(--panel); border-radius: 10px; padding: 14px 16px; }
+  .card b { display: block; margin-bottom: 4px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .big { font-size: 40px; font-weight: 700; line-height: 1.1; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin: 16px 0 8px; }
+  .chart h3 { font-size: 16px; margin: 0 0 2px; }
+  .chart .sub { font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font: 12px system-ui, sans-serif; fill: var(--text-2); }
+  svg .val { fill: var(--text); font-weight: 600; }
+  svg .axis { stroke: var(--line); stroke-width: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--text-2); margin-top: 6px; }
+  #tip { position: fixed; pointer-events: none; background: var(--text); color: var(--surface); font-size: 13px; padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; max-width: 240px; }
+  table { border-collapse: collapse; font-size: 14px; margin-top: 10px; width: 100%; }
+  th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  details summary { cursor: pointer; color: var(--text-2); font-size: 15px; margin-top: 8px; }
+  .road { background: var(--panel); border-radius: 10px; padding: 10px; margin: 14px 0; }
+  .road .lane { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 10 8; opacity: .6; }
+  .road .edge { stroke: var(--text-2); stroke-width: 2; fill: none; }
+  .road .car { fill: var(--none); }
+  .road .auto { fill: var(--learned); }
+</style>
+</head>
+<body>
+<!-- source: every number on this page is in ../qmd/index.qmd (abstract, tables of the nominal plant, subsets and stress conditions), which names the stored file after each paragraph and table -->
+<main>
+<section>
+  <div class="step">Paper 1 · the five-minute version</div>
+  <h1>Does a learned gap controller for automated cars improve on rule controllers at equal delay?</h1>
+  <p class="lead">On a simulated motorway merge, learned controllers were compared with rules carried over from earlier studies. The measures and their margins were fixed before the runs.</p>
+  <p class="draft">Draft, brought in line with the revised paper on 2026-12-13. The wording of the results is not approved yet. Numbers come from the stored runs of the final benchmark.</p>
+</section>
+<section>
+  <div class="step">1 · The setting</div>
+  <h2>A simulated motorway with two on-ramps</h2>
+  <div class="road" role="img" aria-label="Sketch of a three-lane motorway with two on-ramps and a mix of human-driven and automated cars">
+    <svg viewBox="0 0 800 150">
+      <path class="edge" d="M10 20 H790"/>
+      <path class="edge" d="M10 92 H210 M330 92 H520 M640 92 H790"/>
+      <path class="lane" d="M10 44 H790 M10 68 H790"/>
+      <path class="edge" d="M120 140 L210 116 H330 L330 92 M430 140 L520 116 H640 L640 92"/>
+      <path class="lane" d="M210 92 H330 M520 92 H640"/>
+      <g>
+        <rect class="car" x="40" y="27" width="22" height="10" rx="2"/><rect class="auto" x="110" y="27" width="22" height="10" rx="2"/>
+        <rect class="car" x="200" y="51" width="22" height="10" rx="2"/><rect class="auto" x="260" y="75" width="22" height="10" rx="2"/>
+        <rect class="car" x="330" y="27" width="22" height="10" rx="2"/><rect class="car" x="400" y="51" width="22" height="10" rx="2"/>
+        <rect class="auto" x="470" y="75" width="22" height="10" rx="2"/><rect class="car" x="560" y="51" width="22" height="10" rx="2"/>
+        <rect class="auto" x="620" y="27" width="22" height="10" rx="2"/><rect class="car" x="700" y="75" width="22" height="10" rx="2"/>
+        <rect class="car" x="232" y="99" width="22" height="10" rx="2"/><rect class="auto" x="290" y="99" width="22" height="10" rx="2"/>
+        <rect class="car" x="552" y="99" width="22" height="10" rx="2"/>
+      </g>
+      <text x="212" y="134">merge lane 1</text><text x="522" y="134">merge lane 2</text><text x="720" y="14">traffic →</text>
+    </svg>
+    <div class="legend"><span><span class="dot" style="background:var(--learned)"></span>automated car</span><span><span class="dot" style="background:var(--none)"></span>human-driven car</span></div>
+  </div>
+  <ul>
+    <li>The road is synthetic: it stands for no particular motorway.</li>
+    <li>Between a quarter and a half of all vehicles are automated cars.</li>
+    <li>A controller tells each automated car how much gap to keep to the car ahead: between 0.8 and 1.6 seconds.</li>
+    <li>Short gaps move more cars. Long gaps leave room for merging. The skill is choosing where and when.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="step">2 · The contest</div>
+  <h2>Four ways to set the gaps</h2>
+  <div class="cards">
+    <div class="card"><b><span class="dot" style="background:var(--none)"></span>No control</b>Every automated car keeps its default gap.</div>
+    <div class="card"><b><span class="dot" style="background:var(--conventional)"></span>Rules from earlier studies</b>Three simple rules, tuned earlier for another traffic situation and not re-tuned here.</div>
+    <div class="card"><b><span class="dot" style="background:var(--conventional)"></span>A predictive rule selector</b>A fitted model predicts the cost of the next five minutes under each rule and under a fixed short gap. Every 30 seconds the controller switches to the cheapest.</div>
+    <div class="card"><b><span class="dot" style="background:var(--learned)"></span>Learned policies</b>Two trainings of a neural network, five learners each, trained by trial and error in the simulator.</div>
+  </div>
+</section>
+
+<section>
+  <div class="step">3 · The rules of the contest</div>
+  <h2>Judged so that it could fail</h2>
+  <ul>
+    <li>The measures and their margins were fixed in the analysis code <b>before</b> the runs, and after an earlier study of the same controllers.</li>
+    <li>500 traffic situations not used before.</li>
+    <li>12 stress tests: surges, rain, bold drivers, a lost radio link and more. This part is descriptive.</li>
+    <li>Every effect fixed in advance was recomputed from the stored runs with separately written code.</li>
+    <li>One line of the protocol was set aside <b>after</b> the data: the simulator's flags for a vehicle inside its minimum gap. By that line the learned policies would not have won against three of the four controllers (1 and 3 flagged events in 2,500 runs each, against none in 500). A trace of every flagged event found no contact between vehicles.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="step">4 · What came out</div>
+  <h2>Equal delay, less close-following than the rules</h2>
+  <p>In every chart a shorter bar is better. Bars are medians per run. The difference between two bars is not the paired effect quoted below the charts.</p>
+  <div class="charts" id="charts"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--none)"></span>no control</span>
+    <span><span class="dot" style="background:var(--conventional)"></span>rules and predictive rule selector</span>
+    <span><span class="dot" style="background:var(--learned)"></span>learned policies</span>
+  </div>
+  <details><summary>See the numbers</summary><table id="numbers"></table></details>
+  <ul style="margin-top:14px">
+    <li>Every controller cut delay by 16.5–18.3 % compared with no control.</li>
+    <li>In this plant, with 295-m acceleration lanes ending without a taper, the learned policies had 10–13 % less close-following than each rule and the predictive rule selector (median difference over paired situations), with delay not worse by more than 1 %.</li>
+    <li>Against no control, no controller had clearly less close-following. Over paired situations the rules and the predictive rule selector had 3.9–5.5 % more, and the learned policies about the same (+2.2 % and +2.3 %, with intervals that include zero). The bars overstate this difference, because the counts per run are widely spread.</li>
+    <li>Every controller, learned ones included, braked beyond the service limit more often than no control. This depends on the threshold: counted at the limit or harder, the medians stand in the opposite order.</li>
+    <li>The measure counts braking harder than 4.51 m/s²; the cars' service limit is 4.5 m/s². The same 4.51 m/s² is the hardest braking the simulator uses to slow a car for a lower speed limit ahead, and rounding decides whether a step at that value counts. This happens only in the situations with a speed-limit drop. Counted after the data, such steps make up 9.3 % of the automated cars' steps beyond 4.51 m/s² under no control, 4.7 to 5.4 % under the four controllers and 5.9 and 6.0 % under the two learned trainings.</li>
+    <!-- source: toolchain sumo-src/src/microsim/MSVehicle.cpp:3077-3078 and src/config.h.cmake:236; docs/local/audits/v5b2_2026-11-26/resolution/audit1_metrics.md B1.2 (audit of 2026-11-26); the chart plots the medians of b451, a < -4.51 m/s² (baseline_v6/reading/reading.md, "Medians per run") -->
+  </ul>
+  <p class="note">Close-following means less than three seconds from reaching the car ahead if nothing changes. It is a surrogate measure of risk, not a count of crashes.</p>
+</section>
+
+<section>
+  <div class="step">5 · The limits</div>
+  <h2>Where the result did not hold</h2>
+  <p>In this plant, with 295-m acceleration lanes ending without a taper, the result held against all four controllers in 5 of 9 subsets of the situations and in 8 and 11 of the 12 stress tests (the two trainings; three subset comparisons of one training and three stress counts change with the resampling seed). Among the cases where it did not hold:</p>
+  <ul>
+    <li>With only 10–20 % of cars automated, the learned policies did not have clearly less close-following than three of the four controllers.</li>
+    <li>At the heaviest traffic (5,500–6,000 vehicles per hour on average), delay within the 1 % margin could not be shown against three of the four.</li>
+    <li>At the lightest traffic (4,500–5,000 vehicles per hour), one of the two trainings did not have clearly less close-following than any of the four.</li>
+  </ul>
+  <p>Under rain, a hard slowdown and overload, the learned policies also rode less smoothly than the look-ahead rule.</p>
+  <p>The rules were not re-tuned for these situations, and the result was observed only with this plant's merge lanes. What it rests on is the subject of a companion study.</p>
+</section>
+
+<section>
+  <div class="step">6 · Why a simulation</div>
+  <h2>Such traffic exists on no road yet</h2>
+  <ul>
+    <li>Nobody has data from roads with this many command-following automated cars.</li>
+    <li>A learning controller must also try bad actions to learn, which would be costly on live traffic.</li>
+    <li>So every result here means: <b>if traffic behaves as in this model, then…</b></li>
+  </ul>
+</section>
+
+<section>
+  <div class="step">7 · The contribution</div>
+  <h2>What this paper adds</h2>
+  <p class="lead">A benchmark result that can be checked: in this plant, with 295-m acceleration lanes ending without a taper, on 500 traffic situations not used before, learned gap policies had less close-following than three rules carried over from earlier studies and a predictive rule selector built on them, at equal delay. The limits are stated beside the result.</p>
+  <p><b>What it does not claim:</b> lower risk, less close-following than under no control, or that these numbers hold outside this simulated plant.</p>
+</section>
+
+</main>
+<div id="tip"></div>
+<script>
+const ARMS = [
+  ["No control", "none"], ["Look-ahead rule", "conventional"], ["Zone rule 1", "conventional"], ["Zone rule 2", "conventional"],
+  ["Rule selector", "conventional"], ["Learned F", "learned"], ["Learned R", "learned"]];
+const CHARTS = [
+  {title: "Delay", sub: "thousand vehicle-seconds per run", v: [148.6, 119.0, 120.6, 118.3, 119.3, 118.4, 118.3], fmt: x => x.toFixed(1)},
+  {title: "Close-following", sub: "follower-seconds per run", v: [648, 386, 411, 423, 360, 327, 319], fmt: x => x.toFixed(0)},
+  {title: "Braking beyond the service limit", sub: "vehicle-seconds per run, harder than 4.51 m/s²", v: [19, 26, 34, 32, 29, 24, 24], fmt: x => x.toFixed(0)}];
+const NS = "http://www.w3.org/2000/svg", tip = document.getElementById("tip");
+const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; return e; };
+const W = 300, LEFT = 104, ROW = 26, BAR = 14, RIGHT = 44;
+for (const c of CHARTS) {
+  const box = document.createElement("div"); box.className = "chart";
+  box.innerHTML = `<h3>${c.title}</h3><div class="sub">${c.sub}</div>`;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${ARMS.length * ROW + 6}`, role: "img", "aria-label": `${c.title} per controller, ${c.sub}`});
+  const max = Math.max(...c.v), span = W - LEFT - RIGHT;
+  svg.append(el("line", {class: "axis", x1: LEFT, y1: 0, x2: LEFT, y2: ARMS.length * ROW}));
+  ARMS.forEach(([name, kind], i) => {
+    const y = i * ROW + (ROW - BAR) / 2, w = Math.max(4, span * c.v[i] / max);
+    svg.append(el("text", {x: LEFT - 8, y: y + 11, "text-anchor": "end"}, name));
+    svg.append(el("path", {d: `M${LEFT} ${y} h${w - 4} a4 4 0 0 1 4 4 v${BAR - 8} a4 4 0 0 1 -4 4 h${-(w - 4)} z`, fill: `var(--${kind})`}));
+    if (kind !== "conventional") svg.append(el("text", {class: "val", x: LEFT + w + 6, y: y + 11}, c.fmt(c.v[i])));
+    const hit = el("rect", {x: 0, y: i * ROW, width: W, height: ROW, fill: "transparent"});
+    hit.addEventListener("mousemove", e => { tip.textContent = `${name}: ${c.fmt(c.v[i])} (${c.sub})`; tip.style.left = Math.min(e.clientX + 12, innerWidth - 250) + "px"; tip.style.top = e.clientY + 14 + "px"; tip.style.opacity = 1; });
+    hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+    svg.append(hit);
+  });
+  box.append(svg); document.getElementById("charts").append(box);
+}
+document.getElementById("numbers").innerHTML = "<tr><th>Controller</th>" + CHARTS.map(c => `<th>${c.title}</th>`).join("") + "</tr>" +
+  ARMS.map(([n], i) => `<tr><td>${n}</td>` + CHARTS.map(c => `<td>${c.fmt(c.v[i])}</td>`).join("") + "</tr>").join("");
+</script>
+</body>
+</html>

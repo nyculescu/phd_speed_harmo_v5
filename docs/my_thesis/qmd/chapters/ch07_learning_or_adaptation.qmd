@@ -1,0 +1,503 @@
+# Learning or adaptation? {#sec-learning-or-adaptation}
+
+::: {.callout-note appearance="simple"}
+## In brief {.unnumbered}
+
+- The learned controllers of the previous chapter react to the traffic around each car. A controller without a learned policy can react to conditions too, by switching between rules or looking them up. This chapter asks whether such a controller does as well.
+- A controller that predicts which of four rules will cost least over the next five minutes, and switches to it every 30 s, was not shown to differ in delay or close-following from the rules it chooses among. In this plant, with 295-m acceleration lanes ending without a taper, the learned controllers kept a margin of less close-following over it of the same size as over the rules.
+- A scheduler that switches rules when traffic slows ended up, after tuning, never switching, and searching a rule again for a known disturbance gained nothing on delay.^[D](#sec-ch7-disclosures)^ Looking up the best stored rule for each driver condition gained nothing that the test could detect.
+- None of the changes tried on the learned recipe (a reward term, added inputs, a hybrid on a rule, training over a range of automated-car shares) brought a measurable gain.
+- "Adaptive" in this thesis means feedback on local traffic. Adaptive control in the formal sense is not claimed, and the learned controllers were not shown to adapt better than rules.
+:::
+
+<!-- source: /home/catalin/work/phd/wt/t1116/v5b2/freeway/supervisory.py:83 (horizon 300 s, re-pick 30 s), :124 (four candidates); /home/catalin/work/phd/v5b1_runs/baseline_v6/reading/reading.md (MPC-F2 against the three rules: delay and close-following intervals include zero; V0 and M5 against MPC-F2: close-following +12.5 and +13.1); /home/catalin/work/phd/v5b1_runs/baseline_v5/runs/planb_s34_remote/asch/asch.json (pick "never"); docs/local/research/baseline_v5/readings/read6_v1_deciding.json (3E-D_TRUCK against p333: delay +0.0 [-0.4, +0.2]); /home/catalin/work/phd/v5b1_runs/t1113_remote/read.txt (no measure reaches its bar); /home/catalin/work/phd/v5b1_runs/t1108/reading/reading.md, /home/catalin/work/phd/v5b1_runs/t1110/reading/reading.md and /home/catalin/work/phd/v5b1_runs/t1107/reading/reading.md (variants against their controls) -->
+
+<!-- Draft of 2026-11-20, fact-checked the same day. Internal names (study codes, arm names, V-numbers) appear only in comments like this one. Cross-references to other chapters use the chapter labels as they stood on 2026-11-20: sec-literature, sec-method, sec-plant, sec-drl-vs-rules, sec-disturbed, sec-earlier-lines. -->
+
+## Introduction {#sec-ch7-intro}
+
+@sec-drl-vs-rules reports that, in this plant, with 295-m acceleration lanes ending without a taper, the learned policies had less close-following than three transferred rules and a predictive rule selector (PRS), at about equal delay. Close-following is the time vehicles spend with a time-to-collision below 3 s; it is a surrogate measure. The result invites an objection. The learned policies react to the traffic around each car, and a controller without reinforcement learning can react to conditions too. If such a controller did as well, that chapter would hold a result about reacting to conditions, not about learning.
+
+This chapter takes up the fourth research question: does a controller that adapts by selecting or looking up rules, without a learned policy, match the learned policies on the same plant? It reports five lines of evidence:
+
+1. the PRS, which switches among rules by a fitted cost model, built for an earlier disturbance study and re-fitted for the final benchmark;
+2. an adaptive scheduler, and the other non-learning arms of the earlier disturbance study that knew the disturbance;
+3. a per-condition lookup of rule parameters;
+4. variants of the learned recipe: a reward change, a hybrid on a rule, added observations, other actuators, a vote of five learners;
+5. training over a range of shares of automated cars against training at one share.
+
+Most of these results are nulls. They are reported as results, with the size of effect a study could have seen where that was measured. The chapter ends with what the evidence supports about the word "adaptive" in the thesis title.
+
+In the present drafts of the two papers, the PRS appears in paper 1 as an opponent in the final benchmark; the rest of this chapter is in neither paper. [TODO: confirm when paper 2 is written.]
+
+<!-- source: docs/my_thesis/qmd/outline.qmd (RQ4, C4, chapter table, papers); docs/local/writing/brief.md (wording rules, the two papers; V704 item 6, RQ4 wording) -->
+
+## Related work {#sec-ch7-related}
+
+@sec-literature reviews freeway control. Only the works that bear on this chapter's question are recalled here; none was read in full.
+
+Model predictive control has been proposed for coordinating variable speed limits, to suppress shock waves by minimising total travel time [@Hegyi2005Shock] [VERIFY], and the integrated control of motorway networks has been formulated as a discrete-time optimal control problem solved numerically [@Kotsialos2002] [VERIFY]. Recent studies place learning beside or inside a model predictive controller. In one, a model predictive controller at a low frequency gives a baseline input that a deep reinforcement learning component modifies at a high frequency, and the combination is reported to outperform each part alone in simulation [@Sun2024] [VERIFY]; a later preprint uses a similar hierarchy [@Onur2026] [VERIFY]. In another, the model predictive controller's optimisation problem is the function approximator of the learning agent, for ramp metering [@Airaldi2025] [VERIFY]. In a third, agents tune the parameters of a state-feedback traffic controller at a low frequency, with better results reported in simulation than no control and than fixed parameters [@Onur2025] [VERIFY].
+
+For time gaps, a real-time strategy that changes the time gap and acceleration of vehicles with adaptive cruise control per motorway section has been reported to lower average delay in microscopic simulation, also at low shares of equipped vehicles [@Manolis2020] [VERIFY].
+
+In control engineering, adaptive control usually means a controller whose parameters are adjusted during operation, and gain scheduling means switching among settings prepared in advance according to a measured operating condition. [TODO: cite a standard text for both terms and for the definition of model predictive control used in @sec-ch7-notmpc; none is in the bibliography.] By these terms the scheduler of this chapter is a gain scheduler, and nothing in the thesis is adaptive control.
+
+<!-- source: docs/local/writing/literature_notes.md (rows Hegyi2005Shock, Kotsialos2002, Sun2024, Onur2026, Airaldi2025, Onur2025, Manolis2020: all read as abstracts only) -->
+
+## Controllers and variants {#sec-ch7-system}
+
+### Interface and terms {#sec-ch7-interface}
+
+@sec-plant and @sec-drl-vs-rules define the plant and the control problem. Each automated car $i$ keeps a commanded time gap with four levels, 1.6, 1.2, 1.0 and 0.8 s. A controller is called every 5 s. A rule requests a level for every automated car at each call; a learned policy requests one for a car every 10 s. A car's level moves one step towards the requested level, at most once per 10 s, and it takes effect only while the car follows another automated car within 150 m (@alg-ch6-command). The finer time grid is an advantage given to the rules; its size was not measured.
+
+A **rule** is a fixed function $r$ from a car's observation $o_i(t)$, which may include roadside data, to a requested level $\ell_i^{\text{req}}$. @sec-drl-vs-rules defines the look-ahead rule (LA, @alg-ch6-la) and the zone rules (ZR1, ZR2, @alg-ch6-zr). The fixed short gap (FG) requests 0.8 s everywhere (@alg-ch6-fg). No control (NC) leaves every automated car at 1.6 s.
+
+The rules are transfers. They were tuned at 50 % automated cars, 5,300 veh/h and fixed slowdowns, not for the shares, demand ramps and random slowdowns of the later studies, and the zone rules' searches stopped at 40 generations while still improving. "Rule" here means such a transferred rule unless a re-tuning is named.
+
+Effects are paired. For a measure $y$ where lower is better and arms $P$ and $O$ on the same scenarios $s$,
+
+$$
+e(P, O) = 100 \cdot \frac{\operatorname{median}_s \left( y_{O,s} - y_{P,s} \right)}{\operatorname{median}_s \, y_{O,s}},
+$$ {#eq-ch7-effect}
+
+so a positive effect means $P$ is lower. Intervals are percentile bootstrap intervals over scenarios (@sec-method). For a learned policy, $y_{P,s}$ is the mean of its five learners in the earlier disturbance study and in the share-range training study; the later studies take the median over all pairs of scenario and learner, and in the final benchmark the interval also resamples the learners.
+
+<!-- source: docs/local/writing/brief.md (control timing, the rules are transfers, names for readers); v5b2/freeway/environments.py:38-39 (150 m, the four levels), :738-763 and :1039-1042 (one change per hold, cars due); /home/catalin/work/phd/v5b1_runs/baseline_v6/mpc/arm.json (rule parameters, hold 10.0); v5b2/freeway/environments.py:1088-1130 (look-ahead rule), :1211-1233 (zone rule), line numbers at tag baseline-v6 (corrected from numbers that did not match that code); docs/local/research/protocols/planb.md §8.1 (arm value = per-seed learner mean), t1107.md §8 (mean over 5 learners), t1108.md §8 (all scenario-learner pairs) and t1116_bench.md §4.1 (scenarios and learners resampled together) -->
+
+### The predictive rule selector {#sec-ch7-pc}
+
+The predictive rule selector (PRS) is a supervisor. It does not compute gap commands; it chooses which of $K = 4$ candidate rules $r_1, \dots, r_K$ commands the automated cars.
+
+**State.** The controller reads a roadside state $x(t) \in \mathbb{R}^{10}$: the mean speed and the number of vehicles in each of three zones (before the upstream merge; from the upstream merge to the downstream merge; from the downstream merge to the end of the road), the number of vehicles on each acceleration lane, and the queue on each ramp, counted as vehicles slower than 1 m/s. It reads neither the speed limit, nor the demand, nor the time, nor the share of automated cars, nor the vehicles still waiting to enter the network.
+
+**Cost.** Over an interval of length $H$,
+
+$$
+J(t, t+H) = D(t, t+H) + w \, C(t, t+H), \qquad w = 10, \quad H = 300 \ \text{s},
+$$ {#eq-ch7-cost}
+
+where $C$ is close-following in vehicle-seconds and $D$ is delay in vehicle-seconds: the vehicles in the network or waiting to enter it, summed over the seconds of the interval, minus the distance travelled divided by 100 km/h. The weight $w$ was chosen, not derived. Braking is not in the cost.
+
+**Fitted cost model and switching.** A feed-forward network $f_\theta$ with two hidden layers of 64 units predicts the cost of holding candidate $k$ for $H$ from state $x$. Every $\Delta = 30$ s the controller picks the cheapest candidate, which commands every automated car until the next pick:
+
+$$
+k^{*}(t_n) = \arg\min_{k} f_\theta \big( x(t_n), k \big), \qquad \ell_i^{\text{req}}(t) = r_{k^{*}(t_n)} \big( o_i(t) \big) \ \ \text{for } t_n \le t < t_n + \Delta .
+$$ {#eq-ch7-pc}
+
+@alg-ch7-prs gives the controller in the form used for the rules and the learned policy in @sec-drl-vs-rules. Two of its lines matter for what follows: all four candidates are called at every call, so a candidate's requests are always current when it is chosen, and the chosen candidate's requests go through the same command path as any rule's.
+
+::: {#alg-ch7-prs}
+```text
+Inputs: the roadside state x(t) with 10 values, read at a pick: the mean speed
+    in each of three zones (the mean of its occupied 200-m sections' speeds;
+    100 km/h for a zone without vehicles), the number of vehicles in each zone,
+    the number on each of the two acceleration lanes, and the queue on each
+    ramp (vehicles slower than 1 m/s); every automated car's observation, passed
+    to the candidates
+State: the candidates LA, ZR1, ZR2 and FG; the fitted network f (inputs: x(t) and
+    a one-of-four code of the candidate, standardised by the mean and standard
+    deviation of its fitting data; two layers of 64 tanh units; one output), its
+    file fixed by SHA-256; the current candidate k*; the time t_pick of the last
+    pick
+Clock: every controller call, every 5 s; a new pick at the first call and then
+    whenever 30 s have passed since the last pick
+Steps:
+ 1. at a call at time t:
+ 2.     if there has been no pick yet or t - t_pick >= 30 s:
+ 3.         read x(t)
+ 4.         for each candidate k: c_k <- f(x(t), k), the predicted cost of holding
+                k for the next 300 s (delay + 10 x close-following, in the
+                fit's standardised units)
+ 5.         k* <- the candidate with the lowest c_k; t_pick <- t
+ 6.     call all four candidates on the cars' observations
+ 7.     return the requests of candidate k* for every automated car
+Output: a requested level for every automated car at every call, those of the
+    chosen candidate; the command path applies them
+```
+The predictive rule selector (PRS) in control, with the candidates of the final benchmark's build; the earlier build had other candidates (@tbl-ch7-builds). Its network is fitted once, before use, on separate scenarios.
+:::
+
+<!-- source: /home/catalin/work/phd/wt/t1116/v5b2/freeway/supervisory.py:12-14 (zones, ramp roads, 1 m/s), :39-45 (zone speed: mean of the occupied sections' speeds), :81-84 (100 km/h, weight 10, 300 s, 30 s, 10 inputs), :93-99 (features; an empty zone reads 100 km/h), :102-112 (one-hot code; network 64-64 tanh), :121-149 (control mode: SHA-256 checked against the arm, mean and SD of the fit), :151-159 (pick: argmin of the predicted cost), :175-182 (every candidate called at every call; the chosen one's requests returned); /home/catalin/work/phd/wt/t1116/analysis/t1116/mpcf8.py:29-40 (inputs standardised by the fit's mean and SD, target standardised, so the order of the predictions is the order of the predicted costs); /home/catalin/work/phd/v5b1_runs/baseline_v6/mpc/arm.json (candidates lr400_16_1, 3ex1, 3ex2, p333; hold 10.0); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md (model SHA-256) -->
+
+The controller was built twice (@tbl-ch7-builds).
+
+| Item | Earlier disturbance study | Final benchmark |
+|---|---|---|
+| Candidates | FG; a look-ahead rule with a 1,000-m range; a zone rule tuned under the training slowdowns; a zone rule searched for close-following in the slow-truck condition | LA, ZR1, ZR2, FG |
+| Scenarios for fitting | steady traffic and slow trucks, 50 % automated cars, 5,300 veh/h | share drawn in 25-50 %, demand ramp in 4,500-6,000 veh/h, random slowdowns |
+| Fitting and gate scenarios | 40 and 30 per condition | 40 and 30 |
+| Data runs, samples | 320, 1,280 | 160, 640 |
+
+: The two builds of the PRS; the method is the same in both. {#tbl-ch7-builds}
+
+<!-- source: v5b2/freeway/supervisory.py:12-14 (zones, ramp roads, 1 m/s), :81-84 (reference speed, weight 10, 300 s, 30 s, N_FEAT 10), :87-90 (cost counter), :93-99 (state), :108-112 (network), :115-182 (controller); v5b2/freeway/environments.py:440-441, :456 at commit 07cb891 of this repository's branch v5b2, the state before the audit fixes that decision V719 commits (vehicles in the network plus pending; distance per second); docs/local/research/protocols/planb.md §3.5; docs/local/research/protocols/t1116_mpc.md; /home/catalin/work/phd/v5b1_runs/baseline_v5/runs/planb_s34_remote/mpcf/mpcf.json (conditions, actions, n_samples 1280); /home/catalin/work/phd/v5b1_runs/baseline_v6/mpc/mpcf.json (actions, n_samples 640); docs/local/decisions.md V490 (320 data runs), V674 -->
+
+**Fitting.** In the data runs each candidate is held for 300 s, chosen at random, after a random initial offset. Each completed hold gives one sample: the state at its start, the candidate, and the cost over the hold. The fitting scenarios are split once: 8 held out for a test, 4 to stop the training early, 28 to train. None of the fitting or gate scenarios is used in an evaluation, and the controller never receives the plant's true model.
+
+**Gate.** A gate was fixed before the data in both builds. The best single candidate is chosen on the fitting scenarios by its median cost over a run; in the earlier build, by the sum of its two per-condition medians. On the gate scenarios the controller passes if its median cost, formed the same way, is not above that candidate's. A controller that fails is reported as a failed build.
+
+<!-- source: v5b2/freeway/supervisory.py:115-173 (data mode); /home/catalin/work/phd/wt/t1116/analysis/planb/mpcf.py:24-26, :68-71 (split 8/4/28), :74-112 (fit); /home/catalin/work/phd/wt/t1116/analysis/t1116/mpcf8.py:14-16; docs/local/research/protocols/t1116_mpc.md (fit seeds 7,525,000-039, gate 040-069; "word for word (a test compares them)"; "Checks and rule (fixed)"); docs/local/research/protocols/planb.md §3.5 ("Validity gate, fixed now"), §6 (fit seeds 7,480,270-309, gate 310-339) -->
+
+### Why it is not model predictive control in the classical sense {#sec-ch7-notmpc}
+
+In its classical form, model predictive control uses a model of the process to predict the effect of a sequence of future inputs, optimises that sequence under constraints at every step, applies its beginning and repeats. The controller of @sec-ch7-pc shares the receding horizon: it looks 300 s ahead and decides again after 30 s. It differs in three ways.
+
+1. **No process model.** $f_\theta$ maps a state and a candidate to one number. It predicts no speeds, densities or queues and encodes no traffic-flow law.
+2. **No optimisation over inputs.** The controller compares four constant choices, each assumed held over the whole horizon, without constraints.
+3. **The decision is a choice of rule.** The gap commands come from the chosen rule. With the benchmark's three rules among its candidates, the controller can at best match or slightly improve on them by its own cost; the protocol said so before the data.
+
+The cost model is a neural network fitted to data, once, by regression on separate scenarios. The controller has no learned policy: no reinforcement learning is involved, and every gap command comes from the rule it has selected. It is therefore a controller that adapts by selecting rules, without a learned policy, in the words of the fourth research question. "Non-learning" in this thesis means the same: without a learned policy.
+
+What this controller does not test is prediction from a traffic-flow model and the effect of the time needed to solve an optimisation. A route through a macroscopic traffic model was stopped in an earlier line of the project (@sec-earlier-lines); no such controller was built on this plant.
+
+<!-- source: docs/local/writing/brief.md ("The predictive controller is not model predictive control in the classical sense"; V704 item 6, RQ4 reworded "without a learned policy"); docs/local/research/protocols/t1116_mpc.md, "Limits"; docs/local/research/protocols/planb.md §3.5 ("constant input over the prediction horizon"; "METANET was stopped (D5.5) and is not used"); docs/my_thesis/qmd/chapters/ch02_literature.qmd, "Consequences for this thesis", item 1 -->
+
+### The scheduler {#sec-ch7-scheduler}
+
+The decision that set up the earlier disturbance study asked for "a non-learning adaptive scheduler" without saying how it differs from a feedback rule. The protocol built it as a two-regime gain scheduler that does not know which condition it is in. It reads the mean speed $v_z(t)$ of the same three zones. In the undisturbed mode it applies the rule picked for steady traffic. It switches to a rule $r_{\text{dist}}$ prepared for disturbed traffic when
+
+$$
+\min_z v_z(t) < \theta \quad \text{has held for } \tau \text{ seconds},
+$$ {#eq-ch7-sched}
+
+and returns when $\min_z v_z(t) \ge \theta + h$ has held for $\tau$ seconds; a zone without vehicles counts as fast (@alg-ch7-scheduler). The grid was $\theta \in \{40, 55, 70\}$ km/h, $\tau \in \{10, 30, 60\}$ s, $h \in \{5, 15\}$ km/h and two choices of $r_{\text{dist}}$, plus "never switch": 37 configurations, each run on 20 scenarios in steady traffic and under slow trucks. The pick was the lowest mean, over the two conditions, of the paired delay change against FG, among configurations that met the protocol's admission conditions (close-following not above FG's in either condition, and one further side condition). The five best ran again on 20 further scenarios. The protocol disclosed that an examiner may call the scheduler a relabelled rule.
+
+<!-- source: docs/local/research/protocols/planb.md §3.4, §12; v5b2/freeway/supervisory.py:48-78; /home/catalin/work/phd/v5b1_runs/baseline_v5/runs/planb_s34_remote/asch/asch.json (n_configs 37, library of two rules) -->
+
+::: {#alg-ch7-scheduler}
+```text
+Inputs: the mean speed v_z of each of the three zones, read at every call (the
+    mean of the zone's occupied 200-m sections' speeds; a zone without vehicles
+    has none); every automated car's observation, passed to the two rules
+State: the rule for steady traffic r_steady and the rule for disturbed traffic
+    r_dist; parameters theta, tau and h; the mode, steady at the start; the time
+    since when the switching condition has held, none at the start
+Clock: every controller call, every 5 s
+Steps:
+ 1. at a call at time t:
+ 2.     if the mode is steady: cond <- some zone with vehicles has v_z < theta
+ 3.     else: cond <- every zone with vehicles has v_z >= theta + h
+ 4.     if cond:
+ 5.         if no time is held: hold t as the time since when cond holds
+ 6.         if t minus that time >= tau: change the mode; forget the time
+ 7.     else: forget the time
+ 8.     call both rules on the cars' observations
+ 9.     return the requests of r_steady if the mode is steady, else those of r_dist
+Output: a requested level for every automated car at every call; the command path
+    applies them
+```
+The scheduler, a two-regime gain scheduler that does not know the condition. The grid's configuration "never switch" is r_steady alone.
+:::
+
+<!-- source: /home/catalin/work/phd/wt/t1116/v5b2/freeway/supervisory.py:39-45 (zone speeds; None for a zone without vehicles), :48-78 (Asch: condition per mode, held for tau on the 5-s calls, reset when it fails, both rules called, the chosen one returned); /home/catalin/work/phd/wt/t1116/analysis/planb/asch.py:21-29 (grid; "never" is the steady rule itself, not a scheduler); /home/catalin/work/phd/v5b1_runs/baseline_v5/runs/planb_s34_remote/asch/asch.json (pick "never") -->
+
+### Per-condition tuning and lookup {#sec-ch7-lookup-def}
+
+If the best rule parameters differ between conditions by a real amount, a controller that recognises the condition has something a fixed rule cannot do. Two studies measured this room with rules alone.
+
+**Tuning with knowledge of the condition.** In the earlier disturbance study the zone rule was searched again for the slow-truck condition, by an evolutionary search of 100 generations [@Hansen2001; @Ros2008] [VERIFY], once for close-following with a penalty on added delay and once for delay. Among a grid of 69 simpler rules, the best per rule form were also picked again in the condition. These opponents know the disturbance in advance; the learned policy does not. The protocol also fixed a ratio, called here the gain ratio:
+
+$$
+GR = \frac{e(\text{learned policy}, \, r_T)}{e(r_C, \, r_T)},
+$$ {#eq-ch7-ag}
+
+where $r_T$ is the zone rule tuned under the training slowdowns and $r_C$ the zone rule searched for the condition: the one searched for close-following when $e$ is read on close-following, the one searched for delay when $e$ is read on delay. The protocol reads the ratio only if the lower bound of the denominator's 95 % interval is at least half its point value.
+
+**Lookup gain.** The later driver-condition study compares, among 27 stored non-learning arms, the best arm per condition with the single best arm over the mix. The picks are made on one half of the scenarios and scored on the other, and the halves are then swapped:
+
+$$
+G = 100 \cdot \frac{\operatorname{median}_s \left( y_{\text{single},s} - y_{\text{cond},s} \right)}{\operatorname{median}_s \, y_{\text{single},s}},
+$$ {#eq-ch7-g}
+
+averaged over 200 random splits; $G > 0$ means the per-condition pick is better. For delay all 27 arms may be picked; for the other measures only the 21 that an earlier evaluation had not shown slower than ZR2 by more than 1 %, and a gain counts only if the same picks' delay is not more than 1 % worse. A rule that is better in one condition and no worse in the others becomes the single pick, which reads $G = 0$: that is not a gain from adaptation.
+
+<!-- source: docs/local/research/protocols/planb.md §3.2-§3.3 (per-cell searches: loss = close-following change + 10 per % of delay above +1 %; grid of 69 tunable rules, re-picks per form), §8.7 (adaptation gain: 3E-C on close-following, 3E-D on delay; read only if the denominator's 95 % lower bound is at least half its point estimate); docs/local/research/protocols/t1113.md §1, §4.1, §4.2 (21 arms), §4.3 (delay guard) -->
+
+### Variants of the learned recipe {#sec-ch7-variants}
+
+The learned recipe is described in @sec-drl-vs-rules: one policy network shared by all automated cars, trained by proximal policy optimisation, five learners per training. @tbl-ch7-variants lists the variants tried in the studies of @sec-ch7-setup. Each differs from its control by one change.
+
+| Variant | The one change | Control |
+|---|---|---|
+| Reward: emergency-braking tier | braking at the service limit or harder, by the car and half of its follower's, is charged three times a hard-braking second inside the car's braking term; the rest of the reward is unchanged | the plain recipe on the same training scenarios |
+| Hybrid on a rule | the action is an offset of −1, 0 or +1 level on ZR2's level; ZR2's level is an extra input; training starts close to the rule | the plain recipe |
+| Added observations | five more inputs per car: whether its command binds, its position at the downstream merge, the mean speed there, the mean speed over the next 400 m, the count on the downstream acceleration lane | the plain recipe at 37.5 % |
+| Other actuators | scripted additions to ZR2, no training: a longer gap for cars whose command does not bind, a longer longest level, a speed cap before the downstream merge, lane advice, a 5-s hold | ZR2 |
+| Vote of five learners | at each decision the level with the highest mean probability over a training's five learners | the five learners singly |
+
+: Variants of the learned recipe. {#tbl-ch7-variants}
+
+The other actuators were screened because the gap command reaches only an automated car behind another automated car in range, about 12-25 % of vehicle-seconds at shares of 25-50 %; the rules have the same reach.
+
+<!-- source: docs/local/research/protocols/t1108.md §0 (U-D1), §3.1-§3.2, §5.1; docs/local/research/protocols/t1110.md; docs/local/research/protocols/t1109.md ("about 12-25 % of vehicle-seconds", arms); docs/local/research/protocols/t1114.md -->
+
+## Experimental set-up {#sec-ch7-setup}
+
+@tbl-ch7-studies lists the studies. All ran on the plant of @sec-plant, on scenarios paired across arms.
+
+| Study | Automated cars, demand | Scenarios, runs | Status |
+|---|---|---|---|
+| Earlier disturbance study | 50 %, 5,300 veh/h; steady traffic and 10 slow trucks capped at 40 km/h | 240 scenarios, 29 arms in each of the two conditions, 13,920 runs | deciding rule fixed before data |
+| Share-range training study | trainings at 25, 50, 75, 100 %, over 25-50 % and over 50-100 %; demand ramps | 960 scenarios, 56 arms, 53,760 runs | report-only |
+| 300-scenario study | 25-50 %; demand ramps, random slowdowns | 300 scenarios, 67 arms, 20,100 runs | report-only screen |
+| Added observations; vote | as above | the same 300 scenarios; 1,500 and 600 new runs | report-only |
+| Actuator screen | 25-50 % | 40 tuning scenarios, 24 arms, 960 runs | rule fixed before data |
+| Driver-condition study | 25-50 %; six conditions | 40 tuning scenarios, 32 arms, 7,680 runs | rule fixed before data |
+| Re-fit of the PRS | 25-50 % | 40 fitting and 30 gate scenarios, 470 runs | gate fixed before data |
+| Final benchmark | 25-50 % | @sec-drl-vs-rules | @sec-drl-vs-rules |
+
+: Studies used in this chapter. {#tbl-ch7-studies}
+
+<!-- source: docs/local/research/baseline_v5/BASELINE.md (240 seeds, 13,920 side files); docs/local/decisions.md V494 (13,920 rows), V496 ("240 seeds in all 58 arms": 5 learners + 23 opponents + no control = 29 in TRUCK and 29 in S, analysis/planb/read6.py `expected`); docs/local/research/protocols/t1107.md §5-§6 (53,760 runs, 56 arms); docs/local/decisions.md V656 (300 scenarios, 20,100 runs, 0 dropped), V633 (67 arms), V646-V647 (1,500 runs), V657 (600 runs), V641 (960 runs), V665 (7,680 rows); docs/local/research/protocols/t1116_mpc.md (470 runs) -->
+
+**Measures.** Delay is door-to-door delay of all vehicles, with origin and ramp queues. Close-following is the surrogate measure named above. Braking beyond the service limit counts, once per second and for every vehicle, braking harder than 4.5 m/s²; for the final benchmark the automated cars' seconds at step resolution stand beside it (@sec-method-measures).
+
+**Reading rules.** The earlier disturbance study has a deciding rule with intervals at 97.5 %. The report-only studies use 95 % intervals. The share-range training study prints effects and intervals and has no rule for calling an effect clear. The 300-scenario study, and the two studies that reuse its scenarios, call an effect clear only if the interval excludes zero, both halves of the scenarios agree in sign, and the effect is at least 1 % for delay or 5 % for the counts. Between two trainings an effect must also have the sign in four of five paired learners and lie outside the range that splits of one training's own learners produce. The two screens have their own bars, given with their results. The report-only studies carry no correction for the number of comparisons, and their intervals hold the five learners fixed, so they say nothing about another training of the same recipe.
+
+**Learned policies.** The earlier disturbance study uses the learned policy of the earlier training (LP-E). The later studies use plain trainings at fixed shares and over ranges; two of them became LP-F (trained at 37.5 %) and LP-R (trained over 25-50 %) of the final benchmark, picked among eight trainings, six of which the study could not tell apart.
+
+<!-- source: docs/local/research/protocols/planb.md §8.2 (m = 2, 97.5 %); docs/local/research/protocols/t1107.md §8 (95 % intervals, nothing decided); docs/local/research/protocols/t1108.md §8 (the rule), t1110.md and t1114.md "Reading" (the same rule); t1109.md and t1113.md (their own bars); docs/local/writing/brief.md (braking sampled once per second; the learned trainings were picked) -->
+
+**Stated use of the plant.** The plant record's stated use is 50 % automated cars with steady traffic or two fixed slowdowns; an amendment admits shares of 30-70 % in steady traffic at 5,300 veh/h. Shares of 25-50 % with demand ramps and random slowdowns go beyond it; the slow-truck condition and the driver conditions go further. By the author's decision the final benchmark is reported as going beyond the stated use, and the use is not amended (@sec-app-plant-record).
+
+<!-- source: docs/local/testing/plant_vv_record_v0.md lines 9-11, 19; docs/local/writing/brief.md V704 item 7 (the benchmark is reported as going beyond the stated use; the use is not amended). The two records that disagree. Plant record v0, line 11: "Other demands and perturbed traffic at shares other than 50 % stay outside until checked". Benchmark protocol t1116_bench.md line 88: "Every stress row is outside the plant's validated intended use and is labelled so (V245)"; baseline_v6/BASELINE.md: "Stress: 12 conditions on the first 250 seeds (...). Outside the plant's validated intended use."; baseline_v6/reading/reading.md heading: "Stress conditions (first 250 seeds; every row is outside the plant's validated intended use)". These label only the stress rows. -->
+
+### Disclosures for the earlier disturbance study {#sec-ch7-disclosures}
+
+The record of the earlier disturbance study requires every statement about its slow-truck condition to carry the following disclosures. They are given once, here, and every later sentence about the condition, or about a rule picked, searched or partly fitted in it, such as LA2, the scheduler, the zone rules searched for it or the earlier version of the PRS, carries the mark ^D^, which links back to this paragraph; so does every later sentence that names, by its count, a set of a later study's opponents holding such rules, such as the 14 competitors of the earlier confirmation study, the 27 arms of the 300-scenario study or the 21 rules admitted by an earlier reading; and so does every later sentence that names the stored rules or arms among which a later study looked up or selected a controller by condition, or the single pick against which such a lookup was scored, which for close-following is the zone rule searched for close-following under the slow trucks. The slow-truck stress condition of the final benchmark takes its values from this condition, but it is a condition of that benchmark and carries no mark. The plant gates before the evaluation, as registered, read stop: the condition failed a queue-drain gate. That gate was then found to have no working no-effect reading and was replaced by a test written after the registered result was known, a logged deviation. Under the replacement the slow-truck condition continued and the second condition, a demand surge, was dropped. The condition is outside the plant's stated use and was chosen after results on related disturbances were known; the plant is synthetic and uncalibrated. The zone rule searched for close-following is labelled "not converged at 100 generations". The scheduler is the same controller as the look-ahead rule with a 1,000-m range, which was also the pick for steady traffic. After a host outage 251 evaluation runs were resumed on the same host and code. Fourteen side files were rebuilt on another platform; their rows are equal on every key, and only jam entries, which this chapter does not report, depend on them. Two pairs of opponents are near-twins, with equal delay on 190 to 220 of the 240 scenarios.
+
+<!-- source: docs/local/research/baseline_v5/BASELINE.md, "Disclosures every sentence must carry" (drain test V486; 3E-C_TRUCK not converged; ASCH = lr1000_16_2 = steady pick; outage, 251 runs; 14 rebuilt side files, only 3E-C_TRUCK's jam entries depend on them; near-twins p333/lr1000_10_1 and grid_a41000_10_2/grid_r4a2, equal per-seed delay on 190-220 of 240 seeds; plant outside its stated use, synthetic and uncalibrated); docs/local/research/results/planb_s2_result.md; docs/local/decisions.md V484-V487, V491, V494, V498-V500; one paragraph plus a pointer on each later sentence: docs/local/writing/brief.md V704 item 19; the counted sets: docs/local/research/results/cf/screen.json "competitors" (14; slow-truck picks: docs/local/audits/v5b2_2026-11-26/resolution/provenance.md D2), docs/local/research/protocols/t1113.md:47 and t1108.md (27 arms), ~/work/phd/v5b1_runs/baseline_v6/protocols/best_rules_v1.md (21 rules); the benchmark's stress condition: ~/work/phd/v5b1_runs/baseline_v6/protocols/t1116_bench.md:34 ("Plan B's TRUCK"); the lookup's single pick for close-following: /home/catalin/work/phd/v5b1_runs/t1113_remote/read.txt ("TTC<3: bar 10.0 %, ... picked on all scenarios: single 3E-C_TRUCK") -->
+
+One further point is not among the record's disclosures. The reader that gave this study's outcome is kept at its own commit; the current reader is a later version whose added fields are report-only.
+
+<!-- source: docs/local/research/baseline_v5/readings/read6_v1_inputs.sha256 line 4 (the deciding reader, d8bce610..., from commit b0c9360); analysis/planb/read6_v1.py (a byte copy of that reader beside the current one, SHA-256 d8bce610..., not yet committed); audit of 2026-11-26, finding D8 (carry_over, analysis_scripts) -->
+
+## Results {#sec-ch7-results}
+
+### The gate of the PRS {#sec-ch7-gate}
+
+Both builds passed the gate (@tbl-ch7-gate).^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentence of this paragraph on both builds of the PRS, the earlier one fitted in part under the slow trucks, which the definition covers and which carried none -->
+
+| Candidate | Fitting scenarios | Gate scenarios | Times picked, gate runs |
+|---|---|---|---|
+| *Earlier disturbance study (sum of two conditions)* | | | |
+| Fixed short gap (reference) | 287,212 | 291,837 | |
+| Look-ahead rule, 1,000-m range | 296,159 | 286,225 | |
+| Zone rule tuned under the training slowdowns | 319,324 | 301,814 | |
+| Zone rule searched for close-following in the slow-truck condition | 294,178 | 292,411 | |
+| PRS | | 291,151 | |
+| *Final benchmark* | | | |
+| LA (reference) | 124,211 | 121,853 | 203 |
+| ZR1 | 128,535 | 113,256 | 2 |
+| ZR2 | 124,919 | 115,001 | 107 |
+| FG | 124,345 | 116,499 | 142 |
+| PRS | | 120,688 | |
+
+: Median cost over a run (@eq-ch7-cost, vehicle-seconds) of each candidate held alone and of the PRS. The reference is the candidate picked on the fitting scenarios; the gate compares the controller with it on the gate scenarios. The last column counts, over the 30 gate runs of the final benchmark's build, each run's first pick and every later change of candidate; the earlier build's record holds no such count.^[D](#sec-ch7-disclosures)^ {#tbl-ch7-gate}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v5/runs/planb_s34_remote/mpcf/mpcf.json (fixed_on_fit_seeds, gate, best_fixed a0, gate_passed true; a0-a3 identified from "actions" and asch.json's library); /home/catalin/work/phd/v5b1_runs/baseline_v6/mpc/mpcf.json (fixed_on_fit_seeds, gate, gate_picks, best_fixed, gate_passed true) -->
+
+In the final benchmark the controller's median cost was 120,688 against the reference's 121,853. On the same gate scenarios three of its four candidates, held alone, cost less than the controller: ZR1, ZR2 and FG. The controller was about 1 % below the reference and about 7 % above the cheapest candidate. The order of the four candidates on the gate scenarios is the reverse of their order on the fitting scenarios, so the differences between the candidates are within the variation between sets of scenarios. On the 30 gate runs the controller's log holds 454 picks, each run's first pick and every later change of candidate, about 15 per run; 2 of them went to the candidate that turned out cheapest. In the earlier study one of the four candidates, the look-ahead rule, cost less than the controller on the gate scenarios.^[D](#sec-ch7-disclosures)^
+
+On the 8 held-out fitting scenarios the coefficient of determination was 0.80 with half the training scenarios and 0.81 with all of them in the earlier study, and 0.81 and 0.84 in the re-fit.^[D](#sec-ch7-disclosures)^
+
+The gate tests one thing: that the controller is not worse than one candidate chosen on other scenarios. It can be passed while most candidates cost less. [TODO: no stored file gives the rate at which a controller that switches at random would pass this gate; state it as a limit or compute it, which needs runs that do not exist.]
+
+<!-- source: baseline_v6/mpc/mpcf.json (as above; 454 = 203 + 2 + 107 + 142, the entries of the controller's log: v5b2/freeway/supervisory.py:157-158 appends the first pick of a run and every change, analysis/t1116/mpcf8.py:149-155 counts the entries, so at most 424 are changes; ratios 120,688 / 121,853 and 120,688 / 113,256 computed here from the stored medians); baseline_v6/mpc/fit.json (test_r2 0.811, 0.837); planb_s34_remote/mpcf/mpcf.json (test_r2 0.797, 0.813); docs/local/decisions.md V674 ("the order of the fixed actions differs between fit and gate seeds, so the differences between actions are within seed noise") -->
+
+[TODO: figure: cost of each candidate on the fitting and on the gate scenarios, with the controller's cost as a line; needs a script that reads the two stored gate records.]
+
+<!-- the two records: baseline_v5/runs/planb_s34_remote/mpcf/mpcf.json and baseline_v6/mpc/mpcf.json under /home/catalin/work/phd/v5b1_runs -->
+
+### The PRS against rules and learned policies {#sec-ch7-pc-results}
+
+**Earlier disturbance study.** @tbl-ch7-truck gives LP-E against the opponents that bear on this chapter, under slow trucks.^[D](#sec-ch7-disclosures)^ The disclosures of @sec-ch7-disclosures apply to every row.
+
+| Opponent | Delay | Close-following |
+|---|---|---|
+| PRS (earlier build) | +1.1 [+0.6, +1.8] | +27.6 [+22.3, +32.0] |
+| Scheduler (as tuned: the look-ahead rule with a 1,000-m range) | +0.3 [−0.3, +0.9] | +28.8 [+21.8, +35.5] |
+| Zone rule searched for the condition, close-following (not converged at 100 generations) | +1.1 [+0.8, +2.1] | +11.8 [+5.0, +19.7] |
+| Zone rule searched for the condition, delay | +0.1 [−0.6, +0.9] | +30.3 [+23.0, +38.5] |
+| Zone rule tuned under the training slowdowns | +4.6 [+3.8, +5.8] | +29.5 [+23.4, +35.5] |
+| Fixed short gap | −0.2 [−0.8, +0.5] | +26.9 [+19.2, +35.3] |
+| No control | +28.9 [+28.1, +30.1] | +29.1 [+26.4, +33.3] (95 %) |
+
+: Paired effect (@eq-ch7-effect) of LP-E against each opponent under slow trucks, in % of the opponent's median, with 97.5 % intervals; 240 scenarios; positive means LP-E is lower. In this plant, with 295-m acceleration lanes ending without a taper.^[D](#sec-ch7-disclosures)^ {#tbl-ch7-truck}
+
+<!-- source: docs/local/research/baseline_v5/readings/read6_v1_deciding.json, cells.TRUCK.comparisons (MPC-F, lr1000_16_2, 3E-C_TRUCK, 3E-D_TRUCK, 3e, p333) and cells.TRUCK.no_control; docs/local/research/baseline_v5/inputs/s6_picks.json (asch = lr1000_16_2; labels) -->
+
+By the deciding rule the outcome was "no clear difference": the study is a null.^[D](#sec-ch7-disclosures)^ Two parts of the rule failed.^[D](#sec-ch7-disclosures)^ The lower bound of the delay effect was at or below zero against 9 of the 23 opponents, the lowest being −0.6 % [−0.9, +0.2] against a rule that reads only the car's own position and speed and the count on the acceleration lanes; and only 3 of the 5 learners were positive on both measures against every opponent.^[D](#sec-ch7-disclosures)^ In this plant, with 295-m acceleration lanes ending without a taper, the close-following effect of LP-E had its lower bound above zero against all 23.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentence of this paragraph on the deciding rule's outcome under the slow trucks, which the definition covers and which carried none -->
+
+The arms built to adapt did not stand out among the opponents.^[D](#sec-ch7-disclosures)^ Against FG, under slow trucks and with 95 % intervals, the PRS had more delay (−1.2 % [−2.0, −0.8]) and close-following not shown to differ (+0.8 % [−4.0, +5.3]): it was no better than its simplest candidate.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentence of this paragraph on the arms built to adapt, the scheduler and the earlier build of the PRS, which the definition covers and which carried none -->
+
+<!-- source: read6_v1_deciding.json, study "NULL", cells.TRUCK.outcome "T", n_learner_signs 3, comparisons.os0_10_10 (v5b2/freeway/environments.py:1109-1119 at commit 07cb891 of this repository's branch v5b2, the state before the audit fixes that decision V719 commits, the own-state rule); cells.TRUCK.overfit_vs_p333.MPC-F (each opponent against p333 at 95 %, analysis/planb/read6.py:625-635); docs/local/decisions.md V496 (9 of 23; 3 of 5; close-following lower bound above 0 against all 23) -->
+
+**The 300-scenario study.** The earlier build ran unchanged among 27 non-learning arms on 300 scenarios at 25-50 % automated cars.^[D](#sec-ch7-disclosures)^ In a ranking made after the data it was clearly better than 6 of the other non-learning arms and clearly worse than 8.^[D](#sec-ch7-disclosures)^ Its cost model had been fitted for other conditions and candidates, so the author asked for a re-fit before the final benchmark.^[D](#sec-ch7-disclosures)^
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/t1116_bench/best.txt line 61 ("MPC-F beats cleanly 6; beaten cleanly by 8"); docs/local/decisions.md V666-V668; docs/local/research/protocols/t1116_mpc.md, "Why" -->
+
+**Final benchmark.** @tbl-ch7-bench gives the re-fitted controller against the rules it selects among and against no control. The rows come from the reading reported in @sec-drl-vs-rules; the protocol listed them as report-only.
+
+| Against | Delay | Close-following | Braking beyond the service limit |
+|---|---|---|---|
+| LA | +0.4 [−0.3, +1.1] | −1.6 [−8.3, +3.6] | −15.4 [−23.1, −11.5] |
+| ZR1 | +0.7 [−0.0, +1.3] | +1.0 [−4.6, +6.0] | +8.8 [+2.9, +13.2] |
+| ZR2 | −0.0 [−0.6, +0.7] | +1.9 [−3.1, +5.4] | +6.2 [+3.1, +12.5] |
+| NC | +18.2 [+15.9, +20.8] | −5.3 [−8.6, −1.9] | −70.7 [−80.4, −61.0] (totals) |
+
+: Paired effect of the re-fitted PRS against each rule and no control on the 500 scenarios of the final benchmark, in % of the other arm's median, with 99 % intervals; positive means the PRS is lower. "Totals" marks a cell read as the difference of sums in % of the other arm's sum, which the protocol prescribes where the other arm's median is under 20 per run. {#tbl-ch7-bench}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v6/reading/reading.md, "Benchmark: nominal plant", rows "MPC-F2 vs lr400_16_1", "vs 3ex1", "vs 3ex2", "vs nc"; docs/local/research/protocols/t1116_bench.md §4.2 ("MPC-F2 against each rule and no control ... deciding nothing") -->
+
+On delay and on close-following every interval against the three rules includes zero: the PRS was not shown to differ from any of them. On braking beyond the service limit, in once-per-second samples, it was worse than LA and better than the two zone rules; its median per run, 29, lies between LA's 26 and the zone rules' 34 and 32. Counted at every step for automated cars, its median, 41.4 s, also lies between LA's 39.4 s and the zone rules' 44.7 and 43.6 s; paired at that resolution, computed after the data, the PRS had 8.4 % [5.1, 12.2] more such seconds than LA and 5.7 % [3.4, 8.3] and 3.4 % [0.2, 7.0] fewer than ZR1 and ZR2. Against no control it had 18 % less delay, more close-following and more braking beyond the service limit, at step resolution more than twice no control's 17.5 s by the medians. Its median close-following per run (360) is below each rule's (386 to 423), but medians are not paired effects, and the paired effects show no difference.
+
+In this plant, with 295-m acceleration lanes ending without a taper, the learned policies had 12.5 % and 13.1 % less close-following than the PRS at delay within 0.4 %, margins of the same size as against the rules (@sec-drl-vs-rules).
+
+<!-- source: baseline_v6/reading/reading.md, "Medians per run" (TTC < 3 s: MPC-F2 359.5; lr400_16_1 386; 3ex1 410.5; 3ex2 423; braking harder than the limit: MPC-F2 29; lr400_16_1 26; 3ex1 34; 3ex2 32; automated seconds over the limit, step resolution: MPC-F2 41.4, lr400_16_1 39.4, 3ex1 44.7, 3ex2 43.6, nc 17.5, also in docs/local/research/t1116_extra/brake16.md, whose paired effects cover only the learned trainings; the PRS paired at step resolution, post hoc, audit of 2026-11-26, report-only: analysis/audit1/results/metrics_t1116.json, pairs "MPC-F2 vs lr400_16_1", "vs 3ex1", "vs 3ex2", far_class.alks_b451_step: -8.38 [-12.18, -5.08], +5.71 [+3.36, +8.29], +3.44 [+0.23, +7.00], 99 %) and rows "V0 vs MPC-F2" (+0.4 [−0.1, +1.1]; +12.5 [+6.4, +19.5]) and "M5 vs MPC-F2" (+0.3 [−0.3, +0.9]; +13.1 [+5.3, +20.9]); docs/local/writing/brief.md ("Medians are not paired effects") -->
+
+### The scheduler {#sec-ch7-sched-results}
+
+The tuning picked "never switch".^[D](#sec-ch7-disclosures)^ The scheduler that entered the evaluation was therefore the rule for steady traffic alone, the look-ahead rule with a 1,000-m range; its row in @tbl-ch7-truck is that rule's row.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentence of this paragraph on the scheduler's tuning, which the definition covers and which carried none -->
+
+The tuning table shows why.^[D](#sec-ch7-disclosures)^ The 24 configurations with a threshold of 40 or 55 km/h scored exactly as "never switch" did, in both conditions and on both measures.^[D](#sec-ch7-disclosures)^ [TODO: confirm from the run logs that these 24 configurations never switched; the stored summary shows only identical scores.] The 12 configurations with a threshold of 70 km/h all scored worse on the tuning criterion: under slow trucks they had 0.9 to 3.5 % more delay than FG, against 0.6 % for "never switch", and ten of them had a larger reduction of close-following against FG.^[D](#sec-ch7-disclosures)^ Switching to a zone rule when a zone slowed down thus traded delay for close-following, and the criterion, which ranked by delay, rejected the trade.^[D](#sec-ch7-disclosures)^ These are point values on 20 tuning scenarios, without intervals.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentences of this paragraph on the scheduler's tuning table, which the definition covers and which carried none -->
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/baseline_v5/runs/planb_s34_remote/asch/asch.json (stage1: 37 rows; "never" score 0.309, parts TRUCK delay_pct 0.62, cf_diff −101.5; the 24 rows t40_* and t55_* identical to "never"; the 12 rows t70_* scores 0.381-1.740, TRUCK delay_pct 0.92-3.46, cf_diff below −101.5 in 10 of 12; stage2: five rows identical; pick "never"); docs/local/research/baseline_v5/BASELINE.md ("ASCH picked the same controller as lr1000_16_2") -->
+
+### Per-condition tuning and lookup {#sec-ch7-lookup}
+
+**Tuning with knowledge of the condition.** Under slow trucks, against FG and with 95 % intervals, the zone rule searched for delay had neither less delay (+0.0 % [−0.4, +0.2]) nor less close-following (+2.1 % [−3.9, +5.3]).^[D](#sec-ch7-disclosures)^ The zone rule searched for close-following read +21.2 % [+14.8, +31.2] on close-following and −1.3 % [−2.1, −0.5] on delay: less close-following, more delay.^[D](#sec-ch7-disclosures)^ Knowing the disturbance and searching 100 generations bought nothing on delay over a fixed 0.8-s gap, and bought less close-following at the price of delay.^[D](#sec-ch7-disclosures)^
+
+The gain of the grid re-pick looks smaller on the evaluation scenarios than in tuning.^[D](#sec-ch7-disclosures)^ On 20 tuning scenarios the rule picked in the condition read 2.7 % less delay and 27.7 % less close-following than the rule picked in steady traffic, by the protocol's report-only reading of cost differences.^[D](#sec-ch7-disclosures)^ On the 240 evaluation scenarios, each against FG and with 95 % intervals, the condition's pick and the steady pick read 0.0 % [−0.1, +0.0] and −0.5 % [−0.8, −0.2] on delay, and +5.2 % [+2.7, +8.7] and +3.2 % [−0.6, +5.5] on close-following.^[D](#sec-ch7-disclosures)^ [TODO: the paired effect between the two picks on the evaluation scenarios is not in the stored reading, so the size of the shrinkage is not known.]
+
+<!-- source: read6_v1_deciding.json, cells.TRUCK.overfit_vs_p333 (3E-D_TRUCK, 3E-C_TRUCK, os0_10_10, lr1000_16_2); docs/local/research/baseline_v5/inputs/repick.json (mechanism_G.TRUCK.vs_lowest_cf: all_delay 2.72, ttc_net 27.72; picks.TRUCK.lowest_cf os0_10_10; steady_pick lr1000_16_2; seeds 7,480,100-119); docs/local/research/protocols/planb.md §7.3 ("T2 mechanism (report-only, from S3a): G = (cost of the steady pick in the cell − cost of the per-cell pick) / cost of the steady pick") -->
+
+**The gain ratio.** It measures a difference in level against one rule, not a reaction to the disturbance.^[D](#sec-ch7-disclosures)^ For close-following the gain ratio of @eq-ch7-ag was 1.56 [1.19, 2.09]: in this plant, with 295-m acceleration lanes ending without a taper, LP-E against the zone rule tuned under the training slowdowns read +29.5 % [+24.1, +35.1], and the zone rule searched for close-following in the condition against the same rule +18.9 % [+13.8, +25.6].^[D](#sec-ch7-disclosures)^ For delay it was 1.05 [0.90, 1.33], from +4.6 % for LP-E and +4.4 % for the zone rule searched for delay.^[D](#sec-ch7-disclosures)^ The intervals are at 95 % and the ratio is report-only.^[D](#sec-ch7-disclosures)^
+
+Why it is a level and not a reaction: the policy is frozen, and its lead over that zone rule, in this plant, with 295-m acceleration lanes ending without a taper, exists without the disturbance: in steady traffic LP-E read +5.7 % [+3.9, +7.4] on delay and +40.0 % [+27.5, +52.6] on close-following against it.^[D](#sec-ch7-disclosures)^ The numerator is a difference in level, not a reaction to the trucks.^[D](#sec-ch7-disclosures)^ The reading that would have tested a reaction, whether the policy lost less delay to the disturbance than each opponent, was expected to fail before the evaluation and, by the protocol, is read only after a pass of the deciding rule.^[D](#sec-ch7-disclosures)^ Computed beside the null and labelled report-only, its lower bound was above zero against 4 of the 23 opponents, in this plant, with 295-m acceleration lanes ending without a taper; the PRS is one of the four.^[D](#sec-ch7-disclosures)^ And the rule in the denominator for close-following is labelled "not converged at 100 generations".^[D](#sec-ch7-disclosures)^
+
+<!-- the protocol's "adaptation gain" is reported as the gain ratio, with the caveat that it measures a level difference (docs/local/writing/brief.md V704 item 20). source: read6_v1_deciding.json, cells.TRUCK.adaptation_gain (cf: num 29.48 [24.07, 35.13], den 18.88 [13.81, 25.57], AG 1.56 [1.19, 2.09]; delay: num 4.62 [3.93, 5.73], den 4.39 [3.33, 5.11], AG 1.05 [0.90, 1.33]) and S.map.3e (delay 5.71 [3.92, 7.42], cf 40.04 [27.51, 52.6], ci95); docs/local/research/baseline_v5/readings/read6_v23_supplement.json, cells.TRUCK.resilience (status "report-only, not read: §8.5 reads R only in a W or W-b cell after W"; R lower bound above 0 for 4 of 23 opponents, counted here from per_opponent: 3ex1, MPC-F, grid_z31333, lr400_16_1); docs/local/research/protocols/planb.md §8.5 ("So R is expected to fail"); docs/local/research/results/planb_s2_result.md ("TRUCK fails G2-loss, so the resilience reading is expected to fail") -->
+
+**Lookup under hidden driver conditions.** The six conditions were the nominal plant and five single changes: human cars following about 12 % closer, heavy rain, bolder and shyer lane changing, and a truck share of 13.3 % instead of 7.5 %.^[D](#sec-ch7-disclosures)^ No controller had been tuned for any of them.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734, which keeps the mark on every later sentence about the selecting and lookup controllers; the mark was added to the sentences of this paragraph on the lookup among stored rules that carried none -->
+
+| Measure | Bar | $G$ over all conditions | Largest $G$ in one condition | Single pick on all scenarios |
+|---|---|---|---|---|
+| Delay | 1 % | −0.0 [−0.6, +0.5] | +0.4 [−0.9, +1.9] (nominal) | FG |
+| Close-following | 10 % | −1.6 [−9.0, +2.6] | −0.2 [−10.4, +8.3] (shy) | zone rule searched for slow trucks^[D](#sec-ch7-disclosures)^ |
+| Braking at the service limit or harder | 5 % | −0.5 [−1.2, −0.0] | −0.1 [−0.6, +0.4] (close) | zone rule re-tuned for 25-50 % |
+| Braking beyond the service limit | 10 % | −0.2 [−3.3, +1.3] | +0.5 [−18.1, +8.5] (close) | LA |
+
+: Lookup gain $G$ (@eq-ch7-g) in % with 95 % intervals; positive means the per-condition pick is better than the single pick. Six conditions, 40 scenarios each, 27 non-learning arms (21 may be picked for the measures other than delay).^[D](#sec-ch7-disclosures)^ {#tbl-ch7-g}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/t1113_remote/read.txt; docs/local/research/protocols/t1113.md §2 (conditions; tau scale 0.7 against 0.8; truck share 13.3 % against 7.5 %), §4.3 (bars); docs/local/writing/brief.md ("Close drivers means human-car gaps about 12 % shorter than nominal") -->
+
+No measure reached its bar in any condition, and no interval lay above zero (@tbl-ch7-g).^[D](#sec-ch7-disclosures)^ By the rule fixed before the data the screen read stop: no stored rule suits one of these conditions better than the rule picked on the mix.^[D](#sec-ch7-disclosures)^ Most values of $G$ are slightly negative, as the no-effect reading computed before the data had predicted: a pick made on 20 scenarios is noisier than the single pick.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734, which keeps the mark on every later sentence about the selecting and lookup controllers; the mark was added to the sentences of this paragraph on the lookup among stored rules that carried none -->
+
+The protocol measured how coarse the screen is.^[D](#sec-ch7-disclosures)^ With no effect present it passed a measure in 1.0 % of draws.^[D](#sec-ch7-disclosures)^ A planted gain of the size of the bar was almost never found; a planted delay gain of 3 % was found in 72 % of draws.^[D](#sec-ch7-disclosures)^ The screen sees gains of about three bars.^[D](#sec-ch7-disclosures)^ The rules were also not re-tuned for the conditions: the screen asks whether a lookup among stored rules pays, not whether a rule searched for each condition would.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734, which keeps the mark on every later sentence about the selecting and lookup controllers; the mark was added to the sentences of this paragraph on the lookup among stored rules that carried none -->
+
+The screen also ran the five learners of LP-R, as report rows that no rule reads.^[D](#sec-ch7-disclosures)^ In this plant, with 295-m acceleration lanes ending without a taper, their close-following effect against the single pick for that measure read between +0.7 % and +14.2 % over the six conditions, with the interval excluding zero in three of them (heavy rain, shy lane changing, more trucks).^[D](#sec-ch7-disclosures)^ On 40 scenarios per condition these rows do not show that the learned policy keeps its margin over the best stored rule in every condition.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734, which keeps the mark on every later sentence about the selecting and lookup controllers; the mark was added to the sentences of this paragraph on the lookup among stored rules that carried none -->
+
+A selector on the share, the demand level and the direction of the demand ramp gave the same answer in an exploratory analysis of stored rows, made after the data and without correction for the number of comparisons.^[D](#sec-ch7-disclosures)^ Choosing among the non-learning arms by these three (18 cells), cross-checked on held-out scenarios and pooled over 584 stored scenarios of two studies, read +0.1 % [−0.4, +0.5] on delay and −1.9 % [−6.2, +2.2] on close-following against the single best arm.^[D](#sec-ch7-disclosures)^ That analysis uses its own statistic, the typical ratio per scenario, not @eq-ch7-effect.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734, which keeps the mark on every later sentence about the selecting and lookup controllers; the mark was added to the sentences of this paragraph on the selector among stored arms that carried none -->
+
+<!-- source: t1113_remote/read.txt ("KILL: no measure reaches its bar in any condition"; report rows "M5 (5 learners) against 3ex2 and against the single pick", TTC<3 against the single pick: nominal +3.0, close +0.7, rain +14.2*, bold +9.1, shy +8.1*, trucks +13.2*); headroom report.md part A (n = 584 pooled; "Typical gain in % (geometric mean of ratios)"; "uncorrected for multiplicity"); docs/local/research/protocols/t1113.md §5 (no-effect reading: 1.0 % of draws; G below 0 with no effect), §6 (planted gains: delay 1 / 2 / 3 % found 1 / 17 / 72 %; over the limit 10 / 20 / 30 % found 1 / 25 / 95 %), §7; docs/local/decisions.md V665; /home/catalin/work/phd/v5b1_runs/t1108/brainstorm/headroom/report.md, part A, column "Selector, cross-validated by seed" (typical gain against the single best arm, rules_a.py; post hoc, uncorrected) -->
+
+[TODO: figure: $G$ per condition and measure with its interval and the bar; needs a script that reads the screen's stored reading.]
+
+<!-- the stored reading: /home/catalin/work/phd/v5b1_runs/t1113_remote/eval/reading.json -->
+
+### Variants of the learned recipe {#sec-ch7-variant-results}
+
+| Variant against its control | Delay | Close-following | Braking beyond the service limit | Reading |
+|---|---|---|---|---|
+| Emergency-braking tier, range training | +0.0 [−0.2, +0.4] | −0.0 [−3.1, +2.6] | −0.0 [−4.2, +0.0] | no clear difference on any of 13 measures |
+| Emergency-braking tier, fixed share | −0.1 [−0.5, +0.1] | −0.7 [−3.9, +2.3] | −0.0 [−4.2, +0.0] | no clear difference |
+| Hybrid on ZR2, range training | −0.0 [−0.3, +0.2] | −11.7 [−16.6, −8.0] | −25.0 [−29.2, −20.8] | clearly worse, 5 of 5 learners |
+| Hybrid on ZR2, fixed share | +0.0 [−0.3, +0.3] | −12.0 [−16.4, −8.8] | −25.0 [−29.2, −20.8] | clearly worse, 5 of 5 learners |
+| Added observations | −0.1 [−0.4, +0.1] | −1.3 [−3.7, +1.3] | −0.0 [−4.2, +0.0] | no clear difference |
+| Vote of LP-F's five learners | +0.2 [−0.3, +0.6] | +1.4 [−1.9, +6.3] | +4.2 [−0.0, +4.2] | no clear difference |
+| Vote of LP-R's five learners | −0.1 [−0.5, +0.4] | −0.4 [−5.2, +4.0] | −0.0 [−4.2, +4.2] | no clear difference |
+
+: Each variant against its control, in % of the control's median with 95 % intervals; positive means the variant is lower. 300 scenarios at 25-50 % automated cars; report-only, no correction for the number of comparisons. {#tbl-ch7-variant-results}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/t1108/reading/reading.md, "Trainings against each other: all (n = 300)": "Cr against M5", "Cf against V0", "Hr against M5", "Hf against V0"; /home/catalin/work/phd/v5b1_runs/t1110/reading/reading.md, "Of against V0"; /home/catalin/work/phd/v5b1_runs/t1114/read.txt, "V0vote against its own five members", "M5vote against its own five members"; docs/local/decisions.md V647, V656, V657 -->
+
+@tbl-ch7-variant-results gives each trained or voted variant against its control.
+
+- **Reward.** Charging emergency braking changed nothing measurable, including the braking it was meant to reduce. One weight was tried.
+- **Hybrid.** The policy built on ZR2 stayed close to the rule: against ZR2 itself its close-following did not differ (+0.3 % [−3.4, +5.0], range training). In this plant, with 295-m acceleration lanes ending without a taper, it thereby gave up the plain policy's lead over ZR2 on close-following and most of its lead on braking beyond the service limit (+6.6 % [+3.3, +13.1] against ZR2, where the plain policy read +26.2 % [+19.7, +32.8]).
+- **Added observations.** Giving the policy the information the rules already read changed nothing measurable.
+- **Vote.** By the letter of the rule fixed before the data, the vote of LP-F's learners helps and the vote of LP-R's learners does not. The rule's second clause counts a vote as helping if it removes a trade-off against an opponent and adds none: LP-F's vote has three trade-offs where its training has four, and LP-R's vote exchanges one trade-off for another. Beside it stands the reading made after the data, "no different": against its own five members neither vote differed on any of 13 measures, at five network evaluations per decision. The clause is weak because a vote has one run per scenario where a training has five, so its intervals are wider and a trade-off can drop out without any change in the controller.
+- **Other actuators.** All five families were dropped by the rule fixed before the data. Lane advice did harm (delay −19.2 %, close-following −78.6 % against ZR2, intervals excluding zero). Longer gaps did harm on delay in five of nine arms (−2.5 to −6.4 %) and nothing in the others. The speed caps acted, with close-following effects of +8.7 to +10.4 % whose intervals include zero. A 5-s hold in place of the 10-s hold had no effect. With 40 scenarios the screen cannot see close-following effects below about 10 %, and the settings were chosen by hand: "dropped" means these settings.
+
+<!-- source: t1108/reading/reading.md, section "Hr: 20 clean wins", row 3ex2 (TTC < 3 s +0.3 [−3.4, +5.0]; braking harder than the limit +6.6 [+3.3, +13.1]) and section "M5: 23 clean wins", row 3ex2 (braking harder than the limit +26.2 [+19.7, +32.8]); docs/local/research/protocols/t1108.md §12 ("one weight is tried"); docs/local/research/protocols/t1114.md, "Reading (fixed)" ("The vote helps if ... it turns a trade-off into a clean win and no clean win into something else") and "Limits"; /home/catalin/work/phd/v5b1_runs/t1114/read.txt (V0vote 24 clean wins, 3 trade-offs against V0's 23 and 4; M5vote 23 and 4 with 3e in place of copy); docs/local/decisions.md V657 ("By the letter of the fixed rule V0vote 'helps' ... and M5vote does not ... Claude's reading: no different; a vote arm has one run per scenario where a training has five"); reported by the letter with the later reading beside it: docs/local/writing/brief.md V704 item 21; /home/catalin/work/phd/v5b1_runs/t1109_remote/read.txt (A500; G4a_24, Gap_20, Gap_24, Gboth_20; L0_24, L0_20; S600_70, S600_50, S1000_70, S1000_50; H5; "actuator families: ... dropped"); docs/local/research/protocols/t1109.md, "Limits"; docs/local/decisions.md V641 -->
+
+Against the 27 non-learning arms of that study, in this plant, with 295-m acceleration lanes ending without a taper, the four plain and two reward-tier trainings had the same count: clearly better on at least one measure and clearly worse on none against 23, and a trade-off against the same 4.^[D](#sec-ch7-disclosures)^ The hybrids had fewer (20 and 18), and the policy with added observations had the same 23 and 4.^[D](#sec-ch7-disclosures)^ No trained variant removed a trade-off, and by the rule fixed before the data none went on to a confirmation. The votes are the exception described above: 24 and 3 for LP-F's, 23 and 4 for LP-R's.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentences of this paragraph on counts within the 27 arms, which the definition covers and which carried none -->
+
+<!-- source: t1108/reading/reading.md, "What goes to a confirmatory (pooled, 27 opponents)"; t1110/reading/reading.md, the same table with Of (23, 4); t1114/read.txt; docs/local/decisions.md V647, V656, V657 -->
+
+### Training over a range of shares {#sec-ch7-range}
+
+| Range-trained policy against fixed-share policy | Evaluated at | Scenarios | Delay | Close-following |
+|---|---|---|---|---|
+| trained over 25-50 % against trained at 25 % | 0-50 % | 200 | +0.1 [−0.1, +0.3] | +2.6 [+0.0, +6.8] |
+| trained over 25-50 % against trained at 50 % | 25-75 % | 200 | +0.2 [−0.5, +0.8] | −1.2 [−3.7, +2.5] |
+| trained over 50-100 % against trained at 75 % (outside the target range) | 50-100 % | 200 | −1.0 [−1.7, −0.1] | +2.1 [−0.6, +3.8] |
+| LP-R against LP-F | 25-50 % | 300 | −0.0 [−0.4, +0.3] | +0.3 [−2.3, +2.9] |
+| Emergency-braking tier: range against fixed | 25-50 % | 300 | −0.0 [−0.3, +0.2] | +0.3 [−1.6, +3.3] |
+| Hybrid: range against fixed | 25-50 % | 300 | −0.1 [−0.5, +0.2] | +0.6 [−1.7, +3.3] |
+
+: Range training against fixed-share training, in % of the fixed-share policy's median with 95 % intervals; positive means the range-trained policy is lower. The upper three rows compare means of five learners; the lower three pair the learners one to one. Report-only. {#tbl-ch7-range}
+
+<!-- source: /home/catalin/work/phd/v5b1_runs/t1107/reading/reading.md, "W1 (against M1, n = 200)" row M5, "W2 (against M2, n = 200)" row M5, "W3 (against M3, n = 200)" row M6; /home/catalin/work/phd/v5b1_runs/t1108/reading/reading.md, "M5 against V0", "Cr against Cf", "Hr against Hf" (all, n = 300); docs/local/research/protocols/t1107.md §8 (arm value = mean over 5 learners); docs/local/research/protocols/t1108.md §8 (between two trainings, learner i is paired with learner i) -->
+
+Training over a range showed no measurable benefit over training at one share (@tbl-ch7-range). In the first row the close-following interval of the policy trained over 25-50 % against the one trained at 25 % ends at +0.0; that study has no rule for calling an effect clear, and the same range-trained policy reads −1.2 % [−3.7, +2.5] against the one trained at 50 %. The wording agreed for this result is that training over the range did not do better than training at the fixed midpoint: the data show no measurable benefit from the range, not an advantage of the fixed share. Both trainings of the final benchmark are reported in @sec-drl-vs-rules. [TODO: a direct paired effect between the two trainings on the benchmark's 500 scenarios is not in the stored reading; only each training against the opponents is.]
+
+The same study shows what a frozen policy carries from its training share. Used at 25-75 % automated cars, the policy trained at 25 % read −14.2 % [−22.4, −4.2] on close-following against the policy trained at 50 %, that is, more close-following, at equal delay (−0.0 % [−0.8, +0.4]). This frozen policy did not make up for shares above the one it was trained at.
+
+Limits stated with the study: one recipe, 500 updates for every training, five learners each; no policy saw a changing demand in training.
+
+Above 50 % automated cars, outside the target range of the thesis, the policy trained over 50-100 % had 1.0 % more delay than the one trained at 75 % (last row of @tbl-ch7-range; its five learners split three above and two below), and the policy trained at 25 % read −21.3 % [−24.1, −17.0] on close-following and −1.1 % [−2.8, −0.1] on delay against the one trained at 75 %, that is, more of both; shares above 92.5 % rest on an automated truck type set from defaults for that study alone.
+
+<!-- source: t1107/reading/reading.md, "W2" row M1 (delay −0.0 [−0.8, +0.4], close-following −14.2 [−22.4, −4.2]), "W3" row M1 (delay −1.1 [−2.8, −0.1], close-following −21.3 [−24.1, −17.0]); docs/local/decisions.md V608 (agreed wording; learners split 3 above / 2 below; limits), V611 (target range up to 50 %); docs/local/research/protocols/t1107.md §2, §12; results above 50 % as one sentence and one table row: docs/local/writing/brief.md V704 item 22 -->
+
+## Discussion {#sec-ch7-discussion}
+
+**The answer to the research question.** Neither build of the PRS, nor the scheduler, nor a rule searched for the known disturbance matched the learned policies on close-following, and none was shown to have less delay, in this plant, with 295-m acceleration lanes ending without a taper.^[D](#sec-ch7-disclosures)^ For the lookup among stored rules the comparison with a learned policy exists only as report rows on 40 scenarios per condition, and it is not clear in three of the six conditions.^[D](#sec-ch7-disclosures)^ The more informative finding is on the other side: those controllers did not improve on the fixed rules they were built from.^[D](#sec-ch7-disclosures)^ The PRS was not shown to differ on delay or close-following from the three rules it selects among. The scheduler, once tuned, was a fixed rule.^[D](#sec-ch7-disclosures)^ Searching the zone rule again for a known disturbance gained nothing on delay.^[D](#sec-ch7-disclosures)^ A lookup of rules by hidden condition, or by observable share and demand, gained nothing a screen of this size could see.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734; the mark was added to the sentence of this paragraph on those controllers, the builds of the PRS, the scheduler and the searched rule, which the definition covers and which carried none -->
+
+**Why the PRS added nothing.** Its candidates were close in cost: their order reversed between two sets of scenarios. A selector can gain only where the best candidate changes with the state in a way the state reveals. The model saw neither the share nor the demand and had 640 samples for a wide mix of scenarios; the protocol listed these limits before the data. The result says that switching among these four candidates by this fitted cost did not pay, not that prediction cannot pay. The gate adds a lesson of method: its reference candidate was the dearest of the four on the gate scenarios, so the controller passed while three candidates cost less. A gate statistic needs its no-effect reading before it is used (@sec-method).
+
+**What "adaptive" means on this evidence.** Three senses must be kept apart.
+
+1. *Feedback on local traffic.* Every controller here except FG and NC is a feedback law: its command depends on the current traffic around the car or on the road. The learned policy sees 16 local inputs and never the speed limit, the demand, the time or an event, so it meets every disturbance only through local traffic. That this feedback matters was shown against the constant setting: in this plant, with 295-m acceleration lanes ending without a taper, LP-F had 21.5 % less close-following [+14.5, +32.2] than FG at delay not shown to differ (+0.5 % [−0.1, +0.9]), in a report-only reading on 300 scenarios. In this sense the algorithms of this thesis are adaptive, as adaptive cruise control is.
+2. *Adaptive control in the formal sense.* Nothing here qualifies. A learned policy's weights are fixed after training, and its network has no memory, so its command depends on the current observation only. The rules' parameters and the cost model are fixed after tuning and fitting. No controller identifies a change of the plant and adjusts itself.
+3. *Better adaptation than the rules.* This was not shown. No room for adaptation was found among the rules: the lookup gain was null.^[D](#sec-ch7-disclosures)^ Training over a range of shares gave no measurable benefit. In the one study built to test a reaction to a disturbance the policy was not trained on, the deciding rule gave a null, and the reading of delay lost to the disturbance was not met against most opponents.^[D](#sec-ch7-disclosures)^ The final benchmark's record states the same: nothing there shows that the learned policies adapt better than the rules.
+
+<!-- source: docs/local/research/protocols/planb.md §3.1 ("16 local inputs. It never sees the speed limit, the demand, the time or an event"); v5b2/freeway/train_per_cav.py:41-42, :69-72 (feed-forward actor on the local observation); t1108/reading/reading.md, "V0: 23 clean wins", row p333 (delay +0.5 [−0.1, +0.9]; TTC < 3 s +21.5 [+14.5, +32.2]); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md, "Known limits" ("Nothing here shows that DRL adapts better than the rules; the policies are frozen after training"); baseline_v6/mpc/mpcf.json (640 samples) -->
+
+**Fairness of the comparison.** Three asymmetries favoured the non-learning arms: the rules act on a finer time grid; the look-ahead rules, the PRS and the scheduler read roadside data beyond the learned policy's own 200-m section and its leader within 100 m; and the rules searched for a condition knew the condition.^[D](#sec-ch7-disclosures)^ One favoured the learned policies: the zone rules' searches were stopped early, so those rules stand as lower bounds on their family.
+
+<!-- source: docs/local/research/protocols/planb.md §3.2 ("Disclosed, favouring the rules"; "Disclosed, favouring v3w"); docs/local/writing/brief.md (control timing) -->
+
+::: {.callout-warning}
+## What this does not show
+
+- **That model predictive control would do no better.** No controller with a traffic-flow model and an optimisation over inputs was built. The PRS switches among four prepared candidates by a fitted cost, and its gate could be passed while three candidates cost less.
+- **That adaptation has no value in freeway control.** The results hold for one synthetic plant, one actuator that reaches only automated cars behind automated cars, the conditions tested and the stored rule families.^[D](#sec-ch7-disclosures)^
+- **That a rule re-tuned for each driver condition would not pay.** The screen looked up stored rules and re-tuned none.^[D](#sec-ch7-disclosures)^ It sees gains of about three times its bars, on 40 scenarios per condition that had been used twice before.^[D](#sec-ch7-disclosures)^ Nor does it show, in this plant, with 295-m acceleration lanes ending without a taper, that the learned policy keeps its close-following margin under every driver condition: its report rows are clear in three of six.^[D](#sec-ch7-disclosures)^ <!-- source: the definition in @sec-ch7-disclosures of this book (chapters/ch07_learning_or_adaptation.qmd), kept wide by docs/local/decisions.md V734, which keeps the mark on every later sentence about the selecting and lookup controllers; the mark was added to the sentences of this paragraph on the lookup among stored rules that carried none -->
+- **That the learned policies adapt better than the rules, or worse.** The gain ratio measures a difference in level, not a reaction; it is report-only, with a denominator from a search that had not converged.^[D](#sec-ch7-disclosures)^
+- **That the variants are exhausted.** One weight of the reward tier, one design of the added inputs, one base rule for the hybrid and hand-chosen actuator settings were tried, in report-only studies and one screen without correction for the number of comparisons.
+- **Anything beyond this plant and its stated use.** The earlier disturbance study rests on a gate replaced after its registered result was known.^[D](#sec-ch7-disclosures)^ The slow-truck condition and the driver conditions are outside the plant's stated use.^[D](#sec-ch7-disclosures)^ Close-following is a surrogate measure and is also a term of the learned policies' reward and of the PRS's cost. Companion studies (@sec-disturbed) bound the learned policies' lead, found in this plant, with 295-m acceleration lanes ending without a taper: with 600-m lanes the earlier learned policy's lead did not hold in the one scenario cell tested, and LP-F and LP-R showed no gain on any measure against the reference rule^[D](#sec-ch7-disclosures)^; on a screen of 12 scenarios, a slower return of the gap command to its default cut the automated cars' braking harder than 5 m/s² under every controller tested and did not improve the learned policy's standing against the rules.
+:::
+
+<!-- source: sections above; docs/local/research/protocols/t1113.md §7 ("Tuning seeds in their third use"); docs/local/research/baseline_v5/BASELINE.md, "Known limits" ("The edge is on a metric in the reward"); /home/catalin/work/phd/v5b1_runs/baseline_v6/BASELINE.md, "Known limits"; docs/local/writing/brief.md ("The lane-length finding in the companion study concerns the earlier learned policy in one scenario cell at 50 % automated cars. A direct check of LP-F and LP-R with 600-m lanes exists (40 scenarios): no gain on any measure against the reference rule"); return rate: docs/local/decisions.md V663 ("screen, 12 scenarios, report-only: the gap command's return rate causes most of the automated braking harder than 5 m/s²; a slower rate helps every arm and does not improve the policy's standing against the best rules"). The companion studies' own records were not opened for this chapter; chapter 8 holds their numbers.; the mark on the clause on LP-F and LP-R with 600-m lanes, by docs/local/decisions.md V734: the one rule of the benchmark policies' 600-m check is LA2, /home/catalin/work/phd/v5b1_runs/t1112_remote/pre/run_a.log:14298, a pick of the slow-truck condition (docs/local/decisions.md V726) -->
+
+## Chapter summary {#sec-ch7-summary}
+
+- The PRS picks, every 30 s, the cheapest of four candidate rules by a network fitted to the 300-s cost of holding each. It is a supervisor with a receding horizon, with no traffic-flow model and no optimisation over inputs (@sec-ch7-notmpc).
+- Both builds passed a gate fixed before the data.^[D](#sec-ch7-disclosures)^ In the final benchmark three of the four candidates cost less than the controller on the gate scenarios, and the order of the candidates reversed between fitting and gate scenarios.
+- The PRS was not shown to differ from the three rules on delay or close-following. In this plant, with 295-m acceleration lanes ending without a taper, the learned policies kept a margin over it of the same size as over the rules.
+- The adaptive scheduler collapsed, in tuning, to a fixed rule.^[D](#sec-ch7-disclosures)^ Searching a rule for a known disturbance gained nothing on delay over a fixed short gap.^[D](#sec-ch7-disclosures)^
+- A per-condition lookup of rules gained nothing under six hidden driver conditions, within what a screen of 40 scenarios per condition can see.^[D](#sec-ch7-disclosures)^
+- A reward tier for emergency braking and added observations changed nothing measurable; by the letter of the rule fixed before the data the vote of LP-F's five learners helped and that of LP-R's did not, while by the reading made after the data neither differed from its members; a hybrid on a rule was clearly worse than the plain policy; five other actuator families were dropped.
+- Training over a range of shares showed no measurable benefit over training at one share.
+- "Adaptive", in this thesis, is feedback on local traffic. That was shown. Adaptive control in the formal sense is not claimed, and better adaptation than the rules was not shown.

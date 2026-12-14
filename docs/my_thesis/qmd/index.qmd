@@ -1,0 +1,82 @@
+# Front matter {.unnumbered}
+
+::: {.callout-note}
+## Working draft
+
+Nothing in this draft is a claim until the author approves the sentence and its evidence. Literature not read in full is marked [VERIFY]; open checks are marked [TODO] and the author's open choices [DECISION].
+:::
+
+## Abstract {.unnumbered}
+
+Automated cars that keep a commanded time gap give a road operator a new actuator: short gaps raise the flow a lane can carry, long gaps leave room for merging. This thesis asks when adapting that command to local traffic pays, and how to measure it honestly when the controlled system, a freeway on which a quarter to a half of all vehicles take gap commands, exists on no road. First, it builds a way to judge a learning traffic controller without field data: a synthetic microsimulation plant documented for a stated use in a draft record of 28 requirements and numbered limits, a use that the final benchmark goes beyond; an evaluation method with protocols fixed before the data, paired scenarios, margins, fresh seeds, an opponent set defined by a rule and recomputation by separate code, with recorded cases in which these elements changed a conclusion; and an argument that treats every result as a claim conditional on the model. Second, it applies the method to per-vehicle time-gap control learned by deep reinforcement learning. On 500 scenarios not used before, in this plant, with 295-m acceleration lanes ending without a taper, at 25-50 % automated cars, two learned trainings, picked on an earlier study's data, had less close-following (time-to-collision below 3 s, a surrogate measure) than each of three rules carried over from earlier studies without re-tuning and a predictive rule selector that switches among them, by a median paired difference of 9.9 to 13.1 % of the controller's median, at delay not worse by more than 1 %. Against no control, every controller had 16.5 to 18.3 % less delay and at most 5.5 % more close-following, so all pass the thesis's bar against no control (at least 10 % less delay, close-following not shown to be harmed), which therefore does not separate them; none met the benchmark's stricter conditions against no control: none had clearly less close-following, and every controller braked beyond the service limit more often, at step resolution about twice as long. In this plant, with 295-m acceleration lanes ending without a taper, the delay condition failed against three of the four controllers at a mean demand of 5,500-6,000 veh/h, and the close-following condition against three of the four at 10-20 % automated cars and, for one training, against all four at 4,500-5,000 veh/h; in a 40-scenario check with 600-m acceleration lanes, where close-following nearly vanished, the two trainings showed no advantage on any measure over the lowest-delay rule.^[D](#sec-ch7-disclosures)^ No controller that selected or looked up rules without a learned policy was shown to improve on the rules it was built from in delay or close-following. The thesis names the field measurements that would refute each result.
+
+<!-- source: runs = /home/catalin/work/phd/v5b1_runs. runs/baseline_v6/reading/reading.json (nominal: 9.9 to 13.1 %; delay within 1 %); docs/local/research/t1116_extra/extra16.md (rules against no control, computed after the data: 16.5 to 17.2 %; largest close-following excess over no control 5.5 %, ZR2); docs/local/research/protocols/round_2.md "Harm" and docs/local/decisions.md V459 (thesis bar); docs/local/writing/brief.md V704 items 3 and 6; docs/local/testing/plant_vv_record_v0.md (28 requirements); @tbl-method-cases (eleven cases); runs/t1112_remote/a/a_reading.json and docs/local/research/results/merge_vv/reading.md (600 m); docs/my_papers/paper_1/qmd/index.qmd (abstract); the mark on the clause on the 600-m check, by docs/local/decisions.md V734: the one rule of the benchmark policies' 600-m check is LA2, runs/t1112_remote/pre/run_a.log:14298, a pick of the slow-truck condition (docs/local/decisions.md V726) -->
+
+## Declaration {.unnumbered}
+
+[TODO: the university's declaration wording and rules on AI use]
+
+The author declares that this thesis reports the author's own research [TODO: the remaining statements the university requires, for example on other degrees and on the word count].
+
+**Use of AI assistance.** Analysis code, drafting, automated reviews and literature searches were carried out with the assistance of an AI system. This covers the analysis and simulation code, the drafts of study protocols and of the chapters, the separate automated reviews that recomputed readings and checked the text against the stored records, and the searches and checks of the literature. The author checked the results and the text and takes full responsibility for them. The decisions that bind a study, its protocol, its seeds and the wording of its claims, were taken by the author and are recorded in the project's decisions log. Where the thesis speaks of an independent review or recomputation, it means a separate automated session with separately written code, not a second person. [TODO: whether the system must be named, and where its use must be declared, under the university's rules.]
+
+<!-- source: docs/local/writing/brief.md (V701: "AI assistance is acknowledged specifically in each paper and declared in the thesis front matter"; "Independent recomputation"); @sec-method-review and @sec-method-discussion; docs/local/writing/literature_notes.md (references found and confirmed by agents) -->
+
+## Related publications {.unnumbered}
+
+Two conference papers draw on this thesis. Both are in preparation. They share no number, table, figure or paragraph, and each cites the other for what it does not hold; the chapters give their material in the thesis's own words.
+
+| Paper | Status | What it reports | Chapters it draws on |
+|---|---|---|---|
+| C. Niculescu, "Learned versus rule-based time-gap control for automated cars at a simulated freeway merge" | in preparation | the final benchmark: two learned trainings against three transferred rules, the predictive rule selector and no control on 500 scenarios, with the twelve stress conditions; the 600-m check in one sentence | @sec-method, @sec-plant (in brief), @sec-drl-vs-rules, @sec-learning-or-adaptation (the selector as an arm), @sec-disturbed (stress conditions) |
+| C. Niculescu, [TODO: title of paper 2, open] | in preparation | whether there is room for a learned controller over searched rules on this actuator: plant c4, a privileged learned teacher and a timed rule against nineteen rules at equal delay | [TODO: chapter for plant c4 and gate G1, open (a new chapter or sections of chapters 5-7), V919] |
+
+: Related publications. {#tbl-front-papers}
+
+[TODO: venues and deadlines are not chosen; whether the university requires the papers to be submitted, accepted or published before the thesis is not known.]
+
+<!-- source: docs/local/writing/brief.md, "The two papers and the thesis" and V701; docs/my_papers/paper_1/qmd/index.qmd (title, decided V700-V701); docs/my_papers/paper_2/qmd/index.qmd (boundary box; title options open); docs/my_thesis/qmd/outline.qmd ("Papers": venues and deadlines not chosen) -->
+
+## Abbreviations {.unnumbered}
+
+| Abbreviation | Meaning |
+|---|---|
+| A1-A9 | numbered assumptions of the plant (@sec-plant) |
+| ACC | adaptive cruise control |
+| ACMPC, vsl2, DWL-ST-VSL | names of three public code repositories read in @sec-open-impl |
+| ALKS | automated lane keeping system, the system type of UN Regulation No. 157 |
+| ARC-IT | the United States reference architecture for intelligent transport systems [VERIFY: full name] |
+| CACC | cooperative adaptive cruise control |
+| CMA-ES | covariance matrix adaptation evolution strategy, the evolutionary search used to tune the zone rules |
+| E0-E5 | levels of the evidence ladder of the replication programme (@tbl-open-ladder) |
+| FG | fixed short gap: every automated car requests 0.8 s |
+| FG-1.2 | fixed 1.2-s gap: every automated car requests 1.2 s |
+| IDM | Intelligent Driver Model, the car-following model that the code gives the automated cars (@sec-plant-model) |
+| ITS | intelligent transport systems |
+| L1-L28 | numbered limits of the plant (@tbl-plant-limits) |
+| LA | look-ahead rule |
+| LA2 | look-ahead rule, second setting^[D](#sec-ch7-disclosures)^ |
+| LC2013 | the default lane-change model of SUMO |
+| LP-E | learned policy, earlier training |
+| LP-F | learned policy, fixed-share training (37.5 % automated cars) |
+| LP-R | learned policy, share-range training (25-50 % automated cars) |
+| M1, N1 | vehicle categories of the UN regulations [VERIFY: definitions] |
+| MPC | model predictive control, in the classical sense |
+| NC | no control: every automated car keeps the default gap of 1.6 s |
+| NGSIM, TGSIM | two public collections of recorded vehicle trajectories [VERIFY: full names] |
+| PPO | proximal policy optimisation |
+| PR-01 to PR-28 | requirements of the plant record (@tbl-plant-requirements) |
+| PRS | predictive rule selector: switches every 30 s among LA, ZR1, ZR2 and FG by a fitted cost model; not model predictive control in the classical sense |
+| R1-R5 | requirements on an evaluation (@sec-open-impl-validity) |
+| RQ1-RQ6 | research questions (@tbl-intro-rq) |
+| SD | standard deviation |
+| SHA-256 | a cryptographic hash function, used to fix files by checksum |
+| SUMO | the open microscopic traffic simulator used for every plant of the thesis |
+| TM21, VS15, VS16 | service package codes of ARC-IT (@sec-intro-motivation) [VERIFY] |
+| TTC | time-to-collision |
+| veh/h, veh-s | vehicles per hour; vehicle-seconds |
+| ZR1, ZR2 | zone rules 1 and 2 |
+
+: Abbreviations. {#tbl-front-abbreviations}
+
+<!-- source: docs/local/writing/brief.md, table "Names for readers" and V704 item 13 (FG-1.2); abbreviations collected from the reader text of chapters 1 to 10; the mark in the LA2 row, by docs/local/decisions.md V734 and V726 (a text that names a rule picked in the slow-truck condition points to the disclosure): LA2 is grid_lr400_13_1, docs/local/writing/brief.md, "Names for readers" -->
